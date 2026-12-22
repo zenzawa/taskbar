@@ -76,6 +76,10 @@ Singleton {
             property bool showProgress: true
             property bool showAudioIndicator: true
 
+            // Task tile colours (active / inactive window tiles).
+            property string activeTileColor: "#a2a0a8"
+            property string inactiveTileColor: "#e1d1f5"
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -125,6 +129,9 @@ Singleton {
     property bool showBadges: cfg.showBadges
     property bool showProgress: cfg.showProgress
     property bool showAudioIndicator: cfg.showAudioIndicator
+
+    property string activeTileColor: cfg.activeTileColor
+    property string inactiveTileColor: cfg.inactiveTileColor
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs

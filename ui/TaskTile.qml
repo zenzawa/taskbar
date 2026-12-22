@@ -3,37 +3,51 @@ import Quickshell
 import qs.core
 import qs.services
 
-// One task tile: icon, indicator, and window state (active / minimized /
-// attention / startup). ListView delegate — receives implicit `model`
-// (task roles) and `index`.
+// One task tile: a rectangle showing the app icon, the app name and the
+// window title, plus window state (active / minimized / attention / startup).
+// Grouping is disabled (Config.groupApplications=false), so every window is
+// its own tile. ListView delegate — receives implicit `model` (task roles)
+// and `index`. Role sources verified 2026-12-22: window caption = model.display
+// (DisplayRole), app name = model.AppName, app id = model.AppId.
 Item {
     id: tile
 
-    readonly property int tileSide: Config.iconSize + 2 * Config.padding
-    width: tileSide
-    height: Math.min(tileSide, Config.thickness - 4)
-
     // --- window state (role names on the delegate model) ---
-    readonly property bool isGroupParent: !!model.IsGroupParent
     readonly property bool isActive: !!model.IsActive
     readonly property bool isMinimized: !!model.IsMinimized
     readonly property bool isStartup: !!model.IsStartup
     readonly property bool isLauncher: !!model.IsLauncher
     readonly property bool demandsAttention: !!model.IsDemandingAttention
-    readonly property int windowCount: model.WinIdList ? model.WinIdList.length : 0
+    readonly property int windowCount: model.WinIdList ? model.WinIdList.length : 1
 
+    // --- text content ---
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
+    readonly property string windowTitle: model.display || ""
     readonly property string iconName: AppInfo.iconFor(model.AppId)
     property bool iconFailed: false
 
-    // Background: active tint, else hover/pressed.
+    // --- sizing: rectangle wide enough for icon + both text lines ---
+    readonly property real textNaturalWidth:
+        Math.max(appNameText.implicitWidth, titleText.implicitWidth)
+    readonly property real contentWidth:
+        Config.iconSize + 3 * Config.padding + textNaturalWidth
+    width: Math.round(Math.min(Config.maxTileWidth,
+                               Math.max(Config.minTileWidth, contentWidth)))
+    height: Config.thickness - 4
+
+    // Background: active / inactive colours from config (spec FR: user-set).
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: 6
-        color: tile.isActive
-            ? Qt.rgba(Theme.accentColor.r, Theme.accentColor.g, Theme.accentColor.b, 0.22)
-            : (hoverHandler.hovered || leftTap.pressed) ? Theme.hoverColor : "transparent"
+        color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
+    }
+    // Subtle hover / pressed feedback overlay.
+    Rectangle {
+        anchors.fill: parent
+        radius: 6
+        color: "black"
+        opacity: leftTap.pressed ? 0.10 : (hoverHandler.hovered ? 0.05 : 0)
     }
 
     // Attention pulse (demanding attention, not yet active).
@@ -51,9 +65,11 @@ Item {
         }
     }
 
+    // Icon (left, vertically centred).
     Image {
         id: icon
-        anchors.centerIn: parent
+        x: Config.padding
+        anchors.verticalCenter: parent.verticalCenter
         width: Config.iconSize
         height: Config.iconSize
         sourceSize: Qt.size(Config.iconSize, Config.iconSize)
@@ -67,7 +83,10 @@ Item {
     // Letter placeholder when no icon resolves.
     Text {
         visible: !tile.isStartup && tile.iconFailed
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        x: Config.padding
+        width: Config.iconSize
+        horizontalAlignment: Text.AlignHCenter
         text: (tile.appName || "?").charAt(0).toUpperCase()
         color: Theme.textColor
         opacity: 0.85
@@ -77,8 +96,7 @@ Item {
     }
 
     // Startup (app launching, no window yet): rotating-dots spinner.
-    // Pure QtQuick — BusyIndicator lives in QtQuick.Controls, which this
-    // runtime does not ship (verified: 0 hits in QtQuick typeinfo).
+    // Pure QtQuick — BusyIndicator lives in QtQuick.Controls, absent here.
     Item {
         id: busy
         visible: tile.isStartup
@@ -110,6 +128,36 @@ Item {
             duration: 1100
             loops: Animation.Infinite
             running: busy.visible
+        }
+    }
+
+    // Text column: app name (top, bold) + window title (below, elided).
+    Column {
+        id: textCol
+        anchors.verticalCenter: parent.verticalCenter
+        x: Config.padding + Config.iconSize + Config.padding
+        width: Math.max(0, tile.width - x - Config.padding)
+        spacing: 1
+
+        Text {
+            id: appNameText
+            width: parent.width
+            text: tile.appName
+            color: Theme.textColor
+            font.family: Theme.fontFamily
+            font.pointSize: Math.max(8, Theme.fontPointSize - 1)
+            font.bold: true
+            elide: Text.ElideRight   // Qt 6.11 renamed Text.elideMode -> elide
+        }
+        Text {
+            id: titleText
+            width: parent.width
+            text: tile.windowTitle
+            color: Theme.textColor
+            opacity: 0.75
+            font.family: Theme.fontFamily
+            font.pointSize: Math.max(7, Theme.fontPointSize - 2)
+            elide: Text.ElideRight
         }
     }
 

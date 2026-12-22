@@ -4,6 +4,20 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 2.5: user-requested tweaks — colors, text tiles, no grouping — implemented, boot-clean; visual check pending)
+
+> This section supersedes the sections below where they conflict.
+
+- **Three user-requested changes implemented** (Phase 2 committed at `73ec1c2` first; this is the follow-up):
+  1. **Tile colors** — new config keys `activeTileColor: "#a2a0a8"` / `inactiveTileColor: "#e1d1f5"` in `config.json`, wired through `core/Config.qml` (JsonAdapter props + typed re-exports, defaults matching). `TaskTile` binds background to them; a subtle black hover/pressed overlay (0.05/0.10) kept for feedback.
+  2. **Rectangular tiles with app name + window title** — `ui/TaskTile.qml` rewritten: icon left + two-line text column (app name bold on top, window title elided below). Tile width = `iconSize + 3*padding + max(appName, title) implicitWidth`, clamped to `[minTileWidth, maxTileWidth]`; `displayMode` set to `"icons-and-text"`.
+  3. **No grouping** — `groupApplications: false` in `config.json` → `TasksModel.GroupMode.GroupDisabled` (enum confirmed in taskmanager.qmltypes: `["GroupDisabled","GroupApplications"]`). Every window gets its own tile; `Actions.leftClick` needs no change (no `IsGroupParent` rows exist in disabled mode). Note: the §7.2 `TaskIndicator` now shows a 1-window line under every tile (accent when active) — kept as an active marker; easy to hide if unwanted.
+- **Window-title role resolved (runtime-verified):** `TasksModel` has **no title role** in `AdditionalRoles` — the window caption is the standard **`DisplayRole`** (`model.display` in the delegate). Probe log: Chromium window → `display="Build KDE-style Quickshell taskbar with git — DSH Local Build - Chromium"`, `AppName="Chromium"`, `AppId="chromium-browser.desktop"`; Konsole → `display="deepseek-harness : MainThread — Konsole"`. App name = `model.AppName` with `AppInfo.nameFor(model.AppId)` fallback.
+- **New gotcha found:** Qt 6.11 renamed `Text.elideMode` → **`elide`** in QML (C++ accessors unchanged). First reload failed with "Cannot assign to non-existent property elideMode"; fixed to `elide: Text.ElideRight` (`TextElideMode` values: ElideLeft/ElideRight/ElideMiddle/ElideNone).
+- **Probe quirk:** a bare `ShellRoot` with a ListView and **no visible window** never instantiates delegates (Quickshell renders via surfaces) — role probing must go through the live shell's delegates or a visible window.
+- **Boot log (clean after fix):** reload 18:38:35 → "Configuration Loaded", taskcount → 2, theme parsed, 75 desktop entries. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
+- **Pending:** user visual verification of the three changes; then Phase 3 (pinning) needs explicit user approval before starting.
+
 ## Update — 2026-12-22 (Phase 2: task list + tile rendering — boot-verified; user visual check in progress)
 
 > This section supersedes the sections below where they conflict.

@@ -4,7 +4,7 @@
   "iconSize": 32,
   "padding": 6,
   "spacing": 4,
-  "displayMode": "icons",
+  "displayMode": "icons-and-text",
   "minTileWidth": 40,
   "maxTileWidth": 220,
   "maxStripes": 1,
@@ -12,7 +12,7 @@
   "fillFreeSpace": true,
   "layoutDirection": "auto",
   "sortMode": "manual",
-  "groupApplications": true,
+  "groupApplications": false,
   "ungroupWhenFull": false,
   "separateLaunchers": true,
   "showOnlyCurrentDesktop": false,
@@ -35,5 +35,7 @@
   "showAudioIndicator": true,
   "touchMode": "auto",
   "longPressMs": 500,
-  "keyboardFocus": true
+  "keyboardFocus": true,
+  "activeTileColor": "#a2a0a8",
+  "inactiveTileColor": "#e1d1f5"
 }
