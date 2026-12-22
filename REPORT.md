@@ -12,7 +12,7 @@ User confirmed on the fixed build: **(1)** pinned-tile and window-tile drag-reor
 
 Test-side residue: the user's debugging drags pinned `applications:Internet.desktop` + `applications:Games.desktop` (KDE category files, via the documented `.desktop`-suffix approximation). Left in state.json as user data; right-click unpins.
 
-**Next: Phase 4** — hover preview popups + thumbnails (§7.4): `PreviewPopup`/`PreviewCard`, hover timers, screencast thumbnails, per-window close, middle-click handling, live updates, icon fallback, tooltip for non-running launchers.
+**Phase 4 is on hold by user decision (2026-12-22 ~23:58): start only when the user says so.** The optional Plasma-pin importer (ADR-4) is **skipped** — user confirmed. Reconnaissance notes gathered so far for Phase 4 (parked): stock tooltip sources are already in `/tmp/kde-ref/applet/` (`ToolTipDelegate.qml`, `ToolTipInstance.qml`, `PipeWireThumbnail.qml`, `TaskList.qml`); `org.kde.taskmanager` QML module exposes `taskmanager.qmltypes` (check for `ScreencastingRequest`), kpipewire module at the known store path (`KPipeWire.qmltypes` — `PipeWireSourceItem`); the taskmanager plasmoid is NOT in the nix store (no plasmoids dir found) — use `/tmp/kde-ref/` GitHub master copies as the golden reference instead.
 
 ## Update — 2026-12-22 ~23:46 (3b fix: tileAt used the nonexistent QQuickItem::mapToScene — all drag targeting dead; fixed with mapToItem)
 
