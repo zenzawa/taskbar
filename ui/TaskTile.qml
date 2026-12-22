@@ -141,11 +141,12 @@ Item {
         source: icon
         visible: tile.isLauncher
         colorizationColor: "white"
-        // Tuned 2026-12-22: (brightness 0.5 / colorization 0.7) read as too
-        // strong, while colorization 0.5 alone was too subtle. Moderate middle,
-        // with a fast 40ms fade.
-        brightness: hoverHandler.hovered ? 0.3 : 0
-        colorization: hoverHandler.hovered ? 0.5 : 0
+        // Tuned 2026-12-22: v1 (colorization 0.5 only) too subtle; v2
+        // (0.5/0.7) and v3 (0.3/0.5) read as too strong/white — the brightness
+        // term was doing most of the whitening. v4: mostly a white tint with
+        // only a touch of brightness.
+        brightness: hoverHandler.hovered ? 0.15 : 0
+        colorization: hoverHandler.hovered ? 0.4 : 0
         Behavior on brightness {
             NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
         }

@@ -4,6 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 ~22:20 (new session pickup: hover-whiten retuned to v4; Phase 3b gated on user)
+
+> Newest section; supersedes the sections below where they conflict.
+
+**New agent picked up per handoff. User instruction this session:** fix the too-strong white hover on pinned tiles, then **wait for user approval before starting Stage 3b** (the standing "implement all remaining phases" mandate is in effect, but Phase 3b is explicitly gated until the user says go).
+
+**Done:**
+- Restarted the taskbar per pickup steps (`setsid bash run.sh </dev/null >/tmp/qs-hoverfix.log 2>&1 & disown`); clean boot, `launcherList count -> 2` (Kate + Dolphin from `state.json`), 0 QML errors. Single instance: PID 10483.
+- **v4 whiten tuning** in `ui/TaskTile.qml` MultiEffect: `brightness: 0.15` + `colorization: 0.4` (was v3's 0.3/0.5, which the user reported as too strong/white). Reasoning: v1 (colorization 0.5, brightness 0) was too subtle; the brightness term was doing most of the visible whitening, so v4 leans on tint instead. 40 ms fade kept.
+- Boot-verified (log `/tmp/qs-hoverfix.log`, 0 errors). **Visual confirmation of v4 pending — user's eyes only.**
+
+**Pickup steps (next agent / continuation):**
+1. If v4 is still wrong, adjust `brightness` / `colorization` (both 0..1, ~0.05–0.1 steps) and restart (`kill 10483`-style: `ps -eo pid,cmd | grep '[q]uickshell -p <workspace>'` then kill; relaunch with the setsid one-liner above).
+2. On user approval → **Stage 3b**: drag-to-reorder (pinned via `PinStore.move`; window reorder via `TasksModel.move` — feasibility to assess) and drop-to-pin (drag a `.desktop` file onto the bar).
+3. Then Phases 4+ per the spec's gated plan, updating this file newest-first and committing per phase.
+
 ## Update — 2026-12-22 (visual polish: pinned-tile styling + icon whiten on hover — implemented & tuned; session handed off mid-confirmation)
 
 > Newest section; supersedes the sections below where they conflict. Visual-polish task on top of Phase 3 stage 3a (pinned-tile styling), requested after stage 3a was confirmed working. Phases 4+ gated; Stage 3b not started. **Session ended here at the user's request** ("stop the session … continue on with another agent"): the dev taskbar was stopped and everything committed.
