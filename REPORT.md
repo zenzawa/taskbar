@@ -4,6 +4,16 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 ~23:55 (Stage 3b VERIFIED by user — all four gestures pass; Phase 3 complete; Phase 4 starting)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User confirmed on the fixed build: **(1)** pinned-tile and window-tile drag-reorder work, **(2)** drop-to-pin onto a launcher tile inserts at the drop position, **(3)** drop-to-open (regular file onto a window tile) works. Stage 3b is done; spec Phase 3 (pinning) is complete except the **optional** Plasma-pin importer (ADR-4), which is skipped — the user's pins are already curated in state.json; note it in Phase 9 docs and offer the importer if ever requested.
+
+Test-side residue: the user's debugging drags pinned `applications:Internet.desktop` + `applications:Games.desktop` (KDE category files, via the documented `.desktop`-suffix approximation). Left in state.json as user data; right-click unpins.
+
+**Next: Phase 4** — hover preview popups + thumbnails (§7.4): `PreviewPopup`/`PreviewCard`, hover timers, screencast thumbnails, per-window close, middle-click handling, live updates, icon fallback, tooltip for non-running launchers.
+
 ## Update — 2026-12-22 ~23:46 (3b fix: tileAt used the nonexistent QQuickItem::mapToScene — all drag targeting dead; fixed with mapToItem)
 
 > Newest section; supersedes the sections below where they conflict.
