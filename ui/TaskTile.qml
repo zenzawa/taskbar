@@ -3,12 +3,15 @@ import Quickshell
 import qs.core
 import qs.services
 
-// One task tile: a rectangle showing the app icon, the app name and the
-// window title, plus window state (active / minimized / attention / startup).
-// Grouping is disabled (Config.groupApplications=false), so every window is
-// its own tile. ListView delegate — receives implicit `model` (task roles)
-// and `index`. Role sources verified 2026-12-22: window caption = model.display
-// (DisplayRole), app name = model.AppName, app id = model.AppId.
+// One task tile: a sharp rectangle (no radius, no gap between tiles) showing
+// the app icon plus one text line formatted "window title - app name".
+// The text wraps inside the tile; when the window title alone exceeds the
+// available text column the title is truncated with an ellipsis and the app
+// name is dropped entirely. Grouping is disabled (Config.groupApplications=
+// false), so every window is its own tile. ListView delegate — receives
+// implicit `model` (task roles) and `index`. Role sources verified
+// 2026-12-22: window caption = model.display (DisplayRole), app name =
+// model.AppName, app id = model.AppId.
 Item {
     id: tile
 
@@ -26,26 +29,46 @@ Item {
     readonly property string iconName: AppInfo.iconFor(model.AppId)
     property bool iconFailed: false
 
-    // --- sizing: rectangle wide enough for icon + both text lines ---
-    readonly property real textNaturalWidth:
-        Math.max(appNameText.implicitWidth, titleText.implicitWidth)
-    readonly property real contentWidth:
-        Config.iconSize + 3 * Config.padding + textNaturalWidth
-    width: Math.round(Math.min(Config.maxTileWidth,
-                               Math.max(Config.minTileWidth, contentWidth)))
+    // --- text layout ---
+    // Font shared by the label and the measurement probes below.
+    readonly property string tileFontFamily: Theme.fontFamily
+    readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize - 1)
+
+    // Text column available when the tile is at its maximum width.
+    readonly property real maxTextColumn:
+        Config.maxTileWidth - Config.iconSize - 3 * Config.padding
+
+    // True when the window title alone does not fit one line at max width:
+    // then the title is truncated with an ellipsis and the app name is skipped.
+    readonly property bool titleTooLong: titleProbe.implicitWidth > maxTextColumn
+
+    // "Title - AppName"; guards empty title/app (startup tiles, unprimed AppInfo).
+    readonly property string displayText: titleTooLong ? windowTitle
+        : (windowTitle.length > 0 && appName.length > 0)
+            ? windowTitle + " - " + appName
+            : (windowTitle.length > 0 ? windowTitle : appName)
+
+    // --- sizing: rectangle wide enough for icon + one text line ---
+    // When the title is too long the tile sits at max width and the title
+    // elides; otherwise the tile hugs the combined text, clamped to the config.
+    width: titleTooLong
+        ? Config.maxTileWidth
+        : Math.round(Math.min(Config.maxTileWidth,
+              Math.max(Config.minTileWidth,
+                       Config.iconSize + 3 * Config.padding
+                       + combinedProbe.implicitWidth)))
     height: Config.thickness - 4
 
-    // Background: active / inactive colours from config (spec FR: user-set).
+    // Background: active / inactive colours from config (user-set).
+    // Sharp rectangle — no border radius.
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: 6
         color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
     }
     // Subtle hover / pressed feedback overlay.
     Rectangle {
         anchors.fill: parent
-        radius: 6
         color: "black"
         opacity: leftTap.pressed ? 0.10 : (hoverHandler.hovered ? 0.05 : 0)
     }
@@ -54,7 +77,6 @@ Item {
     Rectangle {
         visible: tile.demandsAttention && !tile.isActive
         anchors.fill: parent
-        radius: 6
         color: Theme.accentColor
         opacity: 0
         SequentialAnimation on opacity {
@@ -131,34 +153,43 @@ Item {
         }
     }
 
-    // Text column: app name (top, bold) + window title (below, elided).
-    Column {
-        id: textCol
+    // The single text line: "window title - app name".
+    // Wraps inside the tile; when the title alone is too long the title is
+    // shown alone, truncated with an ellipsis (Qt's ElideRight appends "…").
+    Text {
+        id: label
         anchors.verticalCenter: parent.verticalCenter
         x: Config.padding + Config.iconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
-        spacing: 1
+        text: tile.displayText
+        color: Theme.textColor
+        font.family: tile.tileFontFamily
+        font.pointSize: tile.tileFontPointSize
+        wrapMode: tile.titleTooLong ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
+        elide: tile.titleTooLong ? Text.ElideRight : Text.ElideNone
+        maximumLineCount: 0
+    }
 
-        Text {
-            id: appNameText
-            width: parent.width
-            text: tile.appName
-            color: Theme.textColor
-            font.family: Theme.fontFamily
-            font.pointSize: Math.max(8, Theme.fontPointSize - 1)
-            font.bold: true
-            elide: Text.ElideRight   // Qt 6.11 renamed Text.elideMode -> elide
-        }
-        Text {
-            id: titleText
-            width: parent.width
-            text: tile.windowTitle
-            color: Theme.textColor
-            opacity: 0.75
-            font.family: Theme.fontFamily
-            font.pointSize: Math.max(7, Theme.fontPointSize - 2)
-            elide: Text.ElideRight
-        }
+    // Off-screen measurement probes (NoWrap → implicitWidth = one-line width).
+    // titleProbe drives the titleTooLong decision; combinedProbe drives the
+    // tile width when the title fits. Neither may feed back into the label.
+    Text {
+        id: titleProbe
+        x: -10000
+        y: -10000
+        text: tile.windowTitle
+        font.family: tile.tileFontFamily
+        font.pointSize: tile.tileFontPointSize
+        wrapMode: Text.NoWrap
+    }
+    Text {
+        id: combinedProbe
+        x: -10000
+        y: -10000
+        text: tile.displayText
+        font.family: tile.tileFontFamily
+        font.pointSize: tile.tileFontPointSize
+        wrapMode: Text.NoWrap
     }
 
     TaskIndicator {

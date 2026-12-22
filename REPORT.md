@@ -4,6 +4,20 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 2.6: tile shape/text refinements — implemented, boot-clean; visual check pending)
+
+> This section supersedes the sections below where they conflict.
+
+- **User refinements to the tiles implemented** (`ui/TaskTile.qml` rewritten again, `config.json` `spacing: 0`):
+  - **No border radius** — bg / hover overlay / attention pulse rectangles are sharp (`radius` removed).
+  - **No margin between tiles** — `spacing: 0` in config.json (ListView `spacing: Config.spacing`).
+  - **Single text line, not bold**: format is `window title + " - " + app name` (spaced hyphen; flip to bare "-" if the user wants). Empty title/app guarded (startup tiles, unprimed AppInfo).
+  - **Wrapping + truncation rule**: text wraps via `Text.WrapAtWordBoundaryOrAnywhere` when the combined string exceeds the tile's text column (tile capped at `maxTileWidth`). When the **title alone** exceeds the max-width column (measured by an off-screen NoWrap probe Text, `implicitWidth`), the title is shown alone with `elide: Text.ElideRight` (Qt appends "…") and the app name is skipped. Tile width in that case = `maxTileWidth`.
+  - Two off-screen measurement probes (`titleProbe`, `combinedProbe`) drive the sizing without binding loops (probes measure one-line width; label width derives from tile width only).
+- **Qt 6.11 enum notes**: `Text.WrapMode` values NoWrap/WordWrap/WrapAnywhere/WrapAtWordBoundaryOrAnywhere/Wrap; `TextElideMode` values ElideLeft/ElideRight/ElideMiddle/ElideNone (typeinfo-verified).
+- **Boot log (clean):** reloads 18:45:35 + 18:45:50 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
+- **Pending:** user visual verification; Phase 3 (pinning) still gated on explicit user approval.
+
 ## Update — 2026-12-22 (Phase 2.5: user-requested tweaks — colors, text tiles, no grouping — implemented, boot-clean; visual check pending)
 
 > This section supersedes the sections below where they conflict.
