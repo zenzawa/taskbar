@@ -4,6 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 ~23:46 (3b fix: tileAt used the nonexistent QQuickItem::mapToScene — all drag targeting dead; fixed with mapToItem)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User testing found **all four 3b gestures broken** (launcher reorder, window reorder, drop-to-pin position, drop-to-open). Root cause, straight from the runtime log: `tileAt()` called `dropArea.mapToScene(x, y)` — **`mapToScene` does not exist on `QQuickItem`** (it's a `QQuickWindow` API; items only have `mapToItem`/`mapFromItem`). Every `onPositionChanged` tick threw `TypeError: Property 'mapToScene' ... is not a function` (~14 ticks/ms during drags), so `above`/`hoveredItem` never resolved: no live `move()` ever fired (`movedLauncher=false` on every drag), URL drops saw "no task under cursor", and drop-to-pin always took the append path.
+
+**Fix** (`ui/Taskbar.qml`, `tileAt`): map into `bar`-local coordinates with `mapToItem(bar, ...)` (dropArea point + each delegate's two corners), iterate `list.contentItem.children` (not `contentChildren` — avoids depending on that property), and skip zero-sized children (the ListView displacer). Comment corrected re: Phase 8a RTL (mapToItem default flags don't apply mirroring — revisit there).
+
+**What the logs proved despite the bug** (useful for the record):
+- Drag gestures themselves work: `drag start/end` lines for launchers and windows; the `DragHandler` + `QQuickDrag` + grabToImage chain is sound.
+- **External drops ARE routed to our layer-shell surface** (the open uncertainty from the 3b section is resolved): `dragdrop] pinned ...` / `... ignored` lines fired from real Dolphin drags.
+- Drop-to-pin mechanics work (`PinStore.pin` → `launcherList count -> 4 -> 5`); only the *position* was wrong (append instead of insert-at-hovered-row, same root cause).
+- User's test drags pinned `applications:Internet.desktop` + `applications:Games.desktop` (KDE category files) — the documented `.desktop`-suffix approximation pinned them where stock's `backend.isApplication` would not. They remain in state.json (user data — right-click unpins, or they can be removed from state.json on request).
+
+Restart clean (PID 30736, `/tmp/qs-3bfix.log`, 0 error hits, `launcherList count -> 5`). Awaiting user re-verification of all four gestures.
+
 ## Update — 2026-12-22 ~23:30 (Stage 3b implemented: drag-to-reorder + drop-to-pin; boot-clean, awaiting user visual verification)
 
 > Newest section; supersedes the sections below where they conflict.

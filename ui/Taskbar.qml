@@ -128,15 +128,18 @@ Item {
 
     // The delegate under point (x, y) in dropArea coordinates, or null.
     // ListView delegates live under the contentItem (not direct children),
-    // so stock's childAt trick doesn't apply; both corners are mapped to
-    // scene space, which is mirroring-safe for the Phase 8a RTL work.
+    // so stock's childAt trick doesn't apply. NOTE: QQuickItem has no
+    // mapToScene (that's a QQuickWindow API) — map everything into `bar`-
+    // local coordinates with mapToItem instead. Zero-sized children (the
+    // ListView displacer) are skipped.
     function tileAt(x, y) {
-        const kids = list.contentChildren
-        const pt = dropArea.mapToScene(x, y)
+        const kids = list.contentItem.children
+        const pt = dropArea.mapToItem(bar, x, y)
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
-            const a = it.mapToScene(0, 0)
-            const b = it.mapToScene(it.width, it.height)
+            if (!it.width || !it.height) continue
+            const a = it.mapToItem(bar, 0, 0)
+            const b = it.mapToItem(bar, it.width, it.height)
             const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x)
             const y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y)
             if (pt.x >= x1 && pt.x < x2 && pt.y >= y1 && pt.y < y2) return it
