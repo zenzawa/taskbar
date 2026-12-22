@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import qs.core
+import qs.services
+import qs.ui
 
 // Quickshell KDE-Style Taskbar — shell entry point.
 // Spec: "Quickshell KDE-Style Taskbar Spec & Implementation Plan" v1.1.
@@ -8,6 +10,9 @@ import qs.core
 // Phase 1: per-screen PanelWindow with edge anchoring + exclusiveZone,
 // Config/Theme singletons with live reload, empty bar rendered with the
 // user's KDE colours and font (FR-9, FR-10 partial; ADR-3).
+// Phase 2: TaskService/Actions/AppInfo + Taskbar/TaskTile/TaskIndicator —
+// running-app tiles with icons, grouping indicators, click/wheel behaviour
+// ported from the stock taskmanager (spec §7.1–§7.3, §5.1–§5.2).
 //
 // Phase 0 spike archived at archive/phase0-spike.qml (see README).
 //
@@ -33,8 +38,9 @@ ShellRoot {
     id: root
 
     Component.onCompleted: {
-        console.log("[taskbar] Phase 1 shell loaded | config:", Config.configPath,
-                    "| loaded:", Config.loaded, "| screens:", Quickshell.screens.length);
+        console.log("[taskbar] Phase 2 shell loaded | config:", Config.configPath,
+                    "| loaded:", Config.loaded, "| screens:", Quickshell.screens.length,
+                    "| tasks:", TaskService.tasksModel.count);
     }
 
     // One panel per screen; hot-plug creates/destroys panels automatically
@@ -67,12 +73,9 @@ ShellRoot {
                 anchors.fill: parent
                 color: Theme.backgroundColor
 
-                Text {
-                    anchors.centerIn: parent
-                    text: "KDE Taskbar (Phase 1) — " + Config.edge + " " + Config.thickness + "px — " + Theme.schemeName
-                    color: Theme.textColor
-                    font.family: Theme.fontFamily
-                    font.pointSize: Theme.fontPointSize
+                // Phase 2: running-app tiles (spec §7.1–§7.3).
+                Taskbar {
+                    anchors.fill: parent
                 }
             }
         }

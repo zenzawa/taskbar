@@ -4,6 +4,27 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 2: task list + tile rendering — boot-verified; user visual check in progress)
+
+> This section supersedes the sections below where they conflict.
+
+- **Phase 2 code written and boot-verified** (clean load, zero QML errors):
+  - `services/TaskService.qml` — Singleton owning `TasksModel` / `VirtualDesktopInfo` / `ActivityInfo` with the stock §7.1 bindings (groupMode, sortMode, separateLaunchers, hideActivatedLaunchers, filterByVirtualDesktop/Activity, `virtualDesktop`/`activity` bound live). Exposes `tasksModel` plus funnels `activate/close/toggleMinimized/newInstance/toggleGrouping`.
+  - `services/AppInfo.qml` — Singleton resolving icon/name from `DesktopEntries.applications`; strips the `.desktop` suffix KWin carries in AppId (verified: `chromium-browser.desktop` → `chromium-browser` resolves in SE98). A startup Timer primes the XDG scan because the first access blocks and results land on the next event-loop pass. 75 entries scanned at boot.
+  - `services/Actions.qml` — Singleton porting the stock click logic: `leftClick` (group-cycle / launcher-activate / startup-ignore / minimized-restore / active-minimize / activate), `cycleGroup` + `groupTopTask`, config-driven `middleClick`, and the `cycleTask` wheel port. Role ints read from `TaskManager.AbstractTasksModel` (IsActive=272, IsLauncher=267, runtime-verified).
+  - `ui/TaskTile.qml` — ListView delegate: themed tile (active tint / hover / pressed), icon via `Quickshell.iconPath` with a letter fallback, attention pulse, minimized dimming, startup spinner, bottom `TaskIndicator`, and left/middle/right tap handlers (right = log-only until Phase 6).
+  - `ui/Taskbar.qml` — horizontal `ListView` over `TaskService.tasksModel` plus a `WheelHandler` that drains `rotation` via write-back to guarantee loop termination (mirrors the stock rotation mutation).
+  - `ui/TaskIndicator.qml` — §7.2 indicator (none / line / dots / capped bar); active = accent colour + wider.
+  - `shell.qml` — added `import qs.services` / `qs.ui` (above the brace-containing header comments per the scanner gotcha); Phase 1 placeholder replaced by `Taskbar { anchors.fill: parent }`.
+- **Runtime-verified fixes this session:**
+  - `Singleton` is a **Quickshell-module** type — `TaskService`/`Actions` needed `import Quickshell`, else "Singleton is not a type".
+  - `BusyIndicator` is **QtQuick.Controls-only** (0 hits in the QtQuick typeinfo; this runtime ships no Controls) — replaced with a pure-QtQuick rotating-dots spinner.
+  - `TapHandler`/`HoverHandler`/`WheelHandler`/`RotationAnimator`/`SequentialAnimation`/`NumberAnimation` confirmed present in the QtQuick typeinfo.
+- **Boot log (clean):** "Phase 2 shell loaded | screens: 1 | tasks: 0" → taskcount 0→1→2 (TasksModel sees live windows), "desktop entries scanned: 75", theme parsed (bg `#fcf0fd`, accent `#3daee9`, font Zpix 10pt). Dev instance running: job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`.
+- **User visual confirmation (partial):** the user sees the bar with open-window icons. The interaction matrix (grouping dots, click activate/minimize, group-cycle, middle-click new instance, wheel cycling, attention pulse, minimized dimming, startup tile) is pending the user's eyes.
+- **Known cosmetic, not chasing:** `kf.iconthemes: Icon theme "Breeze" not found` (icons resolve via SE98); `QSettings::value: Empty key passed` (Qt/KDE platform-theme noise); `Config.loaded` reads false at `onCompleted` because FileView is async — values are the §7.9 defaults, harmless.
+- **Unchanged open item:** the global `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` bypass is still active; do not touch it or the authorization files without user direction.
+
 ## Update — 2026-12-22 (Phase 1 COMPLETE, user-approved)
 
 > This section supersedes the "Executive status" below where they conflict.
