@@ -37,5 +37,7 @@
   "longPressMs": 500,
   "keyboardFocus": true,
   "activeTileColor": "#a2a0a8",
-  "inactiveTileColor": "#e1d1f5"
+  "inactiveTileColor": "#e1d1f5",
+  "activeBorderColor": "#4a5054",
+  "inactiveBorderColor": "#c3aded"
 }

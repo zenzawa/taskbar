@@ -80,6 +80,10 @@ Singleton {
             property string activeTileColor: "#a2a0a8"
             property string inactiveTileColor: "#e1d1f5"
 
+            // Tile top-border colours (active / inactive).
+            property string activeBorderColor: "#4a5054"
+            property string inactiveBorderColor: "#c3aded"
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -132,6 +136,9 @@ Singleton {
 
     property string activeTileColor: cfg.activeTileColor
     property string inactiveTileColor: cfg.inactiveTileColor
+
+    property string activeBorderColor: cfg.activeBorderColor
+    property string inactiveBorderColor: cfg.inactiveBorderColor
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs

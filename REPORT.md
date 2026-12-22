@@ -15,6 +15,7 @@
 - **Boot log (clean):** reload 18:56:05 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
 - **Follow-up (same batch):** tile spacing `1 → 2` and top border `2px → 4px` per user request; reload 18:57:01 clean.
 - **Follow-up 2 (same batch):** top border `4px → 3px` and tile width −10% (`tileWidthScale 1.3 → 1.17`, effective max width 286 → ~257px, text column 236 → ~207px); reload 18:57:48 clean.
+- **Follow-up 3 (same batch):** tile top-border colours moved to config — `activeBorderColor: "#4a5054"`, `inactiveBorderColor: "#c3aded"` (new keys in config.json + typed re-exports in Config.qml; TaskTile binds them instead of `Qt.darker`). A +5% tile-width bump (`1.2285`) was applied then **reverted** to `1.17` at the user's request ("the earlier one was perfect"). Reload 19:00:33 clean.
 
 ## Update — 2026-12-22 (Phase 2.7: two-line text fix, font 10pt, indicator removed, top border — boot-clean; visual check pending)
 
