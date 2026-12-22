@@ -34,9 +34,10 @@ Item {
     readonly property string tileFontFamily: Theme.fontFamily
     readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize)
 
-    // ~30% wider tiles per user request 2026-12-22. The scale feeds both the
-    // tile width and the truncation threshold so they stay consistent.
-    readonly property real tileWidthScale: 1.3
+    // Tile width scale: +30% then -10% per user requests 2026-12-22 (1.3 *
+    // 0.9 = 1.17). The scale feeds both the tile width and the truncation
+    // threshold so they stay consistent.
+    readonly property real tileWidthScale: 1.17
     readonly property real effectiveMaxWidth: Config.maxTileWidth * tileWidthScale
 
     // Text column available when the tile is at its (scaled) maximum width.
@@ -74,13 +75,13 @@ Item {
         anchors.fill: parent
         color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
     }
-    // Top border (2px, raised to 4px per user request 2026-12-22): a darker
+    // Top border (2px → 4px → 3px per user requests 2026-12-22): a darker
     // shade of the tile's own background so it reads on both tile colours.
     Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 4
+        height: 3
         color: Qt.darker(tile.isActive ? Config.activeTileColor
                                        : Config.inactiveTileColor, 1.35)
     }
