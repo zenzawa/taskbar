@@ -3,11 +3,11 @@ import Quickshell
 import qs.core
 import qs.services
 
-// One task tile: a sharp rectangle (no radius, no gap between tiles) showing
-// the app icon plus one text line formatted "window title - app name".
-// The text wraps inside the tile; when the window title alone exceeds the
-// available text column the title is truncated with an ellipsis and the app
-// name is dropped entirely. Grouping is disabled (Config.groupApplications=
+// One task tile: a sharp rectangle (no radius) showing the app icon plus the
+// window caption. KWin's DisplayRole already embeds the app name ("title —
+// app name"), so the caption is shown as-is — appending AppName separately
+// would duplicate it. The text wraps inside the tile, two lines max; longer
+// captions elide with "…". Grouping is disabled (Config.groupApplications=
 // false), so every window is its own tile. ListView delegate — receives
 // implicit `model` (task roles) and `index`. Role sources verified
 // 2026-12-22: window caption = model.display (DisplayRole), app name =
@@ -50,21 +50,20 @@ Item {
     readonly property bool titleTooLong:
         titleProbe.implicitWidth > 2 * maxTextColumn
 
-    // "Title - AppName"; guards empty title/app (startup tiles, unprimed AppInfo).
-    readonly property string displayText: titleTooLong ? windowTitle
-        : (windowTitle.length > 0 && appName.length > 0)
-            ? windowTitle + " - " + appName
-            : (windowTitle.length > 0 ? windowTitle : appName)
+    // The window caption already carries the app name (KWin DisplayRole is
+    // "title — app name"), so it is shown as-is; appending AppName again
+    // would duplicate it. Falls back to AppName for empty captions.
+    readonly property string displayText: windowTitle.length > 0 ? windowTitle : appName
 
     // --- sizing: rectangle wide enough for icon + one text line ---
-    // When the title is too long the tile sits at max width and the title
-    // elides; otherwise the tile hugs the combined text, clamped to the config.
+    // When the caption is too long the tile sits at max width and the text
+    // elides; otherwise the tile hugs the caption, clamped to the config.
     width: Math.round(titleTooLong
         ? effectiveMaxWidth
         : Math.min(effectiveMaxWidth,
               Math.max(Config.minTileWidth,
                        (Config.iconSize + 3 * Config.padding
-                        + combinedProbe.implicitWidth) * tileWidthScale)))
+                        + titleProbe.implicitWidth) * tileWidthScale)))
     // Full taskbar height — no top/bottom inset (user request 2026-12-22).
     height: Config.thickness
 
@@ -172,9 +171,8 @@ Item {
         }
     }
 
-    // The text: "window title - app name".
-    // Wraps inside the tile, two lines maximum; when the title alone exceeds
-    // two lines of space it is shown alone and elided with "…" (ElideRight
+    // The window caption (already contains the app name). Wraps inside the
+    // tile, two lines maximum; longer captions elide with "…" (ElideRight
     // works with wrapped text once maximumLineCount is set — Qt docs).
     Text {
         id: label
@@ -190,23 +188,14 @@ Item {
         maximumLineCount: 2          // two lines max per user request
     }
 
-    // Off-screen measurement probes (NoWrap → implicitWidth = one-line width).
-    // titleProbe drives the titleTooLong decision; combinedProbe drives the
-    // tile width when the title fits. Neither may feed back into the label.
+    // Off-screen measurement probe (NoWrap → implicitWidth = one-line width).
+    // titleProbe drives both the titleTooLong decision and the tile width when
+    // the caption fits. It must not feed back into the label.
     Text {
         id: titleProbe
         x: -10000
         y: -10000
         text: tile.windowTitle
-        font.family: tile.tileFontFamily
-        font.pointSize: tile.tileFontPointSize
-        wrapMode: Text.NoWrap
-    }
-    Text {
-        id: combinedProbe
-        x: -10000
-        y: -10000
-        text: tile.displayText
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
         wrapMode: Text.NoWrap

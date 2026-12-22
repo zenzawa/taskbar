@@ -4,6 +4,15 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 2.9: fix duplicated app name in tile text — boot-clean; visual check pending)
+
+> This section supersedes the sections below where they conflict.
+
+- **Bug:** tiles showed the app name twice (e.g. `deepseek-harness : MainThread — Konsole - Konsole`). Cause: `windowTitle` is `model.display` (KWin **DisplayRole**), which already embeds the app name as `"title — app name"`; `displayText` then appended `" - " + appName` again.
+- **Fix:** `displayText` now shows the caption as-is (`windowTitle`, falling back to `appName` only when the caption is empty). The app-name append and its `titleTooLong` ternary are gone. Side effect: the title/app separator is KWin's standard `—` (em dash) rather than the earlier `" - "`.
+- **Cleanup:** the unused `combinedProbe` was removed; tile width now measures the caption via `titleProbe`. `appName` is still used for the icon-fallback letter. Comments in `TaskTile.qml` updated to match.
+- **Boot log (clean):** reload 19:03:51 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
+
 ## Update — 2026-12-22 (Phase 2.8: 1px tile spacing, full-height tiles, no bar padding, ~30% wider tiles — boot-clean; visual check pending)
 
 > This section supersedes the sections below where they conflict.
