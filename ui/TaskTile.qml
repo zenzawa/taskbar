@@ -34,9 +34,14 @@ Item {
     readonly property string tileFontFamily: Theme.fontFamily
     readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize)
 
-    // Text column available when the tile is at its maximum width.
+    // ~30% wider tiles per user request 2026-12-22. The scale feeds both the
+    // tile width and the truncation threshold so they stay consistent.
+    readonly property real tileWidthScale: 1.3
+    readonly property real effectiveMaxWidth: Config.maxTileWidth * tileWidthScale
+
+    // Text column available when the tile is at its (scaled) maximum width.
     readonly property real maxTextColumn:
-        Config.maxTileWidth - Config.iconSize - 3 * Config.padding
+        effectiveMaxWidth - Config.iconSize - 3 * Config.padding
 
     // True when the window title alone needs MORE than two lines at max width:
     // then the title is shown alone (elided with "…" across two lines) and the
@@ -53,13 +58,14 @@ Item {
     // --- sizing: rectangle wide enough for icon + one text line ---
     // When the title is too long the tile sits at max width and the title
     // elides; otherwise the tile hugs the combined text, clamped to the config.
-    width: titleTooLong
-        ? Config.maxTileWidth
-        : Math.round(Math.min(Config.maxTileWidth,
+    width: Math.round(titleTooLong
+        ? effectiveMaxWidth
+        : Math.min(effectiveMaxWidth,
               Math.max(Config.minTileWidth,
-                       Config.iconSize + 3 * Config.padding
-                       + combinedProbe.implicitWidth)))
-    height: Config.thickness - 4
+                       (Config.iconSize + 3 * Config.padding
+                        + combinedProbe.implicitWidth) * tileWidthScale)))
+    // Full taskbar height — no top/bottom inset (user request 2026-12-22).
+    height: Config.thickness
 
     // Background: active / inactive colours from config (user-set).
     // Sharp rectangle — no border radius.

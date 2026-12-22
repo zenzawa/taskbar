@@ -9,11 +9,11 @@ Item {
 
     ListView {
         id: list
+        // No bar padding: tiles run flush from the left edge and take the
+        // full height of the taskbar (user request 2026-12-22).
         anchors.left: parent.left
-        anchors.leftMargin: Config.padding
-        anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: Config.thickness - 4
+        height: Config.thickness
         orientation: Qt.Horizontal
         spacing: Config.spacing
         clip: true
