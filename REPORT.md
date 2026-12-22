@@ -4,6 +4,16 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 2.7: two-line text fix, font 10pt, indicator removed, top border — boot-clean; visual check pending)
+
+> This section supersedes the sections below where they conflict.
+
+- **Two-line text now actually engages**: the old `titleTooLong` threshold fired at ONE line of the text column, so most tiles switched to single-line elide and never wrapped. Threshold is now `titleProbe.implicitWidth > 2 * maxTextColumn` (title needs more than two lines). The label always wraps (`WrapAtWordBoundaryOrAnywhere`) with `maximumLineCount: 2` and `elide: Text.ElideRight` — Qt docs confirm ElideRight works with wrapped text once `maximumLineCount` is set, so an over-long title fills two lines and ends with "…" (app name skipped per the earlier rule).
+- **Font**: 10pt (`Math.max(8, Theme.fontPointSize)`) — user asked +2 then -1 over the initial 9pt. Probes share the font, so the threshold adapts automatically.
+- **TaskIndicator removed from TaskTile** (the bottom "pill" showing active/window-count state); the unused `windowCount` property was dropped with it. `ui/TaskIndicator.qml` remains on disk, unused.
+- **2px top border on every tile**: `Qt.darker(tile bg, 1.35)` shade of the tile's own active/inactive colour (user did not specify a colour — flagged in chat for correction).
+- **Boot log (clean):** reload 18:51:48 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
+
 ## Update — 2026-12-22 (Phase 2.6: tile shape/text refinements — implemented, boot-clean; visual check pending)
 
 > This section supersedes the sections below where they conflict.
@@ -15,6 +25,7 @@
   - **Wrapping + truncation rule**: text wraps via `Text.WrapAtWordBoundaryOrAnywhere` when the combined string exceeds the tile's text column (tile capped at `maxTileWidth`). When the **title alone** exceeds the max-width column (measured by an off-screen NoWrap probe Text, `implicitWidth`), the title is shown alone with `elide: Text.ElideRight` (Qt appends "…") and the app name is skipped. Tile width in that case = `maxTileWidth`.
   - Two off-screen measurement probes (`titleProbe`, `combinedProbe`) drive the sizing without binding loops (probes measure one-line width; label width derives from tile width only).
 - **Qt 6.11 enum notes**: `Text.WrapMode` values NoWrap/WordWrap/WrapAnywhere/WrapAtWordBoundaryOrAnywhere/Wrap; `TextElideMode` values ElideLeft/ElideRight/ElideMiddle/ElideNone (typeinfo-verified).
+- **Follow-up same session:** tile font +2pt (now 11pt, `Math.max(8, Theme.fontPointSize - 1) + 2`; probes share the font so the titleTooLong threshold adapts automatically) and `maximumLineCount: 2` — wrapped text caps at two lines. Boot-clean reload 18:47:39.
 - **Boot log (clean):** reloads 18:45:35 + 18:45:50 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
 - **Pending:** user visual verification; Phase 3 (pinning) still gated on explicit user approval.
 

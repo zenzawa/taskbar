@@ -21,7 +21,6 @@ Item {
     readonly property bool isStartup: !!model.IsStartup
     readonly property bool isLauncher: !!model.IsLauncher
     readonly property bool demandsAttention: !!model.IsDemandingAttention
-    readonly property int windowCount: model.WinIdList ? model.WinIdList.length : 1
 
     // --- text content ---
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
@@ -31,16 +30,19 @@ Item {
 
     // --- text layout ---
     // Font shared by the label and the measurement probes below.
+    // 10pt per user request 2026-12-22 (+2 then -1 over the initial 9pt).
     readonly property string tileFontFamily: Theme.fontFamily
-    readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize - 1)
+    readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize)
 
     // Text column available when the tile is at its maximum width.
     readonly property real maxTextColumn:
         Config.maxTileWidth - Config.iconSize - 3 * Config.padding
 
-    // True when the window title alone does not fit one line at max width:
-    // then the title is truncated with an ellipsis and the app name is skipped.
-    readonly property bool titleTooLong: titleProbe.implicitWidth > maxTextColumn
+    // True when the window title alone needs MORE than two lines at max width:
+    // then the title is shown alone (elided with "…" across two lines) and the
+    // app name is skipped. Titles that fit in two lines wrap normally.
+    readonly property bool titleTooLong:
+        titleProbe.implicitWidth > 2 * maxTextColumn
 
     // "Title - AppName"; guards empty title/app (startup tiles, unprimed AppInfo).
     readonly property string displayText: titleTooLong ? windowTitle
@@ -65,6 +67,16 @@ Item {
         id: bg
         anchors.fill: parent
         color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
+    }
+    // 2px top border (per user request 2026-12-22): a darker shade of the
+    // tile's own background so it reads on both active and inactive colours.
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 2
+        color: Qt.darker(tile.isActive ? Config.activeTileColor
+                                       : Config.inactiveTileColor, 1.35)
     }
     // Subtle hover / pressed feedback overlay.
     Rectangle {
@@ -153,9 +165,10 @@ Item {
         }
     }
 
-    // The single text line: "window title - app name".
-    // Wraps inside the tile; when the title alone is too long the title is
-    // shown alone, truncated with an ellipsis (Qt's ElideRight appends "…").
+    // The text: "window title - app name".
+    // Wraps inside the tile, two lines maximum; when the title alone exceeds
+    // two lines of space it is shown alone and elided with "…" (ElideRight
+    // works with wrapped text once maximumLineCount is set — Qt docs).
     Text {
         id: label
         anchors.verticalCenter: parent.verticalCenter
@@ -165,9 +178,9 @@ Item {
         color: Theme.textColor
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
-        wrapMode: tile.titleTooLong ? Text.NoWrap : Text.WrapAtWordBoundaryOrAnywhere
-        elide: tile.titleTooLong ? Text.ElideRight : Text.ElideNone
-        maximumLineCount: 0
+        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        elide: Text.ElideRight
+        maximumLineCount: 2          // two lines max per user request
     }
 
     // Off-screen measurement probes (NoWrap → implicitWidth = one-line width).
@@ -190,14 +203,6 @@ Item {
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
         wrapMode: Text.NoWrap
-    }
-
-    TaskIndicator {
-        windowCount: tile.windowCount
-        active: tile.isActive
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 2
     }
 
     HoverHandler { id: hoverHandler }
