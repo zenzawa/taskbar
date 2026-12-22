@@ -4,6 +4,25 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Session pause — 2026-12-22 (~19:07 JST): final state & resume notes
+
+> Newest section; supersedes the sections below where they conflict. Session paused at the user's request to be resumed later.
+
+**Status:** Phase 1 and Phase 2 complete and committed; Phase 2.5–2.9 visual refinements complete. The user confirmed the final look is **"perfect"**. No phase beyond 2.9 has been started.
+
+**Git:** working tree clean; everything committed on `main`. **No remote is configured** (local-only repo — nothing to push). Commit range: `be686ff` (Phase 0 baseline) → `97f1256` (latest: app-name dedupe fix).
+
+**Dev shell:** the development Quickshell instance was **stopped** as cleanup (it was a process I started; PID 30656, verified gone). The taskbar is therefore **not currently on screen**. To restart: `bash run.sh` from the workspace dir — it discovers the QML import paths and the `qs` binary itself. For a log file: `bash run.sh > /tmp/qs-phase2.log 2>&1 &`. While it runs, edits to repo files hot-reload via watchFiles.
+
+**Final tile spec (user-confirmed):** 2px spacing · full 48px height · no bar padding (flush left) · 10pt font · 3px top border (active `#4a5054`, inactive `#c3aded`) · tile bg active `#a2a0a8` / inactive `#e1d1f5` · width scale 1.17 (effective max ≈257px) · text wraps to max 2 lines with `…` elide · caption shown as KWin DisplayRole (`title — app name`, no duplicated app name) · no TaskIndicator pill · grouping disabled (one tile per window).
+
+**Pending / gated:**
+- **Phase 3 (pinning)** requires explicit user approval — **not started**. (Scope per spec: PinStore, pin/unpin via launcherList, drag-reorder, persistent state.)
+- Later phases (tooltips/preview, media controls, etc.) not started.
+- `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` is active in the environment — flagged in earlier reports; **do not change** without direction.
+
+**Resume environment:** Quickshell 0.3.0 · Plasma 6.6.6 Wayland · NixOS 26.05 · single screen eDP-2 2560×1600 @1.25 scale. Visual verification is by the user's eyes only (screenshots cannot capture Quickshell surfaces). Key gotchas are documented in the sections below (imports must precede brace comments in file headers; pure QtQuick only — no QtQuick.Controls at runtime; `Text.elide` not `elideMode` in Qt 6.11 QML; bare ShellRoot without a visible window never instantiates delegates).
+
 ## Update — 2026-12-22 (Phase 2.9: fix duplicated app name in tile text — boot-clean; visual check pending)
 
 > This section supersedes the sections below where they conflict.
