@@ -1,0 +1,162 @@
+# Quickshell KDE-Style Taskbar — Handoff Report
+
+**Prepared:** 2026-12-22 (Asia/Tokyo)  
+**Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
+**Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
+
+## Executive status
+
+The project is at the end of **Phase 0 (feasibility spike)** and has not begun Phase 1. Per the user’s explicit direction, the Phase 0 window-list and thumbnail results obtained with `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` count as development/feasibility passes. The bypass caveat remains important: normal KWin authorization has not been independently verified, and the global bypass is unsafe to leave enabled.
+
+Qwen found and fixed a spike-only thumbnail deadlock: `PipeWireSourceItem` must remain visible while waiting for its first frame. With that fix, a post-reboot diagnostic run reached `Streaming`, set `ready=true`, and the user confirmed live video. No Phase 1 files or implementation have been created. The next agent should begin Phase 1 only after reviewing the current files and this handoff.
+
+## 1. Environment and security state
+
+- NixOS 26.05; KDE Plasma 6.6.6 on Wayland; GDM; Quickshell 0.3.0 from nixpkgs.
+- Persistent launcher paths include `/run/current-system/sw/bin/qs` and `/run/current-system/sw/bin/quickshell`.
+- Runtime `/proc/<pid>/exe` resolves to `/nix/store/40wwmljicv8avxm2hrbf8zaimjjw1i9s-quickshell-0.3.0/bin/.quickshell-wrapped` for the current package closure.
+- The user-local authorization entry is [org.quickshell.desktop](/home/zenzawa/.local/share/applications/org.quickshell.desktop). It contains an absolute argument-free `Exec=` for `.quickshell-wrapped` and exactly these Phase 0 interfaces:
+
+  ```ini
+  X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1
+  ```
+
+- Qwen validated the file with `desktop-file-validate`, rebuilt the service cache, and used a KService probe to confirm that the entry is indexed and that KWin’s executable-path lookup matches it. The system-provided `org.quickshell.desktop` entry has no `Exec=` and was not considered a competing match.
+- **Global bypass warning:** `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` was confirmed in KWin’s environment and in the user manager after reboot. Its persistence mechanism is unidentified. It disables KWin’s privileged-interface checks for all clients, not just Quickshell; do not leave it enabled. Do not set/remove it or alter authorization files without the user’s direction. Results obtained while it is active are diagnostic, not proof of normal-secure authorization.
+- Qwen reported no QuickShell test processes or background jobs left running at handoff. A later root-side process check also found no Quickshell spike process. Temporary source/probe artifacts under `/tmp` are not project deliverables and may disappear after reboot.
+
+## 2. Workspace inventory
+
+The workspace is not a Git repository; the spec asks for a commit at the end of each phase. No repo was initialized. At handoff the project files are:
+
+| File | Status |
+|---|---|
+| [README.md](/home/zenzawa/Documents/clankers/workspaces/taskbar/README.md) | Rev. 5; Phase 0 evidence, bypass caveat, thumbnail deadlock diagnosis/fix, and post-reboot runs. 449 lines. |
+| [shell.qml](/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml) | Rev. 5 Phase 0 spike, 309 lines. Contains TasksModel/VirtualDesktopInfo diagnostics, FloatingWindow and PanelWindow visibility controls, ScreencastingRequest and PipeWireSourceItem. |
+| [run-spike.sh](/home/zenzawa/Documents/clankers/workspaces/taskbar/run-spike.sh) | Runs Quickshell with the KDE QML import paths and `QT_QPA_PLATFORMTHEME=kde`; unchanged since initial spike. |
+
+No `core/`, `ui/`, `config.json`, `archive/`, `install/`, `TESTING.md`, or `REPORT.md` existed before this report. **This report is the only new workspace file created by the root orchestrator.** The Phase 0 spike was planned to move into `archive/phase0-spike.qml` at Phase 1, but that move has not been done.
+
+## 3. Phase 0 results and known gotchas
+
+| Criterion | Result | Evidence / caveat |
+|---|---|---|
+| (a) KDE task-manager/pipewire imports | **Pass** | Runtime loading succeeds with installed Quickshell 0.3.0 and Qt 6.11.3; TasksModel, VirtualDesktopInfo, ScreencastingRequest, and PipeWireSourceItem instantiate. |
+| (b) Real window listing | **Pass as a bypass-enabled diagnostic, per user direction** | With the global bypass active, TasksModel produced real window rows and WinIdList UUIDs. Normal-secure authorization is still unverified. |
+| (c) Virtual desktops | **Pass** | `VirtualDesktopInfo` tracked live desktop count/current desktop changes; five desktops observed in post-reboot runs. |
+| (d) Visible live thumbnail | **Pass as a bypass-enabled diagnostic, per user direction** | After the fix below, nodeId 78 reached Streaming, `ready` became true, and the user confirmed live video by eye. No screenshot tool was reliable for Quickshell surfaces. Normal-secure screencast authorization is still unverified. |
+| (e) Record prerequisites | **Pass** | Documented in README rev. 5 and this handoff. |
+
+### Key Phase 0 history
+
+1. Initial import/API spike passed under Hyprland; KDE-only window/desktop/screencast behavior could not be exercised there.
+2. Under KDE, both the grey FloatingWindow and dark-blue bottom-right PanelWindow were visually confirmed. Spectacle/KWin screenshots omit Quickshell surfaces on this host, so visual assertions require the user’s eyes.
+3. Before the desktop entry was created, KWin denied the restricted window-management and screencast interfaces. The user authorized the user-local desktop entry; Qwen did not change system-wide configuration.
+4. After the user rebooted, KWin’s environment still contained `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1`. Under that global bypass, window rows and later a thumbnail were obtained. The entry was validated/indexed and the runtime executable matched its Exec path, but the bypass means normal authorization was not proven.
+5. A rev. 4 test crashed because `PipeWireSourceItem.error()` null-dereferenced before a stream existed. Qwen removed the call from both the state handler and status-text binding; the crash did not recur.
+6. The rev. 4 thumbnail still did not become ready despite nonzero nodeId. Qwen then found a QML deadlock: `visible: ready` kept the item invisible until its first frame, but invisibility paused the PipeWire stream and prevented frames. Rev. 5 removed that binding (matching the stock pattern: keep source item visible; put a placeholder overlay over it until ready). A later run reached `ready=true` and the user confirmed live video.
+
+### Phase 0 technical/API notes
+
+- KWin does not implement the WLR/ext foreign-toplevel protocols relied on by Quickshell’s `ToplevelManager`; use Plasma’s `org.kde.taskmanager` TasksModel (spec ADR-1).
+- `WinIdList` on Wayland provides the PlasmaWindow UUID list used by `ScreencastingRequest.uuid`.
+- `PipeWireSourceItem.ready` means first frame received. **Never bind the source item’s visibility to `ready`**; this caused the deadlock.
+- Do not call `PipeWireSourceItem.error()` before a valid stream; kpipewire 6.6.6 crashed in that method when no stream/node existed.
+- Kpipewire debug category observed: `kpipewire_logging`.
+- `launcherCount` read 0 even when launcher rows existed; later code should count/use the `IsLauncher` role, not assume `launcherCount` semantics.
+- QML import paths for `org.kde.taskmanager` and `org.kde.pipewire` are not on the default path; `run-spike.sh` discovers them in the Nix store and sets `QML_IMPORT_PATH`.
+
+## 4. Phase 1 state and intended scope
+
+**Nothing from Phase 1 has been written to disk.** Before the user paused the previous worker, it had only performed read-only API reconnaissance. A later Qwen message contained a Phase 1 plan, but no Phase 1 edits or test runs were made.
+
+Spec §10 Phase 1 scope: per-screen `PanelWindow`, selected-edge anchoring and `exclusiveZone`; `Config` and `Theme` QML singletons with live reload; an empty bar rendered in the KDE colors/font at correct DPI. Exit criteria: bar appears on every monitor, reserves space so maximized windows stop above it, and follows KDE color-scheme changes.
+
+Qwen’s proposed implementation plan (not yet implemented):
+
+- Archive the Phase 0 spike, then create a new `shell.qml` using `ShellRoot`, `Variants { model: Quickshell.screens }`, and one `PanelWindow` per `modelData` screen.
+- Add `core/Config.qml` using `FileView` + `JsonAdapter`, watch/reload config changes, and a small Phase 1 `config.json` subset (`edge`, `thickness`, `iconSize`, `padding`, `spacing`).
+- Add `core/Theme.qml` to parse the resolved values from `kdeglobals` with `FileView` watch support; don’t modify `kdeglobals` for tests. Use the user’s existing KDE scheme values as expectations.
+- Render a transparent panel window with a visible `Rectangle`; bind thickness/exclusive zone and theme/font values from Config/Theme.
+- Keep orientation support in the container, though bottom is the shipped default.
+
+### Quickshell 0.3 API reconnaissance and unresolved items
+
+The following was source/qmltypes reconnaissance, not Phase 1 runtime verification:
+
+- `Quickshell.screens` is a live screen list; official per-screen pattern uses Quickshell’s own `Variants` and `modelData`. Header docs call the property `model`; one source comment says `variants`, so empirically verify `model:`.
+- `PanelWindow` supports anchors/margins, `exclusiveZone`, `exclusionMode`, `screen`, implicit size, visible/color. Default exclusion is Normal. `screen: modelData` is writable.
+- `FileView` has `watchChanges` (default false), `reload()`, and `fileChanged`; use an absolute path because `~` expansion is not supported. Documented pattern: `watchChanges: true` plus `onFileChanged: reload()`.
+- `JsonAdapter` maps JSON keys to QML properties with property defaults.
+- `Quickshell.shellDir` is the shell.qml directory; `watchFiles` defaults true and may trigger full shell reloads on edits.
+- Open items: verify root-relative import syntax/consumption (`qs...`) and Singleton consumption; inspect `DataStreamParser` only if Phase 1 chooses Process for home-path resolution; decide robust way to derive `kdeglobals` absolute path (avoid assuming stateDir equals home); observe interaction between global shell watch and FileView config watch.
+- `qmllint` may exit 0 with module resolution errors; treat that as syntax-only, not a runtime import pass.
+
+## 5. Complete phase-by-phase plan for the next agent
+
+Follow the original spec’s gates; do not skip acceptance checks. The broad plan below is from §10 and §§3/7/11.
+
+### Phase 0 — feasibility spike (currently accepted for development)
+
+Retain the accepted bypass-enabled diagnostic pass per the user’s instruction, but clearly label normal-secure KWin authorization as unverified. Re-test (b)/(d) under normal KWin security if/when the global bypass is removed. Keep the `visible: ready` fix and kpipewire safety notes. Phase 0 code should be archived during Phase 1, not lost.
+
+### Phase 1 — panel skeleton and theming (next implementation phase)
+
+Implement the items in §4 above. Test at least every current screen, exclusive-zone reservation with maximized windows, live config reload, and live KDE color-scheme change. Ask the user for visual confirmation because screenshots omit Quickshell windows. Update README and report QML warnings; do not begin Phase 2 until the Phase 1 exit criteria pass.
+
+### Phase 2 — task list and tile rendering
+
+Create `TaskService`, configure TasksModel per §7.1, and implement Taskbar/TaskTile/icons/indicators plus active, minimized and attention states. Add basic left click (activate/minimize/group-cycle), middle-click new instance, and wheel task cycling. Verify multiple apps/windows, group behavior, activation/minimization against the stock applet.
+
+### Phase 3 — pinning
+
+Implement PinStore, pin/unpin, drag reorder, drop-to-pin, persistent state, first-run defaults and optional Plasma pin importer. Verify restart/reload persistence and no write loops; do not write Plasma’s applet config.
+
+### Phase 4 — hover preview and close
+
+Implement preview popup/cards, timers, thumbnails via Thumbs, per-window close, middle-click close, live updates, icon fallback, tooltip for nonrunning launchers. Verify no popup flicker, no thumbnail streams while hidden, and full §7.4 manual matrix.
+
+### Phase 5 — desktop and activity sync
+
+Implement DesktopService and filtering, “Move to Desktop”/“All Desktops”, cross-desktop activation and optional dimming. Test shortcuts, pager and menu; updates should be immediate.
+
+### Phase 6 — context menu and jump lists
+
+Implement TaskContextMenu and AppInfo/DesktopEntries actions; include window actions and correct disabled states. Compare menu behavior for Dolphin, Firefox and grouped Konsole windows.
+
+### Phase 7 — polish and stretch
+
+Add IPC/shortcut documentation, per-screen filtering, `requestPublishDelegateGeometry`, animations, vertical-edge support, optional pager. Verify hotplug and left/right/top orientations.
+
+### Phase 8 — feature-parity extensions (independent gated subphases)
+
+Do in order; each is separately shippable and must have its own manual tests:
+
+- **8a Display/layout/RTL:** port LayoutEngine.js; icons-and-text, sizing/stripes, mirrored RTL. Compare outputs to stock layout; test Arabic/forced RTL and drag ordering.
+- **8b Sorting/grouping/actions:** all sort/group modes, ungroup-when-full with hysteresis, four group-click behaviors, Actions dispatch, configurable middle-click/wheel. KWinBridge for Present Windows. Test every config behavior/fallback.
+- **8c Menu completeness/activity pinning:** Move to Activity, per-activity launcher pinning, More submenu and feasible best-effort actions. Keep activity bindings across restart; omit unsupported APIs rather than fake them.
+- **8d Badges/progress:** Unity Launcher API and Plasma notification/job data; verify browser progress/chat count and clearing.
+- **8e Audio/media:** PipeWire stream matching, audio glyph/mute, MPRIS controls/seek in previews; test native/browser/Flatpak graceful fallback.
+- **8f Peek:** KWinBridge highlight; clear on popup hide/destruction/window close and watchdog; ensure no stuck highlight.
+- **8g Keyboard/accessibility/touch:** focus service/ring, accessible names, reduced motion, pointer handlers, long-press menu, touch sizing. Full keyboard operation and Orca/touch tests.
+
+### Phase 9 — packaging and documentation
+
+Create idempotent install/doctor scripts, README prerequisites and KWin authorization/security explanation, autostart instructions/uninstall, and `TESTING.md`. For NixOS/Home Manager, generate/resolve the wrapped executable path declaratively; do not hardcode the present Nix store hash in future packaging. Document security scope and the normal-secure authorization test.
+
+## 6. Acceptance/testing and handoff constraints
+
+- Follow §11 manual test matrix at the end of each phase: open/close/group windows, pins and restart, desktop operations, window states/attention, multi-monitor/hotplug/scaling, theme/icon change, and deny case; add the feature-specific 8a–8g rows.
+- Definition of done: every FR in §3.1 verified on a clean user account following README, idle CPU under 1% for five minutes with no preview open, and no QML warnings in `qs log` during the matrix.
+- Do not treat bypass-enabled results as evidence of normal-secure KWin authorization. Do not enable/disable global permission checks or change authorization entries without explicit user direction. Never leave `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` enabled for normal use.
+- Only terminate processes started by the agent; do not kill user applications or restart/logout the desktop without instruction.
+- Workspace is not a Git repo; ask the user/orchestrator how to honor the spec’s per-phase commit request before initializing one.
+- The previous Qwen agent reported it was stopping. A current process check showed no Quickshell test process. Re-check all process state before any new test.
+
+## 7. Immediate pickup checklist
+
+1. Read the [README](/home/zenzawa/Documents/clankers/workspaces/taskbar/README.md), [Phase 0 shell.qml](/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml), [run-spike.sh](/home/zenzawa/Documents/clankers/workspaces/taskbar/run-spike.sh), and the original spec’s §5/§10/§11.
+2. Confirm the current KWin bypass status before testing; do not change it silently.
+3. Inspect the existing workspace and confirm no Phase 1 files already exist; this report is now an additional workspace file.
+4. Begin Phase 1 only after documenting the user’s accepted Phase 0 bypass diagnostic status and the normal-security caveat.
+5. Implement and test Phase 1 with Qwen, review output, and update this handoff/README as needed.
