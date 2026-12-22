@@ -1,0 +1,8 @@
+# Runtime state (spec §9): pins and per-user runtime files are not versioned.
+state.json
+# Machine-specific LSP config (quickshell changelog v0.2.0: gitignore this).
+.qmlls.ini
+# Editor/OS droppings.
+*~
+.swp.*
+.DS_Store
