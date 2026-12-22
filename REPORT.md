@@ -4,6 +4,49 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 1 COMPLETE, user-approved)
+
+> This section supersedes the "Executive status" below where they conflict.
+
+- **Git repo initialized** on `main`; baseline commit `be686ff` ("Phase 0
+  baseline"), then Phase 1 milestone commits (see `git log`). Per user
+  instruction, commits are made at every milestone.
+- **Phase 0 spike archived** to `archive/phase0-spike.qml`; its rev. 5 report
+  moved to `archive/phase0-report.md`. `run-spike.sh` replaced by `run.sh`
+  (same QML-path discovery + `QT_QPA_PLATFORMTHEME=kde`; prefers the
+  system-installed `qs`).
+- **Phase 1 implemented and approved by the user (2026-12-22):**
+  - `core/Config.qml` — Singleton over `config.json` (full §7.9 schema
+    defaults, FileView+JsonAdapter, watched; never written by the shell).
+  - `core/Theme.qml` — Singleton parsing `~/.config/kdeglobals`
+    (colors/font/scheme/animation factor), watched for live updates; handles
+    `r,g,b` and `#hex` values; tolerates a missing `ColorScheme=` name key
+    (observed after a scheme switch — only `ColorSchemeHash` remains).
+  - `core/Log.qml` — tagged logging helper.
+  - `shell.qml` — `ShellRoot` + `Variants { model: Quickshell.screens }` +
+    per-screen `PanelWindow` with edge anchoring, `exclusiveZone`, transparent
+    window + themed `Rectangle`; placeholder label for verification.
+  - `config.json` — full §7.9 defaults. `.gitignore` for `state.json`/`.qmlls.ini`.
+- **Phase 1 exit criteria verified:** bar visible on the monitor (eDP-2),
+  exclusive zone stops maximized windows above the bar, live config reload
+  (thickness 48→64→48 while running), live color-scheme change — all confirmed
+  by the user's eyes (screenshots remain invalid for Quickshell surfaces).
+- **New gotcha found:** Quickshell's QML scanner stops collecting imports at
+  the first line containing `{` in the file header (`scan.cpp` `inHeader`), so
+  `import qs.core` must appear above any comment line with a brace — otherwise
+  it fails silently with `module "qs.core" is not installed`. Documented in
+  README and shell.qml.
+- **Phase 2 observation (not a blocker):** `kf.iconthemes: Icon theme "Breeze"
+  not found` warnings appear with `QT_QPA_PLATFORMTHEME=kde`; must be resolved
+  before Phase 2 tile icons (Breeze exists in
+  `/run/current-system/sw/share/icons`).
+- **A dev quickshell instance is running** from this workspace (background job
+  `bash-c1a579468577499f`, logs `/tmp/qs-phase1.log`) so the user can keep
+  inspecting the bar; kill it when no longer needed.
+- **Unchanged open item:** the global `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1`
+  bypass is still active; normal KWin authorization remains unverified; do not
+  touch the bypass or authorization files without user direction.
+
 ## Executive status
 
 The project is at the end of **Phase 0 (feasibility spike)** and has not begun Phase 1. Per the user’s explicit direction, the Phase 0 window-list and thumbnail results obtained with `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` count as development/feasibility passes. The bypass caveat remains important: normal KWin authorization has not been independently verified, and the global bypass is unsafe to leave enabled.

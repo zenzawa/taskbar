@@ -1,0 +1,97 @@
+import QtQuick
+import Quickshell
+import qs.core
+
+// Quickshell KDE-Style Taskbar — shell entry point.
+// Spec: "Quickshell KDE-Style Taskbar Spec & Implementation Plan" v1.1.
+//
+// Phase 1: per-screen PanelWindow with edge anchoring + exclusiveZone,
+// Config/Theme singletons with live reload, empty bar rendered with the
+// user's KDE colours and font (FR-9, FR-10 partial; ADR-3).
+//
+// Phase 0 spike archived at archive/phase0-spike.qml (see README).
+//
+// Run from this directory:  ./run.sh
+//
+// GOTCHA (verified 2026-12-22): the QML scanner stops collecting imports at
+// the first line containing '{' while still in the file header (scan.cpp:
+// inHeader flips on '{'). Keep all imports ABOVE any comment line that
+// contains a brace, or `qs.*` imports silently fail with
+// "module ... is not installed".
+//
+// Verified Quickshell 0.3.0 APIs (source at /nix/store/*-source + runtime):
+//   - Variants: model list + delegate object declaring its own modelData
+//     (variants.cpp sets it via createWithInitialProperties); runtime-verified.
+//   - PanelWindow: anchors left/right/top/bottom, margins, exclusiveZone,
+//     exclusionMode, screen, color, implicitWidth/Height (panelinterface.hpp).
+//   - Quickshell.screens, Quickshell.env("HOME"), Quickshell.shellDir.
+//   - FileView: preload/watchChanges/onLoaded/onFileChanged/reload/text()
+//     (fileview.hpp/.cpp; text() force-loads synchronously when unprepared).
+//   - JsonAdapter: property-per-key mapping with defaults (jsonadapter.hpp docs).
+
+ShellRoot {
+    id: root
+
+    Component.onCompleted: {
+        console.log("[taskbar] Phase 1 shell loaded | config:", Config.configPath,
+                    "| loaded:", Config.loaded, "| screens:", Quickshell.screens.length);
+    }
+
+    // One panel per screen; hot-plug creates/destroys panels automatically
+    // (FR-8, spec §7.8).
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            property var modelData
+            screen: modelData
+
+            readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
+
+            // ADR-3: layer-shell panel, anchored to the configured edge,
+            // reserving screen space via exclusiveZone (§4, §7.8).
+            anchors {
+                top: horizontal ? Config.edge === "top" : true
+                bottom: horizontal ? Config.edge === "bottom" : true
+                left: horizontal ? true : Config.edge === "left"
+                right: horizontal ? true : Config.edge === "right"
+            }
+            implicitWidth: horizontal ? 0 : Config.thickness
+            implicitHeight: horizontal ? Config.thickness : 0
+            exclusiveZone: Config.thickness
+            exclusionMode: ExclusionMode.Normal
+            color: "transparent"
+
+            // Visible bar surface (ADR-3: transparent window + QML Rectangle).
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.backgroundColor
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "KDE Taskbar (Phase 1) — " + Config.edge + " " + Config.thickness + "px — " + Theme.schemeName
+                    color: Theme.textColor
+                    font.family: Theme.fontFamily
+                    font.pointSize: Theme.fontPointSize
+                }
+            }
+        }
+    }
+
+    // Live-reload feedback: log when config or theme change at runtime (FR-10).
+    Connections {
+        target: Config
+        function onThicknessChanged() {
+            console.log("[taskbar:config] thickness changed ->", Config.thickness);
+        }
+        function onEdgeChanged() {
+            console.log("[taskbar:config] edge changed ->", Config.edge);
+        }
+    }
+    Connections {
+        target: Theme
+        function onSchemeNameChanged() {
+            console.log("[taskbar:theme] scheme changed ->", Theme.schemeName);
+        }
+    }
+}

@@ -1,0 +1,137 @@
+// Config singleton — spec §7.9 (config.json schema, live-reloaded).
+//
+// Reads <shellDir>/config.json via FileView + JsonAdapter and watches it for
+// external edits (FR-10). Keys absent from the file keep the defaults declared
+// here, which mirror the spec's schema. The file is never written by this
+// shell (no writeAdapter), so user edits are never clobbered.
+//
+// API note: every config key is re-exported as a typed alias, so UI code uses
+// Config.thickness etc. and never touches the adapter directly.
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    readonly property string configPath: Quickshell.shellDir + "/config.json"
+
+    FileView {
+        id: configFile
+        path: root.configPath
+        watchChanges: true
+        onFileChanged: configFile.reload()
+        onLoadFailed: (error) => {
+            // FileView.toString(error) exists on the C++ type; log the raw
+            // enum value to stay wrapper-safe.
+            console.warn("[taskbar:config] failed to load", root.configPath,
+                         "error code", error, "— using defaults");
+        }
+
+        JsonAdapter {
+            id: cfg
+
+            // --- spec §7.9 defaults ---
+            property string edge: "bottom"
+            property int thickness: 48
+            property int iconSize: 32
+            property int padding: 6
+            property int spacing: 4
+
+            property string displayMode: "icons"
+            property int minTileWidth: 40
+            property int maxTileWidth: 220
+            property int maxStripes: 1
+            property bool forceStripes: false
+            property bool fillFreeSpace: true
+
+            property string layoutDirection: "auto"
+
+            property string sortMode: "manual"
+            property bool groupApplications: true
+            property bool ungroupWhenFull: false
+            property bool separateLaunchers: true
+
+            property bool showOnlyCurrentDesktop: false
+            property bool showOnlyCurrentActivity: false
+            property bool showOnlyCurrentScreen: false
+            property bool showOnlyMinimized: false
+            property bool hideLaunchers: false
+
+            property string leftClickGroupAction: "cycle"
+            property string middleClickAction: "newInstance"
+            property string wheelAction: "cycleTasks"
+            property bool wheelSkipsMinimized: true
+            property bool wheelReverse: false
+
+            property bool showTooltips: true
+            property int previewDelayMs: 250
+            property int previewCloseDelayMs: 200
+            property bool peekOnHover: true
+            property bool showMediaControls: true
+
+            property bool showBadges: true
+            property bool showProgress: true
+            property bool showAudioIndicator: true
+
+            property string touchMode: "auto"
+            property int longPressMs: 500
+
+            property bool keyboardFocus: true
+        }
+    }
+
+    // --- Typed re-exports (stable Config API) ---
+    property string edge: cfg.edge
+    property int thickness: cfg.thickness
+    property int iconSize: cfg.iconSize
+    property int padding: cfg.padding
+    property int spacing: cfg.spacing
+
+    property string displayMode: cfg.displayMode
+    property int minTileWidth: cfg.minTileWidth
+    property int maxTileWidth: cfg.maxTileWidth
+    property int maxStripes: cfg.maxStripes
+    property bool forceStripes: cfg.forceStripes
+    property bool fillFreeSpace: cfg.fillFreeSpace
+
+    property string layoutDirection: cfg.layoutDirection
+
+    property string sortMode: cfg.sortMode
+    property bool groupApplications: cfg.groupApplications
+    property bool ungroupWhenFull: cfg.ungroupWhenFull
+    property bool separateLaunchers: cfg.separateLaunchers
+
+    property bool showOnlyCurrentDesktop: cfg.showOnlyCurrentDesktop
+    property bool showOnlyCurrentActivity: cfg.showOnlyCurrentActivity
+    property bool showOnlyCurrentScreen: cfg.showOnlyCurrentScreen
+    property bool showOnlyMinimized: cfg.showOnlyMinimized
+    property bool hideLaunchers: cfg.hideLaunchers
+
+    property string leftClickGroupAction: cfg.leftClickGroupAction
+    property string middleClickAction: cfg.middleClickAction
+    property string wheelAction: cfg.wheelAction
+    property bool wheelSkipsMinimized: cfg.wheelSkipsMinimized
+    property bool wheelReverse: cfg.wheelReverse
+
+    property bool showTooltips: cfg.showTooltips
+    property int previewDelayMs: cfg.previewDelayMs
+    property int previewCloseDelayMs: cfg.previewCloseDelayMs
+    property bool peekOnHover: cfg.peekOnHover
+    property bool showMediaControls: cfg.showMediaControls
+
+    property bool showBadges: cfg.showBadges
+    property bool showProgress: cfg.showProgress
+    property bool showAudioIndicator: cfg.showAudioIndicator
+
+    property string touchMode: cfg.touchMode
+    property int longPressMs: cfg.longPressMs
+
+    property bool keyboardFocus: cfg.keyboardFocus
+
+    // True once the JSON file has been read (or failed); UI may rely on
+    // defaults until then because JsonAdapter defaults match the spec.
+    readonly property bool loaded: configFile.loaded
+}
