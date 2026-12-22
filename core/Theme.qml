@@ -34,6 +34,12 @@ Singleton {
     property color tooltipBackground: "#1e1e1e"   // [Colors:Tooltip] BackgroundNormal
     property color tooltipText: "#eff0f1"         // [Colors:Tooltip] ForegroundNormal
 
+    // Preview-popup palette — user-specified 2026-12-23, deliberately
+    // independent of the KDE tooltip scheme: the taskbar background colour
+    // (#fcf0fd = [Colors:Window] BackgroundNormal) with a slight grey tint
+    // (~12% mixed with mid-grey).
+    readonly property color popupBackground: "#ede3ee"
+
     readonly property string kdeglobalsPath: {
         const home = Quickshell.env("HOME");
         return home ? home + "/.config/kdeglobals" : "";

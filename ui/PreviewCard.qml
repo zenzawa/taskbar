@@ -11,8 +11,8 @@ import qs.services
 //   - title: KWin DisplayRole is "title — app name"; strip the suffix,
 //     keep the "<n>" group counter, hide when equal to the app name.
 //   - thumbnail: ScreencastingRequest (uuid = raw winId variant) ->
-//     PipeWireSourceItem; app icon while nodeId is 0, the window is
-//     minimized, or no stream is ready. Note: spec §5.1's "only
+//     PipeWireSourceItem. (The app-icon fallback was removed per user
+//     request 2026-12-23.) Note: spec §5.1's "only
 //     TaskService imports org.kde.taskmanager" covers the task-list
 //     model; ADR-2 explicitly sanctions ScreencastingRequest here.
 //   - left click activates and closes the popup; middle click closes
@@ -34,7 +34,9 @@ Item {
     readonly property int headerHeight: 48
     readonly property int thumbAreaHeight: 160
 
-    width: 320
+    // 80% of the previous 320 px width (user request 2026-12-23); the
+    // popup window resizes itself to the row.
+    width: 256
     height: cardCol.implicitHeight
 
     // Regression sentinel: the winId must arrive non-empty (a failed
@@ -70,54 +72,42 @@ Item {
         anchors.right: parent.right
         spacing: 4
 
-        // Header: app icon + app name + window title
-        Row {
-            spacing: 8
-            Image {
-                width: 24
-                height: 24
-                anchors.verticalCenter: parent.verticalCenter
-                sourceSize.width: 48
-                sourceSize.height: 48
-                source: card.tile !== null
-                    ? Quickshell.iconPath(card.tile.iconName, "application-x-executable")
-                    : ""
-                fillMode: Image.PreserveAspectFit
-                smooth: true
+        // Header: app name + window title. The app icon was removed and
+        // the title un-bolded per user request 2026-12-23; fonts are +1pt.
+        Column {
+            width: card.width - 2 * card.cardPadding - 28  // - close button zone
+            spacing: 0
+            Text {
+                width: parent.width
+                text: card.tile !== null ? card.tile.appName : ""
+                color: Theme.tooltipText
+                font.family: Theme.fontFamily
+                font.pointSize: Theme.fontPointSize + 1
+                elide: Text.ElideRight
             }
-            Column {
-                width: card.width - 24 - 8 - 2 * card.cardPadding - 28  // - close button zone
-                spacing: 0
-                Text {
-                    width: parent.width
-                    text: card.tile !== null ? card.tile.appName : ""
-                    color: Theme.tooltipText
-                    font.family: Theme.fontFamily
-                    font.pointSize: Theme.fontPointSize
-                    font.bold: true
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: parent.width
-                    visible: card.cardTitle !== "" && card.cardTitle !== card.tile.appName
-                    text: card.cardTitle
-                    color: Theme.tooltipText
-                    opacity: 0.75
-                    font.family: Theme.fontFamily
-                    font.pointSize: Theme.fontPointSize - 1
-                    elide: Text.ElideRight
-                    maximumLineCount: 2
-                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                }
+            Text {
+                width: parent.width
+                visible: card.cardTitle !== "" && card.cardTitle !== card.tile.appName
+                text: card.cardTitle
+                color: Theme.tooltipText
+                opacity: 0.75
+                font.family: Theme.fontFamily
+                font.pointSize: Theme.fontPointSize
+                elide: Text.ElideRight
+                maximumLineCount: 2
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
         }
 
         // Thumbnail area — stock PipeWireThumbnail pattern: the source item
-        // is present and visible from node assignment on, and the icon
-        // overlay sits on top until the first frame. NEVER bind the source
-        // item's visibility to `ready`: invisibility pauses the PipeWire
-        // stream, so the first frame never arrives (Phase 0 deadlock,
-        // REPORT.md §3 / archive/phase0-spike.qml rev. 5).
+        // is present and visible from node assignment on. NEVER bind the
+        // source item's visibility to `ready`: invisibility pauses the
+        // PipeWire stream, so the first frame never arrives (Phase 0
+        // deadlock, REPORT.md §3 / archive/phase0-spike.qml rev. 5). The
+        // fixed height keeps the popup size stable while the first frame
+        // arrives. (The app-icon fallback overlay was removed per user
+        // request 2026-12-23 — the area is simply empty until the stream
+        // is up.)
         Item {
             id: thumbArea
             width: card.width
@@ -153,58 +143,64 @@ Item {
                                  + " state " + stateName(video.state))
             }
 
-            Image {
-                anchors.centerIn: parent
-                visible: !video.visible || !video.ready
-                width: 96
-                height: 96
-                sourceSize.width: 192
-                sourceSize.height: 192
-                source: card.tile !== null
-                    ? Quickshell.iconPath(card.tile.iconName, "application-x-executable")
-                    : ""
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-            }
         }
     }
 
     // Close button: top-right, only on card hover (spec §7.4; stock keeps
-    // it always visible — deliberate deviation).
+    // it always visible — deliberate deviation). Hover cue (user request
+    // 2026-12-23): rounded highlight + brighter ✕ + pointing-hand cursor,
+    // driven by card.closeHovered, which cardMouse tracks geometrically
+    // (Qt delivers hover position changes only to the topmost hover-enabled
+    // area — SO #40552959 — so a separate MouseArea here would not help).
     Item {
         id: closeButton
-        width: 24
-        height: 24
+        width: 28
+        height: 28
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.rightMargin: card.cardPadding
         anchors.topMargin: card.cardPadding
         visible: cardMouse.containsMouse
         opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 100 } }
+        Behavior on opacity { NumberAnimation { duration: 50 } }
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            color: Qt.rgba(0, 0, 0, 0.14)
+            opacity: card.closeHovered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 60 } }
+        }
         Text {
             anchors.centerIn: parent
             text: "✕"
             color: Theme.tooltipText
-            opacity: 0.7
-            font.pixelSize: 13
-        }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                TaskService.close(card.windowIndex())
-                Log.log("preview", "close button: window " + card.winIndex)
-            }
+            opacity: card.closeHovered ? 1.0 : 0.7
+            Behavior on opacity { NumberAnimation { duration: 60 } }
+            font.pixelSize: 18
         }
     }
 
-    // Interactions (stock ToolTipWindowMouseArea parity)
+    // Interactions (stock ToolTipWindowMouseArea parity). cardMouse is the
+    // card's single hover area: it tracks the cursor position to drive the
+    // ✕ hover cue, and forwards ✕ clicks geometrically (the old separate
+    // close-button MouseArea sat below this one and never received clicks).
     MouseArea {
         id: cardMouse
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         hoverEnabled: true
+        cursorShape: card.closeHovered ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+        onEntered: (mouse) => card.closeHovered = card.isOverClose(mouse.x, mouse.y)
+        onPositionChanged: (mouse) => card.closeHovered = card.isOverClose(mouse.x, mouse.y)
+        onExited: card.closeHovered = false
+
         onClicked: (mouse) => {
+            if (mouse.button === Qt.LeftButton && card.closeHovered) {
+                TaskService.close(card.windowIndex())
+                Log.log("preview", "close button: window " + card.winIndex)
+                return
+            }
             if (mouse.button === Qt.LeftButton) {
                 TaskService.activate(card.windowIndex())
                 controller.hide()
@@ -229,5 +225,17 @@ Item {
         // { Error, Unconnected, Connecting, Paused, Streaming }.
         var names = ["Error", "Unconnected", "Connecting", "Paused", "Streaming"]
         return (typeof s === "number" && s >= 0 && s < names.length) ? names[s] : String(s)
+    }
+
+    // ✕ hover state (user request 2026-12-23): set by cardMouse from the
+    // cursor position; drives the close-button highlight and cursor shape.
+    property bool closeHovered: false
+
+    function isOverClose(x, y) {
+        return closeButton.visible
+            && x >= closeButton.x - 3
+            && x <= closeButton.x + closeButton.width + 3
+            && y >= closeButton.y - 3
+            && y <= closeButton.y + closeButton.height + 3
     }
 }

@@ -57,6 +57,19 @@ PanelWindow {
                                      tileCenter - popupWin.implicitHeight / 2))
     }
 
+    // Position debug (2026-12-23): the user reports the popup is not
+    // landing above the hovered tile. Log the computed geometry each time
+    // the surface is shown / the centring changes, so the offset can be
+    // measured against reality. Remove once resolved.
+    onVisibleChanged: if (visible) Log.log("preview", "popup shown: tileCenter "
+        + Math.round(tileCenter)
+        + " margins " + Math.round(margins.left) + "/" + Math.round(margins.top)
+        + " size " + implicitWidth + "x" + implicitHeight
+        + " screen " + controller.screen.width + "x" + controller.screen.height
+        + " anchorItem " + (controller.anchorItem === null ? "NULL" : "ok"))
+    onTileCenterChanged: Log.log("preview", "popup tileCenter -> "
+        + Math.round(tileCenter))
+
     // --- surface content ---
     Item {
         id: surface
@@ -76,7 +89,9 @@ PanelWindow {
             id: bg
             anchors.fill: parent
             radius: 4
-            color: Theme.tooltipBackground
+            // Light greyish palette per user request 2026-12-23 (was the
+            // dark KDE tooltip scheme).
+            color: Theme.popupBackground
             border.color: Qt.rgba(0, 0, 0, 0.35)
             border.width: 1
         }
@@ -140,7 +155,7 @@ PanelWindow {
                 text: controller.activeTile !== null ? controller.activeTile.appName : ""
                 color: Theme.tooltipText
                 font.family: Theme.fontFamily
-                font.pointSize: Theme.fontPointSize
+                font.pointSize: Theme.fontPointSize + 1
                 font.bold: true
             }
             Text {
@@ -149,7 +164,7 @@ PanelWindow {
                 color: Theme.tooltipText
                 opacity: 0.75
                 font.family: Theme.fontFamily
-                font.pointSize: Theme.fontPointSize - 1
+                font.pointSize: Theme.fontPointSize
             }
         }
     }

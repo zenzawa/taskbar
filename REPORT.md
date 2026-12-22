@@ -4,6 +4,43 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~02:45 (Visual-tuning checkpoint — session paused on request; popup restyle committed, vertical-position bug open)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User-driven visual iteration on the Phase 4 popup, then a hard stop ("actually stop it for now, update REPORT.md so that we can continue later, and do cleanup/git commit"). This commit is a **checkpoint**: everything under "Applied" is in the tree and live; items 1–3 under "Open" are the resume list.
+
+### Applied this session (this commit)
+- **Popup surface**: background → `Theme.popupBackground` `#ede3ee` (= #fcf0fd mixed ~12% towards mid-grey; user-chosen). Launcher text tooltips (`PreviewPopup` textCol) fonts +1pt.
+- **Cards** (`PreviewCard.qml`): width 320→256 (80%, user-chosen); header simplified to a plain Column (app icon and the 96px fallback icon removed; app name un-bold at `fontPointSize + 1`; window title `fontPointSize`, 2-line wrap); 160px thumbnail area kept at fixed height for size stability.
+- **Text colours reverted** (user: "why did you change the text color in the popup return it back"): card appName/cardTitle/✕ and the launcher textCol all back to `Theme.tooltipText` `#eff0f1`; `Theme.popupText` (`#26262b`) removed from Theme. ⚠️ **Unresolved risk**: near-white text on the light-grey bg is very low contrast. The user has not reacted yet. If they complain: darken `popupBackground` further or restore dark text — their call, do not change unilaterally.
+- **✕ close-button rework**: the old dedicated `MouseArea` was removed — it sat *below* the full-card `cardMouse`, so it never received clicks (a ✕ click would have activated the window instead). `cardMouse` is now the card's single hover area: `onEntered/onPositionChanged/onExited` track the cursor into `card.closeHovered` (geometric `isOverClose(x, y)`, ±3px padding); a left click over the ✕ is forwarded geometrically to `TaskService.close(windowIndex())` + log. Hover-semantics rationale: with overlapping hover areas, both receive *enter* but position changes go only to the topmost ([SO #40552959](https://stackoverflow.com/questions/40552959/)) — hence one MouseArea + geometry rather than a second hover target.
+- **Position debug logging** added (`PreviewPopup.qml` `onVisibleChanged` / `onTileCenterChanged`) — remove once Open item 1 is resolved.
+
+### Open 1 — Popup vertical position (top priority; user reported it three times)
+- User's exact words (02:33): *"why is the vertical position of the popup still on the tile make it above tile above taskbar."* The popup must sit above the taskbar; it currently overlaps the tile row.
+- **Measured data** (`/tmp/qs-visual2.log`, three hover cycles on the Chromium tile): screen 2048x1280 logical; bar bottom edge, thickness 48 → occupies y 1232..1280; popup implicit size 268x217; `anchors { top: true; left: true }` with `margins.top = screen.height - thickness - gap(4) - implicitHeight` → computed **299/1011**; the show-time log prints exactly `tileCenter 433 margins 299/1011 size 268x217 screen 2048x1280 anchorItem ok`. On paper the geometry is correct (popup y 1011..1228, 4px above the bar top) — **the runtime placement disagrees with the computed margins**. `tileCenter` itself is fine (433 ≈ Chromium tile centre; horizontal centring is not the complaint).
+- **Hypotheses** (unverified, in order):
+  1. `anchors { top: true; left: true }` leaves `bottom`/`right` at defaults that stretch the surface — if `bottom` is effectively true, the surface spans y 1011..1280 and the `anchors.fill` background Rectangle paints over the bar/tiles. Cheap test: add explicit `anchors { bottom: false; right: false }`.
+  2. Quickshell 0.3.0 margin semantics ≠ "distance from the anchored screen edge" (e.g. offset by the bar's exclusive zone, or relative to the nested parent window).
+  3. Stale surface commit: the popup window is first committed at startup with `implicitHeight ≈ 0` (margins.top ≈ 1216); size is re-committed on hover (video is visible) but position/margins may not be.
+  4. Scale-factor mismatch (margins in physical vs logical px): unverified — every `/sys/class/drm/*/enabled` reads `disabled` (VM or odd output); check `kscreen-doctor -o` / real panel resolution.
+- **Source/doc hunt was blocked from this machine**: the nix-store quickshell package ships no headers/source, `nix derivation show` carries no URL, and `github.com` / `raw.githubusercontent.com` do not resolve here (`getent` empty, `web_fetch` fails) while `web_search` works (server-side). The repo is likely `outfoxxed/quickshell` (unconfirmed). Next-session options: search-engine snippets, ask the user to fetch the source, or pure empirical A/B — set `margins.top` to a constant (e.g. 200), restart, ask the user where it lands, then bisect the semantics.
+
+### Open 2 — ✕ hover-cue adjustments (user 02:33)
+- *"dont make my cursor pointer while hovering over cross and also dont change background of cross icon when hover"* → remove the `cursorShape` binding (`PreviewCard.qml:192`) and the rounded highlight `Rectangle` (`PreviewCard.qml:166–171`, rgba(0,0,0,0.14), radius 6). The ✕ opacity 0.7→1.0 brighten (`:177`) is the only remaining cue — the user's original ask was "add some visual cue" and they rejected only the cursor + background. **Ask whether to keep the brighten or drop the cue entirely.**
+
+### Open 3 — TypeError on every card hover
+- `ui/PreviewCard.qml:194`: `onEntered: (mouse) => card.closeHovered = card.isOverClose(mouse.x, mouse.y)` — MouseArea's `entered()`/`exited()` signals take **no arguments** (only `positionChanged`/`clicked`/etc. pass `mouse`), so `mouse` is undefined → `WARN scene: TypeError: Cannot read property 'x' of undefined` on every card hover (observed 3× in the log). Fix: `onEntered: card.closeHovered = false` (`onPositionChanged` supplies coordinates on the first move; `onExited:196` is already correct).
+
+### Runtime state at pause
+- quickshell PID **37174**, log `/tmp/qs-visual2.log`, boot clean (theme parsed `bg #fcf0fd`, launcherList 2; the only warning is the ✕ TypeError above). Restart pattern: kill the exact PID from `ps -eo pid,cmd | grep '[q]uickshell -p <workspace>'` (never `pkill -f` — it matches its own command line), then `cd <workspace> && setsid bash run.sh </dev/null >/tmp/qs-<tag>.log 2>&1 & disown`.
+- Video lifecycle log-proven three times this session: `nodeId 73/81 → Connecting → Streaming 2560x1483 → ready true → close → nodeId 0 / Unconnected`. The known cosmetic garbage `streamSize` during `Paused` (~30 ms) still occurs; harmless.
+- `loaded: false` in the Phase 4 boot line remains a pre-existing timing artifact, not a regression.
+
+### Not started (carry-over)
+Full §7.4 user matrix (gesture/timing 250/200 ms, tile→popup handoff, instant tile→tile switch, card left/middle click, live updates, auto-close on last-window-close, launcher text tooltips, vertical edges); spec §10 phases 5–9.
+
 ## Update — 2026-12-23 ~01:55 (Phase 4 video streams: two root causes fixed — user-confirmed live thumbnails)
 
 > Newest section; supersedes the sections below where they conflict.
