@@ -4,6 +4,39 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~01:55 (Phase 4 video streams: two root causes fixed — user-confirmed live thumbnails)
+
+> Newest section; supersedes the sections below where they conflict.
+
+**User-confirmed: live video now renders in preview popup cards** ("i can see the video streams now", ~01:55). Two independent root causes were behind "popup opens but only the app icon shows":
+
+### Root cause 1 — Repeater context injection killed by `required property` (silent stream starvation)
+- Log evidence: 16× `ReferenceError: index is not defined` at `PreviewPopup.qml[107]` (`winIndex: index` inside the Repeater delegate), and zero libtaskmanager output (no Screencasting constructor warning, no `error creating screencast`, no `nodeId` change).
+- Mechanism (Qt 6.x behavior, reproduced minimally via `qs -p /tmp/qs-repro`): **a `required property` on the delegate root type disables Repeater's `index`/`modelData` context injection**. `PreviewCard` declares `required controller/winIndex/winId` → `winId: modelData` failed → `winId` undefined → `uuid: controller.popupVisible ? card.winId : ""` evaluated to `""` → `ScreencastingRequest::setUuid("")` skips stream creation entirely (screencastingrequest.cpp creates a stream only for non-empty uuid) → total silence.
+- Fix: a plain `Item` wrapper in the Repeater delegate captures `index`/`modelData` into plain properties and passes them to `PreviewCard` (wrapper mirrors the card's size). Verified variants: plain delegate works; required-property delegate root breaks `index`/`modelData`; wrapper + required inner works.
+- Audit: the taskbar's own delegate (`ListView` → `TaskTile { taskbar: bar }`) is **safe** — TaskTile declares no required properties, so `index`/`model` inject fine there.
+
+### Root cause 2 — Phase 0 thumbnail deadlock re-introduced (`visible: ready`)
+- After fix 1, `nodeId` arrived (85/92) but the icon still showed: `PipeWireSourceItem.visible` was bound to `... && video.ready && ...`. Per the Phase 0 findings (history item 6 + technical notes): **invisibility pauses the PipeWire stream, so the first frame never arrives and `ready` never flips**. Stock `PipeWireThumbnail.qml` and spike rev. 5 both keep the source item unconditionally visible with a placeholder overlay on top.
+- Fix (stock/spike parity): video item moved into the thumbnail area; `visible: nodeId > 0 && !isMinimized && popupVisible` (no `ready`); size = aspect-fit box from live `streamSize`, full-area box until the first size report (never 0-sized — a 0-sized item cannot render frames either); icon overlay `visible: !video.visible || !video.ready`; added `onStateChanged`/`onReadyChanged` diagnostics with a `stateName()` enum mapper (spike parity). Still never call `error()` (kpipewire 6.6.6 null-deref, Phase 0 rev. 4).
+
+### Evidence (log `/tmp/qs-p4fix2.log`, PID 27940, boot clean: 0 error hits)
+```
+card 0 created, winId: "{ddfa8d9e-…}"        ← wrapper fix: uuid arrives
+card 0 nodeId -> 85                          ← stream requested
+video state -> Connecting -> Paused -> Streaming size 2560x1483
+video ready -> true state Streaming          ← first frame
+… close …
+nodeId -> 0, video state -> Unconnected      ← clean teardown (no stray stream)
+```
+User hovered Chromium + Konsole tiles; both cards streamed; streams released on popup close. Cosmetic note: the first `Paused` state can report a garbage `streamSize` (e.g. 2097245x7340143) for ~30 ms before the real size lands; the icon overlay covers that window and the aspect-fit binding self-corrects.
+
+### Authorization state (unchanged caveat)
+`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` remains in the KWin environment (user-confirmed). `~/.local/share/applications/org.quickshell.desktop` `Exec=` matches the running exe (`/nix/store/40ww…-quickshell-0.3.0/bin/.quickshell-wrapped`), so the normal-authorization path should also work, but it stays unproven under the bypass (Phase 0 caveat stands). The nix store path changes on upgrade — if the desktop entry ever stops matching, re-point `Exec=` or rely on the bypass.
+
+### Still pending (user §7.4 matrix)
+Gesture/timing behavior (250/200 ms, tile→popup handoff, tile→tile instant switch), card left/middle click + close button actions, live card updates while open, auto-close on last-window-close, launcher text tooltips, vertical-edge placement. Stream lifecycle (the broken part) is now log-proven.
+
 ## Update — 2026-12-23 ~01:25 (Phase 4 implemented: hover preview popups — boot-clean, awaiting user §7.4 verification)
 
 > Newest section; supersedes the sections below where they conflict.

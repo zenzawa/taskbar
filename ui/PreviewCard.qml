@@ -37,6 +37,11 @@ Item {
     width: 320
     height: cardCol.implicitHeight
 
+    // Regression sentinel: the winId must arrive non-empty (a failed
+    // Repeater context injection would silently starve the screencast).
+    Component.onCompleted: Log.log("preview", "card " + card.winIndex
+                             + " created, winId: " + JSON.stringify(card.winId))
+
     // --- title handling (stock ToolTipInstance.title parity) ---
     readonly property string rawTitle: tile !== null ? tile.windowTitle : ""
     readonly property string cardTitle: {
@@ -56,26 +61,6 @@ Item {
         uuid: controller.popupVisible ? card.winId : ""
         onNodeIdChanged: Log.log("preview", "card " + card.winIndex
                                  + " nodeId -> " + cast.nodeId)
-    }
-
-    PipeWire.PipeWireSourceItem {
-        id: video
-        nodeId: cast.nodeId
-        anchors.centerIn: parent
-        visible: cast.nodeId > 0 && video.ready && !card.isMinimized
-                 && controller.popupVisible
-        // Aspect-fit inside the thumbnail area from the live stream size;
-        // width/height 0 until the stream reports a size (icon shows).
-        readonly property real maxW: card.width - 2 * card.cardPadding
-        readonly property real maxH: card.thumbAreaHeight
-        width: video.streamSize.width > 0
-            ? Math.round(video.streamSize.width
-                * Math.min(maxW / video.streamSize.width, maxH / video.streamSize.height))
-            : 0
-        height: video.streamSize.height > 0
-            ? Math.round(video.streamSize.height
-                * Math.min(maxW / video.streamSize.width, maxH / video.streamSize.height))
-            : 0
     }
 
     // --- content ---
@@ -127,13 +112,50 @@ Item {
             }
         }
 
-        // Thumbnail area: video, or app icon fallback centred
+        // Thumbnail area — stock PipeWireThumbnail pattern: the source item
+        // is present and visible from node assignment on, and the icon
+        // overlay sits on top until the first frame. NEVER bind the source
+        // item's visibility to `ready`: invisibility pauses the PipeWire
+        // stream, so the first frame never arrives (Phase 0 deadlock,
+        // REPORT.md §3 / archive/phase0-spike.qml rev. 5).
         Item {
+            id: thumbArea
             width: card.width
             height: card.thumbAreaHeight
+
+            PipeWire.PipeWireSourceItem {
+                id: video
+                anchors.centerIn: parent
+                nodeId: cast.nodeId
+                // Visible from node assignment (popup open, not minimized) —
+                // deliberately no `ready` in this binding, see above.
+                visible: cast.nodeId > 0 && !card.isMinimized
+                         && controller.popupVisible
+                // Aspect-fit inside the area from the live stream size; full
+                // area box until the first size report (never 0-sized — a
+                // 0-sized item cannot render frames either).
+                readonly property real maxW: card.width - 2 * card.cardPadding
+                readonly property real maxH: card.thumbAreaHeight
+                width: video.streamSize.width > 0
+                    ? Math.round(video.streamSize.width
+                        * Math.min(maxW / video.streamSize.width, maxH / video.streamSize.height))
+                    : maxW
+                height: video.streamSize.height > 0
+                    ? Math.round(video.streamSize.height
+                        * Math.min(maxW / video.streamSize.width, maxH / video.streamSize.height))
+                    : maxW
+                onStateChanged: Log.log("preview", "card " + card.winIndex
+                                  + " video state -> " + stateName(video.state)
+                                  + " size " + video.streamSize.width
+                                  + "x" + video.streamSize.height)
+                onReadyChanged: Log.log("preview", "card " + card.winIndex
+                                 + " video ready -> " + video.ready
+                                 + " state " + stateName(video.state))
+            }
+
             Image {
                 anchors.centerIn: parent
-                visible: !video.visible
+                visible: !video.visible || !video.ready
                 width: 96
                 height: 96
                 sourceSize.width: 192
@@ -200,5 +222,12 @@ Item {
         return card.tile.isGroupParent
             ? TaskService.tasksModel.makeModelIndex(card.tile.rowIndex, card.winIndex)
             : TaskService.tasksModel.makeModelIndex(card.tile.rowIndex)
+    }
+
+    function stateName(s) {
+        // PipeWire.PipeWireSourceItem.StreamState scoped enum
+        // { Error, Unconnected, Connecting, Paused, Streaming }.
+        var names = ["Error", "Unconnected", "Connecting", "Paused", "Streaming"]
+        return (typeof s === "number" && s >= 0 && s < names.length) ? names[s] : String(s)
     }
 }

@@ -102,10 +102,25 @@ PanelWindow {
                 spacing: 4
                 Repeater {
                     model: controller.mode === "preview" ? controller.windows : []
-                    delegate: PreviewCard {
-                        controller: popupWin.controller
-                        winIndex: index
-                        winId: modelData
+                    // Qt 6.x gotcha: a `required property` on the delegate
+                    // root type disables Repeater's `index`/`modelData`
+                    // context injection (the bindings then fail with
+                    // "ReferenceError: index is not defined"). PreviewCard
+                    // has required controller/winIndex/winId, so a plain
+                    // wrapper captures the context properties and passes
+                    // them through. (Taskbar's TaskTile delegate is safe:
+                    // it declares no required properties.)
+                    delegate: Item {
+                        readonly property int cardIndex: index
+                        readonly property var cardData: modelData
+                        width: cardItem.width
+                        height: cardItem.height
+                        PreviewCard {
+                            id: cardItem
+                            controller: popupWin.controller
+                            winIndex: cardIndex
+                            winId: cardData
+                        }
                     }
                 }
             }
