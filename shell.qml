@@ -13,6 +13,10 @@ import qs.ui
 // Phase 2: TaskService/Actions/AppInfo + Taskbar/TaskTile/TaskIndicator —
 // running-app tiles with icons, grouping indicators, click/wheel behaviour
 // ported from the stock taskmanager (spec §7.1–§7.3, §5.1–§5.2).
+// Phase 4: hover preview popups — PreviewController (per-screen hover state
+// machine) + PreviewPopup (own layer-shell surface, content-sized, dynamic
+// margins) + PreviewCard (live PipeWire thumbnail via ScreencastingRequest,
+// stock ToolTipInstance parity) — spec §7.4, ADR-2/ADR-3.
 //
 // Phase 0 spike archived at archive/phase0-spike.qml (see README).
 //
@@ -38,7 +42,7 @@ ShellRoot {
     id: root
 
     Component.onCompleted: {
-        console.log("[taskbar] Phase 2 shell loaded | config:", Config.configPath,
+        console.log("[taskbar] Phase 4 shell loaded | config:", Config.configPath,
                     "| loaded:", Config.loaded, "| screens:", Quickshell.screens.length,
                     "| tasks:", TaskService.tasksModel.count);
     }
@@ -75,8 +79,23 @@ ShellRoot {
 
                 // Phase 2: running-app tiles (spec §7.1–§7.3).
                 Taskbar {
+                    id: taskbarRoot
                     anchors.fill: parent
+                    previewController: screenPreview
                 }
+            }
+
+            // Phase 4 (spec §7.4): per-screen hover preview. The controller
+            // holds the hover/timer state; the popup is its own nested
+            // layer-shell surface (sized to content, positioned via margins,
+            // exclusiveZone -1 — it never reserves space).
+            PreviewController {
+                id: screenPreview
+                screen: modelData
+                anchorItem: taskbarRoot
+            }
+            PreviewPopup {
+                controller: screenPreview
             }
         }
     }

@@ -15,6 +15,10 @@ import qs.services
 Item {
     id: bar
 
+    // Phase 4: the per-screen preview controller (shell.qml). Tiles reach it
+    // through their `taskbar` reference; null until shell.qml wires it.
+    property var previewController: null
+
     readonly property string internalMime: "application/x-com-github-zenzawa-taskbar-task"
 
     // --- drag state (stock main.qml / MouseHandler.qml parity) ---

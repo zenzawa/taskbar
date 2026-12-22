@@ -22,6 +22,11 @@ Item {
     readonly property bool isStartup: !!model.IsStartup
     readonly property bool isLauncher: !!model.IsLauncher
     readonly property bool demandsAttention: !!model.IsDemandingAttention
+    // Phase 4 (preview popup): group membership + live window ids.
+    readonly property bool isGroupParent: !!model.IsGroupParent
+    readonly property var winIds: model.WinIdList || []
+    readonly property int windowCount: winIds.length
+    readonly property string genericName: model.GenericName || ""
 
     // --- text content ---
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
@@ -236,7 +241,17 @@ Item {
         wrapMode: Text.NoWrap
     }
 
-    HoverHandler { id: hoverHandler }
+    HoverHandler {
+        id: hoverHandler
+        // Phase 4: feed the per-screen preview controller (spec §7.4).
+        // Qt 6.11 HoverHandler exposes `hovered` only (no containsMouse).
+        onHoveredChanged: {
+            const ctrl = tile.taskbar ? tile.taskbar.previewController : null
+            if (ctrl === null) return
+            if (hovered) ctrl.tileEnter(tile)
+            else ctrl.tileExit(tile)
+        }
+    }
 
     TapHandler {
         id: leftTap
@@ -289,6 +304,9 @@ Item {
                 tile.taskbar.dragMovedLauncher = false
             }
             if (tile.taskbar.hoveredItem === tile) tile.taskbar.hoveredItem = null
+            // Phase 4: never leave the popup pointing at a dead tile.
+            const ctrl = tile.taskbar.previewController
+            if (ctrl !== null && ctrl.activeTile === tile) ctrl.hide()
         }
     }
 }

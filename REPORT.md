@@ -4,6 +4,30 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~01:25 (Phase 4 implemented: hover preview popups — boot-clean, awaiting user §7.4 verification)
+
+> Newest section; supersedes the sections below where they conflict.
+
+**Phase 4 (spec §7.4, ADR-2/ADR-3) is implemented and boots clean.** 3 new files (`ui/PreviewController.qml`, `ui/PreviewPopup.qml`, `ui/PreviewCard.qml`) + wiring edits in `shell.qml`, `ui/Taskbar.qml` (`previewController` property), `ui/TaskTile.qml` (group/window roles + hover → controller + destruction cleanup). `kde-ref/` (vendored stock sources) added to `.gitignore`. No TaskService change needed — its `activate`/`close` funnels already pass QModelIndex through (`toIndex`).
+
+### Architecture (recon-verified against stock plasma-desktop `Plasma/6.6` sources in `kde-ref/applet/`)
+- **One `PreviewController` (QtObject) + one `PreviewPopup` (PanelWindow) per screen**, created inside the bar's Variants delegate. The popup PanelWindow is **nested inside the bar PanelWindow** — runtime-verified to instantiate cleanly (Quickshell registers windows regardless of QML parent).
+- **Popup surface:** sized exactly to content (`implicitWidth/Height` from the card row / text column), `anchors {top,left}` + dynamic `margins` = tile-centre minus half-size, clamped to `[gap, screen − size − gap]`; `exclusiveZone: -1`, `ExclusionMode.Ignore`, `aboveWindows`, not focusable, transparent. Surface exists only over the popup rect → no input shield; tile→tile switches move content inside a persistent surface → no flicker (ADR-3).
+- **State machine (controller):** open delay `Config.previewDelayMs` (250), close delay `Config.previewCloseDelayMs` (200); while visible, tile→tile switches content instantly (hide only if the new tile has nothing showable — stock parity); tile→popup handoff cancels the close timer via the popup's HoverHandler; `windows` binds `activeTile.taskModel.WinIdList` (live); auto-close when the list empties; tile destruction hides the popup if it was active.
+- **Cards (stock `ToolTipInstance`/`ToolTipWindowMouseArea` parity):** app icon + appName + window title with stock's " — App" suffix-strip regex (keeps `<N>` counters, hides when equal to appName); thumbnail = `TaskManager.ScreencastingRequest { uuid: winId }` → `PipeWire.PipeWireSourceItem { nodeId }`, aspect-fit from live `streamSize`, app-icon fallback while `nodeId == 0` / not ready / minimized / popup hidden; close button top-right **only on card hover** (deliberate spec deviation — stock keeps it always visible); left click = `requestActivate` + hide popup, middle click = `requestClose` that window only (popup stays, live update); both go through the TaskService funnels (logged).
+- **Text mode:** pinned launchers (and `showTooltips: false` degradation) get the small app-name + generic-name tooltip (stock `pinnedAppToolTipDelegate` parity). Startup tiles show nothing.
+- **Group children:** v1 uses tile-level minimize state for every card (grouping is off in the user config → single-window tasks exact); per-child `IsMinimized` via child role lookup is a later refinement.
+- **Overflow:** cards in a `Flickable` (horizontal, `StopAtBounds`) — stock has no count threshold, just ScrollView overflow; QtQuick.Controls unavailable.
+
+### Runtime gotchas found (add to the project list)
+- **Qt 6.11 `HoverHandler` exposes only `hovered` + `blocking`** — there is no `containsMouse` (that's `MouseArea`). Two boot errors traced to this before the fix.
+- **QML `on<Signal>` shorthand binds only the object's own signals** — `onCastNodeIdChanged` at a component root failed; handlers for child-object signals must live inside the child's block (or use `Connections`).
+
+### Verification status
+Boot clean: PID 20422, log `/tmp/qs-p4.log`, 0 error hits, `[taskbar] Phase 4 shell loaded` + `launcherList count -> 2` present. **Not yet runtime-verified (needs a real pointer):** popup geometry/positioning, `WinIdList` contents + `nodeId` flow (each card logs `preview: card N nodeId -> X` on change; `preview: open/close` lines from the controller), PipeWire stream lifecycle (streams must exist only while the popup is visible), vertical-edge placement (formula written for all edges, bottom tested only).
+
+**User test matrix (§7.4):** hover a window tile ~250 ms → popup opens above the bar, centred, clamped at screen edges; move tile→popup → never closes; popup→away → closes after ~200 ms; tile→tile → instant content switch, no flicker; card left-click → activates window + closes popup; card middle-click → closes that window only; close button (appears on card hover) → closes that window only; windows opening/closing while popup visible → cards update live; last window closes → popup auto-closes; hover a pinned launcher tile → small text tooltip (app name + generic name); startup tiles → nothing. Also check: no stray input blocking around the bar, and `wpctl status`/PipeWire node count shows thumbnail streams only while a preview popup is open.
+
 ## Update — 2026-12-22 ~23:55 (Stage 3b VERIFIED by user — all four gestures pass; Phase 3 complete; Phase 4 starting)
 
 > Newest section; supersedes the sections below where they conflict.

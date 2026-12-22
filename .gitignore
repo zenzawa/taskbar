@@ -6,3 +6,5 @@ state.json
 *~
 .swp.*
 .DS_Store
+# Vendored stock taskmanager reference sources (not part of the build)
+kde-ref/

@@ -1,0 +1,147 @@
+import QtQuick
+import qs.core
+
+// Per-screen hover-preview state machine (spec §7.4, ADR-2). One instance
+// per screen, created in shell.qml's Variants delegate. Tiles report hover
+// enter/leave through Taskbar.previewController; PreviewPopup reads the
+// state and owns the surface geometry.
+//
+// Stock parity notes (plasma-desktop Task.qml / ToolTipDelegate.qml,
+// Plasma/6.6, vendored in kde-ref/applet):
+//   - stock uses PlasmaCore.ToolTipArea per task (interactive: IsWindow)
+//     with the platform tooltip delay; we reproduce the behaviour with
+//     explicit timers (open Config.previewDelayMs, close
+//     Config.previewCloseDelayMs) because Quickshell has no tooltip type.
+//   - moving tile->popup must never close; tile->tile switches content
+//     without close/open flicker (the popup surface stays visible).
+QtObject {
+    id: ctrl
+
+    // --- injected by shell.qml ---
+    required property var screen        // Quickshell screen info (output)
+    property Item anchorItem: null      // taskbar root item (tile coord mapping)
+
+    // --- state ---
+    property Item activeTile: null      // tile currently shown (null when hidden)
+    property bool popupVisible: false
+    property string mode: "none"        // "preview" | "text" | "none"
+
+    // Live window ids of the active tile (WinIdList role, stock Task.qml
+    // binds the same). Re-evaluates on role changes, so cards update live
+    // as windows open/close and the popup can auto-close when empty.
+    property var windows: activeTile !== null ? activeTile.taskModel.WinIdList : []
+
+    onWindowsChanged: {
+        // Spec §7.4: "closes itself when empty".
+        if (ctrl.popupVisible && ctrl.mode === "preview" && ctrl.windows.length === 0) {
+            Log.log("preview", "auto-close: no windows left")
+            ctrl.hide()
+        }
+    }
+
+    // --- hover bookkeeping ---
+    property bool tileHovered: false
+    property bool popupHovered: false
+    property Item pendingTile: null     // tile waiting out the open delay
+
+    property Timer openTimer: Timer {
+        interval: Config.previewDelayMs
+        repeat: false
+        onTriggered: {
+            if (ctrl.pendingTile !== null && ctrl.tileHovered) ctrl.open(ctrl.pendingTile)
+        }
+    }
+    property Timer closeTimer: Timer {
+        interval: Config.previewCloseDelayMs
+        repeat: false
+        onTriggered: ctrl.hide()
+    }
+
+    // A tile is previewable when it is a window task with at least one
+    // window, or a pinned launcher (small text tooltip, spec §7.4).
+    // Startup tiles show nothing (stock: ToolTipArea is not interactive
+    // for non-window tasks without a media player).
+    function canShow(tile) {
+        if (tile === null) return false
+        if (tile.isLauncher) return true
+        return !tile.isStartup && tile.windowCount > 0
+    }
+
+    function previewMode(tile) {
+        // showTooltips=false degrades window previews to the text form
+        // (stock: mainItem picks the pinned-app delegate).
+        if (tile.isLauncher || !Config.showTooltips) return "text"
+        return tile.windowCount > 0 ? "preview" : "text"
+    }
+
+    function tileEnter(tile) {
+        ctrl.tileHovered = true
+        ctrl.pendingTile = tile
+        ctrl.closeTimer.stop()
+        if (ctrl.popupVisible) {
+            if (ctrl.activeTile === tile) return
+            // Already visible: switch content immediately (no flicker), or
+            // hide when the new tile has nothing to show (stock parity).
+            if (ctrl.canShow(tile)) {
+                ctrl.activeTile = tile
+                ctrl.mode = ctrl.previewMode(tile)
+            } else {
+                ctrl.hide()
+            }
+        } else {
+            ctrl.openTimer.restart()
+        }
+    }
+
+    function tileExit(tile) {
+        if (ctrl.pendingTile === tile) ctrl.pendingTile = null
+        ctrl.tileHovered = false
+        // tile->popup handoff: the popup's hover handler cancels this timer
+        // as soon as the pointer arrives (spec: never close on that move).
+        if (!ctrl.popupHovered) ctrl.scheduleClose()
+    }
+
+    function popupEnter() {
+        ctrl.popupHovered = true
+        ctrl.closeTimer.stop()
+    }
+
+    function popupExit() {
+        ctrl.popupHovered = false
+        if (!ctrl.tileHovered) ctrl.scheduleClose()
+    }
+
+    function scheduleClose() {
+        if (ctrl.popupVisible) ctrl.closeTimer.restart()
+    }
+
+    function open(tile) {
+        if (!ctrl.canShow(tile)) return
+        ctrl.activeTile = tile
+        ctrl.mode = ctrl.previewMode(tile)
+        ctrl.popupVisible = true
+        Log.log("preview", "open " + ctrl.mode + " row " + tile.rowIndex +
+                 " (" + tile.appName + ", " + ctrl.windows.length + " window(s))")
+    }
+
+    function hide() {
+        ctrl.openTimer.stop()
+        ctrl.closeTimer.stop()
+        if (ctrl.popupVisible) Log.log("preview", "close")
+        ctrl.popupVisible = false
+        ctrl.mode = "none"
+        ctrl.activeTile = null
+        ctrl.pendingTile = null
+    }
+
+    // Tile centre along the bar axis, in screen coordinates. Scene coords
+    // of a full-span edge-anchored panel equal screen coords along that
+    // axis; subtracting the anchor item's scene origin keeps this correct
+    // even if the panel ever gains an offset.
+    function tileCenter(tile, horizontal) {
+        if (tile === null || ctrl.anchorItem === null) return 0
+        const p = tile.mapToItem(null, tile.width / 2, tile.height / 2)
+        const o = ctrl.anchorItem.mapToItem(null, 0, 0)
+        return horizontal ? p.x - o.x : p.y - o.y
+    }
+}
