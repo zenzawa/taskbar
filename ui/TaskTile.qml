@@ -74,13 +74,13 @@ Item {
         anchors.fill: parent
         color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
     }
-    // 2px top border (per user request 2026-12-22): a darker shade of the
-    // tile's own background so it reads on both active and inactive colours.
+    // Top border (2px, raised to 4px per user request 2026-12-22): a darker
+    // shade of the tile's own background so it reads on both tile colours.
     Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 2
+        height: 4
         color: Qt.darker(tile.isActive ? Config.activeTileColor
                                        : Config.inactiveTileColor, 1.35)
     }

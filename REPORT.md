@@ -13,6 +13,7 @@
 - **Full-height tiles**: `TaskTile` height `Config.thickness - 4 → Config.thickness` (48px, no top/bottom inset). Icon/text stay vertically centred; the 2px top border sits at y 0–2.
 - **~30% wider tiles**: new `tileWidthScale: 1.3` and `effectiveMaxWidth: Config.maxTileWidth * tileWidthScale` (220 → 286px). Both the width expression and `maxTextColumn` (hence the two-line truncation threshold) use the scaled values so they stay consistent. Content-hugging tiles also scale: `(icon + 3*padding + text) * 1.3`, clamped to `[minTileWidth, effectiveMaxWidth]`.
 - **Boot log (clean):** reload 18:56:05 → "Configuration Loaded", taskcount → 2, no QML errors. Dev instance still running (job `bash-65eda6bd31844c44`, PID 30656, log `/tmp/qs-phase2.log`).
+- **Follow-up (same batch):** tile spacing `1 → 2` and top border `2px → 4px` per user request; reload 18:57:01 clean.
 
 ## Update — 2026-12-22 (Phase 2.7: two-line text fix, font 10pt, indicator removed, top border — boot-clean; visual check pending)
 
