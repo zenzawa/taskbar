@@ -11,6 +11,7 @@ import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
 import qs.core
+import qs.services
 
 Singleton {
     id: root
@@ -34,9 +35,10 @@ Singleton {
         filterByActivity: Config.showOnlyCurrentActivity
         virtualDesktop: vdi.currentDesktop
         activity: activityInfo.currentActivity
-        launcherList: []                      // Phase 3: PinStore.launchers
+        launcherList: PinStore.launchers      // Phase 3: pins (ADR-4, §7.5)
 
         onCountChanged: Log.log("taskcount", "count -> " + count)
+        onLauncherListChanged: Log.log("taskcount", "launcherList count -> " + launcherList.length)
     }
 
     property alias tasksModel: model

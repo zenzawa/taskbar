@@ -4,9 +4,36 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (Phase 3, stage 3a: pinning foundation — pin/unpin + persistent state.json; write-path + visual confirmation pending)
+
+> Newest section; supersedes the sections below where they conflict. User explicitly approved **"Start Phase 3 — pinning"**. Phases 4+ remain gated.
+
+**Done (stage 3a — core pinning):**
+- **`services/PinStore.qml` (new):** source of truth for pinned launchers. Persists to **`state.json`** (gitignored runtime state, separate from `config.json` per ADR-4) via `FileView` + `JsonAdapter` (`{ "version": 1, "launchers": [...] }`), `atomicWrites: true` (temp+rename), `watchChanges: false`. Writes are debounced through `onAdapterUpdated: writeAdapter()`; on first run (`onLoadFailed`) it seeds empty defaults and creates the file. API: `launchers`, `loaded`, `contains(url)`, `pin(url)`, `unpin(url)`, `move(from,to)`. PinStore is **authoritative** — it does not mirror `launcherListChanged` back, which is what keeps the design loop-free. Plasma-pin importer deferred (first-run defaults are empty).
+- **`TaskService.qml`:** `TasksModel.launcherList` now binds to `PinStore.launchers` (was `[]`); added an `onLauncherListChanged` log.
+- **`Actions.qml`:** `togglePin(rowIndex, taskModel)` + `launcherUrlFor(taskModel)` — a right-click **stopgap** trigger (the full context menu is Phase 6). Prefers the model's `LauncherUrlWithoutIcon` role, falls back to `applications:<AppId>`.
+- **`TaskTile.qml`:** pinned launchers with no window render as **icon-only squares** (spec §7.11): width = bar thickness, icon centred, no caption. Right-click now toggles the pin (was the Phase-6 log).
+
+**Verified (boot-tested, job `bash-617396a7ad30458a`, log `/tmp/qs-phase3.log`):**
+- First-run seeding: no `state.json` → seeds empty defaults → file created.
+- Load path: seeding `["applications:org.kde.dolphin.desktop"]` → `launcherList count -> 1`; the `list<string>`→`QStringList` conversion works.
+- **Restart persistence ✓** and **`qs` reload persistence ✓** (reload forced via a real content change; count stays 1).
+- **No write loop ✓**: `state.json` mtime stayed `20:57:11` across a restart and two reloads (JsonAdapter's deserialize blocks the echo).
+- Launcher-row roles confirmed via a temporary diagnostic (now reverted): `AppId=org.kde.dolphin.desktop`, `LauncherUrlWithoutIcon=applications:org.kde.dolphin.desktop`, `display=Dolphin` → the icon resolves (`iconName=org.kde.dolphin`) and the pin trigger gets the correct url.
+
+**Pending / next:**
+- **Write-path confirmation (needs the user):** right-click a window tile to pin and right-click the Dolphin tile to unpin → `state.json` should update exactly once per action (no loop). This is a GUI gesture and can't be triggered externally.
+- **Visual confirmation (user's eyes):** the Dolphin tile should be an icon-only square; window tiles unchanged.
+- **Stage 3b (next):** drag-to-reorder (pinned launchers via `PinStore.move`; window reorder via `TasksModel.move` — feasibility to assess) and drop-to-pin (drag a `.desktop` onto the bar).
+- Optional Plasma-pin importer (deferred).
+
+**Git:** stage 3a committed on `main` (follows `e18a2bd`). `state.json` is gitignored (runtime state). No remote configured.
+
+**Dev shell:** running as job `bash-617396a7ad30458a` (`bash run.sh > /tmp/qs-phase3.log 2>&1`). Clean boot 21:07:48, `launcherList count -> 1`, no QML errors.
+
 ## Session pause — 2026-12-22 (~19:07 JST): final state & resume notes
 
-> Newest section; supersedes the sections below where they conflict. Session paused at the user's request to be resumed later.
+> Historical snapshot at the session pause; superseded by the Phase 3 section above. Session paused at the user's request to be resumed later.
 
 **Status:** Phase 1 and Phase 2 complete and committed; Phase 2.5–2.9 visual refinements complete. The user confirmed the final look is **"perfect"**. No phase beyond 2.9 has been started.
 

@@ -153,4 +153,41 @@ Singleton {
         }
         TaskService.activate(target)
     }
+
+    // --- Pin / unpin (Phase 3; spec §7.5, FR-3) ---
+    // Stopgap trigger: right-click toggles the pin state of the tile's app.
+    // The full context menu (Pin to Task Manager / Unpin + window actions)
+    // arrives in Phase 6; this makes pinning testable now so PinStore can be
+    // verified to persist across restarts.
+    function togglePin(rowIndex, taskModel) {
+        const url = launcherUrlFor(taskModel)
+        if (!url) {
+            Log.warn("actions", "togglePin: no launcher url for row " + rowIndex)
+            return
+        }
+        if (PinStore.contains(url)) {
+            Log.log("actions", "unpin " + url)
+            PinStore.unpin(url)
+        } else {
+            Log.log("actions", "pin " + url)
+            PinStore.pin(url)
+        }
+    }
+
+    // Resolve the libtaskmanager launcher url for a tile. Prefers the model's
+    // LauncherUrlWithoutIcon role (spec §7.5); falls back to deriving it from
+    // AppId ("applications:<id>").
+    function launcherUrlFor(taskModel) {
+        const fromRole = taskModel.LauncherUrlWithoutIcon
+        if (fromRole) {
+            const s = String(fromRole)
+            if (s.length > 0) return s
+        }
+        const appId = taskModel.AppId
+        if (appId) {
+            const s = String(appId)
+            if (s.length > 0) return "applications:" + s
+        }
+        return ""
+    }
 }

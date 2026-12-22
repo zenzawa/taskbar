@@ -58,7 +58,9 @@ Item {
     // --- sizing: rectangle wide enough for icon + one text line ---
     // When the caption is too long the tile sits at max width and the text
     // elides; otherwise the tile hugs the caption, clamped to the config.
-    width: Math.round(titleTooLong
+    // Pinned launchers with no window render as icon-only SQUARES (spec §7.11):
+    // width == taskbar thickness, icon centred, no caption.
+    width: tile.isLauncher ? Config.thickness : Math.round(titleTooLong
         ? effectiveMaxWidth
         : Math.min(effectiveMaxWidth,
               Math.max(Config.minTileWidth,
@@ -108,7 +110,9 @@ Item {
     // Icon (left, vertically centred).
     Image {
         id: icon
-        x: Config.padding
+        // Launcher squares centre the icon; window tiles keep it left-aligned.
+        x: tile.isLauncher ? Math.round((tile.width - Config.iconSize) / 2)
+                           : Config.padding
         anchors.verticalCenter: parent.verticalCenter
         width: Config.iconSize
         height: Config.iconSize
@@ -176,6 +180,7 @@ Item {
     // works with wrapped text once maximumLineCount is set — Qt docs).
     Text {
         id: label
+        visible: !tile.isLauncher        // icon-only squares show no caption
         anchors.verticalCenter: parent.verticalCenter
         x: Config.padding + Config.iconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
@@ -214,6 +219,8 @@ Item {
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: Log.log("tile", "right-click -> context menu (Phase 6)")
+        // Phase 3 stopgap: right-click toggles this tile's pin state. The full
+        // context menu (Pin/Unpin + window actions) arrives in Phase 6.
+        onTapped: Actions.togglePin(index, model)
     }
 }
