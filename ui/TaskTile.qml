@@ -253,4 +253,42 @@ Item {
         // context menu (Pin/Unpin + window actions) arrives in Phase 6.
         onTapped: Actions.togglePin(index, model)
     }
+
+    // --- Drag & drop (Phase 3b; spec §7.12; stock Task.qml DragHandler) ---
+    // `taskbar` is injected by Taskbar's delegate (stock Task.qml receives
+    // tasksRoot the same way). rowIndex tracks the delegate's live view row
+    // so move() targets stay correct while the list reorders mid-drag.
+    property Item taskbar: null
+    readonly property int rowIndex: index
+    readonly property var taskModel: model
+    property alias iconItem: icon
+    readonly property bool dragActive: dragHandler.active
+
+    DragHandler {
+        id: dragHandler
+        grabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType
+        // Reorder only in manual sort mode (spec §7.12); startup tiles have
+        // no window to reorder meaningfully.
+        enabled: tile.taskbar !== null && Config.sortMode === "manual" && !tile.isStartup
+        onActiveChanged: {
+            if (active) {
+                tile.taskbar.beginDrag(tile)
+            } else {
+                tile.taskbar.endDrag(tile)
+            }
+        }
+    }
+
+    // Defensive cleanup: a tile can be destroyed mid-drag (window closed,
+    // model reset). Drop stale references so live-move/drop tracking can
+    // never read a dead object.
+    Component.onDestruction: {
+        if (tile.taskbar) {
+            if (tile.taskbar.dragSource === tile) {
+                tile.taskbar.dragSource = null
+                tile.taskbar.dragMovedLauncher = false
+            }
+            if (tile.taskbar.hoveredItem === tile) tile.taskbar.hoveredItem = null
+        }
+    }
 }

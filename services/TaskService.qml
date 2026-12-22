@@ -92,6 +92,25 @@ Singleton {
         model.requestToggleGrouping(i)
     }
 
+    // Manual-sort row move (Phase 3b drag-reorder). TasksModel::move
+    // enforces SortManual-only plus the launcher/window zone barrier
+    // (separateLaunchers): launchers cannot leave the launcher rows,
+    // windows cannot enter them. Returns false on rejection; logged only
+    // on success to avoid per-pixel spam during a drag.
+    function moveTask(row, newPos) {
+        const ok = model.move(row, newPos)
+        if (ok) Log.log("drag", "move row " + row + " -> " + newPos)
+        return ok
+    }
+
+    // Open URLs with the app of the given row (stock requestOpenUrls path;
+    // a JS string array was verified 2026-12-22 to convert without throwing).
+    function openUrls(rowIndex, urls) {
+        const i = model.makeModelIndex(rowIndex)
+        Log.log("action", "openUrls " + describe(i) + " (" + urls.length + " url(s))")
+        model.requestOpenUrls(i, urls)
+    }
+
     // Child window indices of a group parent (stock: rowCount + makeModelIndex).
     function windowsOf(row) {
         const parentIndex = model.makeModelIndex(row)

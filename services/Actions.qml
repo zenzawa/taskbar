@@ -22,6 +22,7 @@ Singleton {
     readonly property int roleIsHidden: TaskManager.AbstractTasksModel.IsHidden
     readonly property int roleLastActivated: TaskManager.AbstractTasksModel.LastActivated
     readonly property int roleStackingOrder: TaskManager.AbstractTasksModel.StackingOrder
+    readonly property int roleLauncherUrl: TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon
 
     // --- Left click (spec §7.3; stock TaskTools.activateTask) ---
     function leftClick(rowIndex, taskModel) {
@@ -189,5 +190,89 @@ Singleton {
             if (s.length > 0) return "applications:" + s
         }
         return ""
+    }
+
+    // --- Drag & drop (Phase 3b; spec §7.12; stock MouseHandler.qml + main.qml) ---
+
+    // Readback commit after a launcher drag (stock syncLaunchers parity):
+    // visible launcher rows in display order first, then pins whose launcher
+    // tile is currently filtered out (hideActivatedLaunchers hides launchers
+    // of running apps) sink to the end. PinStore.setOrder compares before
+    // writing, so window-only drags never touch state.json.
+    function commitLauncherOrder() {
+        const m = TaskService.tasksModel
+        const visible = []
+        for (let row = 0; row < m.count; ++row) {
+            const mi = m.makeModelIndex(row)
+            if (m.data(mi, roleIsLauncher)) {
+                const u = m.data(mi, roleLauncherUrl)
+                if (u) visible.push(String(u))
+            }
+        }
+        const current = PinStore.copyLaunchers()
+        const hidden = []
+        for (let i = 0; i < current.length; ++i)
+            if (visible.indexOf(current[i]) === -1) hidden.push(current[i])
+        PinStore.setOrder(visible.concat(hidden))
+    }
+
+    // Stock urlsDropped (main.qml): if every dropped URL is an application
+    // desktop file, pin it at the drop position; otherwise open the URLs
+    // with the app under the cursor. Stock uses backend.isApplication (a
+    // KService type check); we approximate with the .desktop suffix — a
+    // non-app .desktop (e.g. a link) would be pinned and degrade to the
+    // letter-placeholder tile (right-click unpins; noted in REPORT).
+    function handleUrlDrop(urls, tile) {
+        const list = []
+        for (let i = 0; i < urls.length; ++i) list.push(String(urls[i]))
+        if (!list.length) return
+
+        let allApps = true
+        for (let i = 0; i < list.length; ++i)
+            if (!isDesktopAppUrl(list[i])) { allApps = false; break }
+
+        if (allApps) {
+            // Drop position: the hovered launcher tile's pin index (stock
+            // addLauncher(url, position) inserts at that row); otherwise
+            // append (stock's move past the launcher zone is rejected).
+            let pos = -1
+            if (tile && tile.isLauncher) {
+                pos = PinStore.indexOf(launcherUrlFor(tile.taskModel))
+            }
+            for (let i = 0; i < list.length; ++i) {
+                const url = desktopUrlToLauncher(list[i])
+                if (pos >= 0) PinStore.insertAt(url, pos + i)
+                else PinStore.pin(url)
+            }
+            Log.log("dragdrop", "pinned " + list.length + " app(s)" +
+                     (pos >= 0 ? " at index " + pos : " (appended)"))
+            return
+        }
+
+        // Non-app URLs: open with the task under the cursor (spec §7.3).
+        if (tile && !tile.isStartup) {
+            TaskService.openUrls(tile.rowIndex, list)
+        } else {
+            Log.log("dragdrop", "dropped " + list.length +
+                     " url(s) with no task under cursor; ignored")
+        }
+    }
+
+    function isDesktopAppUrl(u) {
+        const s = String(u)
+        if (s.startsWith("applications:")) return s.endsWith(".desktop")
+        let p = s
+        if (p.startsWith("file://")) p = p.slice(7)
+        p = p.split("?")[0].split("#")[0]
+        return p.endsWith(".desktop")
+    }
+
+    function desktopUrlToLauncher(u) {
+        const s = String(u)
+        if (s.startsWith("applications:")) return s
+        let p = s
+        if (p.startsWith("file://")) p = p.slice(7)
+        p = p.split("?")[0].split("#")[0]
+        return "applications:" + p.split("/").pop()
     }
 }

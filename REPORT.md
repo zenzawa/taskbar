@@ -4,6 +4,49 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 ~23:30 (Stage 3b implemented: drag-to-reorder + drop-to-pin; boot-clean, awaiting user visual verification)
+
+> Newest section; supersedes the sections below where they conflict.
+
+**Stage 3b (spec §7.12, §7.3, FR-3) is implemented and boots clean.** 5 files changed, +345/−4. No code change to hover-whiten values (frozen per earlier decision).
+
+### What was built (stock-parity port: plasma-desktop `main.qml` dragHelper + `MouseHandler.qml` + `Task.qml` DragHandler, read from plasma-desktop master in `/tmp/kde-ref/`)
+
+- **`ui/TaskTile.qml`** — `DragHandler` (grabPermissions `CanTakeOverFromHandlersOfDifferentType`, enabled only when `Config.sortMode === "manual"` and not a startup tile) → `taskbar.beginDrag/endDrag(tile)`. New exposed props: `taskbar` (injected by the Taskbar delegate, mirroring stock's `tasksRoot` injection), `rowIndex` (live view row — tracks model reorders mid-drag), `taskModel`, `iconItem` alias (grabToImage target), `dragActive`. Defensive `Component.onDestruction` clears stale `dragSource`/`hoveredItem` references (tile destroyed mid-drag, e.g. window closed).
+- **`ui/Taskbar.qml`** — drag state (`dragSource`, `dragMovedLauncher`, `hoveredItem`, `ignoredItem`); hidden `dragHelper` Item (`Drag.Automatic`, Copy|Move|Link, internal mime `application/x-com-github-zenzawa-taskbar-task`); 750 ms ignore timer (stock `ignoreItemTimer`); `beginDrag` (grabToImage with the stock BUG-466675 async guard + fallback to image-less drag when the snapshot can't start), `endDrag`, `finishDrag` (commits launcher order via `Actions.commitLauncherOrder()` iff a launcher row moved), `tileAt(x,y)` (scene-corner scan of `list.contentChildren` — stock's `childAt` trick doesn't apply to ListView delegates; mirroring-safe for Phase 8a RTL); `DropArea` over the whole bar: live reorder on positionChanged via `TaskService.moveTask` (stock's mixed-mode-only anti-thrash guard ported faithfully), internal drops rejected, external URL drops → `Actions.handleUrlDrop`.
+- **`services/Actions.qml`** — `roleLauncherUrl` constant; `commitLauncherOrder()` (readback of visible launcher rows in display order via role 261, hidden pins sink to the end — stock `syncLaunchers` parity); `handleUrlDrop` (stock `urlsDropped`: all-`.desktop` → pin at drop position else append; otherwise `openUrls` with the hovered task); `isDesktopAppUrl`/`desktopUrlToLauncher` (suffix approximation of stock's `backend.isApplication` KService check).
+- **`services/PinStore.qml`** — `indexOf`, `insertAt(url, index)` (drop-to-pin insert, stock `addLauncher(url, position)` semantics), `setOrder(urls)` (compare-before-write; a no-op reorder never touches state.json).
+- **`services/TaskService.qml`** — `moveTask(row, newPos)` funnel (logged on success only — per-pixel drag would spam), `openUrls(rowIndex, urls)` funnel (string-array conversion verified in the 2026-12-22 spike).
+
+### Key design decisions
+
+1. **PinStore stays authoritative.** Live reorder uses `TasksModel.move()` for the *display* (stock parity — the model enforces SortManual-only + the separateLaunchers zone barrier: launchers can't leave the launcher rows, windows can't enter them; verified in `tasksmodel.cpp` move() and that `launcherCount()` counts *visible* launcher rows, so the barrier matches display rows even with `hideActivatedLaunchers: true`). At drag end, **only if a launcher row moved**, the visible launcher display order is read back from the model and committed to PinStore (`setOrder`, compare-before-write). Window order stays session-only — exactly like stock.
+2. **No `syncLaunchers()`/launcherListChanged mirroring** (would fight the `launcherList: PinStore.launchers` binding). The readback commit is the single write path; `setOrder`'s equality check kills any loop.
+3. **Drag visuals**: stock's grabToImage→`Drag.imageSource` pattern with the BUG-466675 guard; falls back to an image-less drag if `grabToImage` can't start.
+4. **Deferred from stock**: the 250 ms hover-`activationTimer` (hovering a URL-drag over a task activates it) — UX nicety, not in 3b scope; noted for Phase 4.
+
+### Boot test (2026-12-22 23:26, `/tmp/qs-3b.log`)
+
+Clean: QML loads with all new code, **0 error-grep hits**, `launcherList count -> 3` (user pinned VLC via the right-click stopgap between sessions — state.json now kate/dolphin/vlc), `state.json` mtime stable across 4 s (no write loop). Single instance PID 26919.
+
+### Manual test checklist (user eyes)
+
+1. **Launcher reorder**: press-and-drag a pinned tile (kate/dolphin/vlc) onto another → tiles swap live under the cursor; order persists after restart (state.json + log line `pinstore] reorder pins -> ...`).
+2. **Window reorder**: drag a window tile onto another → live reorder; order resets on shell restart (stock parity).
+3. **Zone barrier**: dragging a window tile into the launcher strip does nothing; a launcher tile can't be dragged past the other launchers.
+4. **Drop-to-pin**: drag a `.desktop` file (e.g. from Dolphin) onto the bar → new pinned tile at the drop position (or appended when dropped on empty space/windows); persists across restart. Log: `dragdrop] pinned N app(s) ...`.
+5. **Drop-to-open**: drag a non-`.desktop` file onto a window tile → that app opens it (`action] openUrls ...`).
+6. **Clicks unaffected**: left/middle/right click still work (DragHandler coexists with TapHandlers); drag only in manual sort mode (config is manual — ✓).
+7. **Drag image**: a snapshot of the tile icon should follow the cursor (fallback: no image, drag still works).
+
+### Known limitations (for the record)
+
+- `.desktop` detection is a suffix check, not stock's KService type check — a non-app `.desktop` (link/directory) would pin and degrade to the letter-placeholder tile (right-click unpins).
+- External drops onto the layer-shell surface depend on KWin routing DnD to layer-surfaces; if drops from Dolphin/file managers don't register while internal reordering works, that's the limitation to report (internal drag is same-surface and always works).
+- `hoveredItem`-based drop targeting uses the last positionChanged under the cursor (same staleness window as stock).
+
+**Next:** on user confirmation → Phase 4 (hover preview popups + thumbnails) per the spec's gated plan.
+
 ## Update — 2026-12-22 ~22:35 (hover whiten CONFIRMED by user at v5; Stage 3b approved & in progress)
 
 > Newest section; supersedes the sections below where they conflict.

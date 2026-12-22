@@ -86,6 +86,42 @@ Singleton {
         state.launchers = next;
     }
 
+    function indexOf(url) {
+        for (let i = 0; i < launchers.length; ++i)
+            if (launchers[i] === url) return i;
+        return -1;
+    }
+
+    // Insert `url` at pin position `index` (clamped), pushing later pins
+    // right. Used by drag-and-drop pinning (Phase 3b): dropping .desktop
+    // files onto a launcher tile inserts at that tile's pin position
+    // (stock addLauncher(url, position) semantics, main.qml).
+    function insertAt(url, index) {
+        if (!url || contains(url)) return;
+        const next = copyLaunchers();
+        const i = Math.max(0, Math.min(next.length, index));
+        next.splice(i, 0, url);
+        state.launchers = next;
+    }
+
+    // Commit a new pin order (Phase 3b: readback of the model's display
+    // rows after a launcher drag — stock syncLaunchers parity). Dedupes,
+    // drops empties, and compares before writing so a no-op reorder never
+    // touches state.json (no write loops).
+    function setOrder(urls) {
+        const next = [];
+        for (let i = 0; i < urls.length; ++i) {
+            const u = String(urls[i]);
+            if (u && next.indexOf(u) === -1) next.push(u);
+        }
+        let same = next.length === launchers.length;
+        for (let i = 0; same && i < next.length; ++i)
+            if (next[i] !== launchers[i]) same = false;
+        if (same) return;
+        Log.log("pinstore", "reorder pins -> " + next.join(", "));
+        state.launchers = next;
+    }
+
     // Plain JS-array copy of the launcher list (list<string> lacks array methods).
     function copyLaunchers() {
         const out = [];
