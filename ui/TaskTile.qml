@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.core
 import qs.services
+import QtQuick.Effects
 
 // One task tile: a sharp rectangle (no radius) showing the app icon plus the
 // window caption. KWin's DisplayRole already embeds the app name ("title —
@@ -75,6 +76,9 @@ Item {
         id: bg
         anchors.fill: parent
         color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
+        // Pinned launcher tiles render with no background (user request
+        // 2026-12-22): icon only, straight on the desktop.
+        visible: !tile.isLauncher
     }
     // Top border (3px): user-set colours from config (active #4a5054,
     // inactive #c3aded per request 2026-12-22).
@@ -85,12 +89,15 @@ Item {
         height: 3
         color: tile.isActive ? Config.activeBorderColor
                              : Config.inactiveBorderColor
+        visible: !tile.isLauncher     // no border on pinned tiles
     }
     // Subtle hover / pressed feedback overlay.
     Rectangle {
         anchors.fill: parent
         color: "black"
         opacity: leftTap.pressed ? 0.10 : (hoverHandler.hovered ? 0.05 : 0)
+        // Pinned tiles use icon-whitening hover instead of a dark wash.
+        visible: !tile.isLauncher
     }
 
     // Attention pulse (demanding attention, not yet active).
@@ -122,6 +129,29 @@ Item {
         visible: !tile.isStartup && !tile.iconFailed
         opacity: (tile.isMinimized && !tile.isLauncher) ? 0.55 : 1.0
         onStatusChanged: if (status === Image.Error) tile.iconFailed = true
+    }
+
+    // Pinned launcher tiles: the icon whitens on hover (user request
+    // 2026-12-22). MultiEffect (QtQuick.Effects) draws a white-tinted copy of
+    // the icon over it; colorization blends toward white and preserves alpha,
+    // so only the icon lightens (no wash over the tile). Window tiles are
+    // unaffected (MultiEffect hidden for them).
+    MultiEffect {
+        anchors.fill: icon
+        source: icon
+        visible: tile.isLauncher
+        colorizationColor: "white"
+        // Tuned 2026-12-22: (brightness 0.5 / colorization 0.7) read as too
+        // strong, while colorization 0.5 alone was too subtle. Moderate middle,
+        // with a fast 40ms fade.
+        brightness: hoverHandler.hovered ? 0.3 : 0
+        colorization: hoverHandler.hovered ? 0.5 : 0
+        Behavior on brightness {
+            NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
+        }
+        Behavior on colorization {
+            NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
+        }
     }
 
     // Letter placeholder when no icon resolves.

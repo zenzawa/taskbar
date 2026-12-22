@@ -4,6 +4,58 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-22 (visual polish: pinned-tile styling + icon whiten on hover — implemented & tuned; session handed off mid-confirmation)
+
+> Newest section; supersedes the sections below where they conflict. Visual-polish task on top of Phase 3 stage 3a (pinned-tile styling), requested after stage 3a was confirmed working. Phases 4+ gated; Stage 3b not started. **Session ended here at the user's request** ("stop the session … continue on with another agent"): the dev taskbar was stopped and everything committed.
+
+**Request (user):** two changes for **pinned launcher tiles only** (`tile.isLauncher`): (1) no background AND no border; (2) hovering the tile makes the **icon whiter**. Window tiles must be unchanged.
+
+**Implemented — all in `ui/TaskTile.qml`:**
+- `import QtQuick.Effects` added (loads fine in Quickshell 0.3.0 / Qt 6.11; QtQuick.Controls remains unavailable).
+- `bg` Rectangle → `visible: !tile.isLauncher` (no background on pinned tiles).
+- 3px top-border Rectangle → `visible: !tile.isLauncher` (no border on pinned tiles).
+- Dark hover/press overlay Rectangle → `visible: !tile.isLauncher` (the icon-whitening replaces the dark wash for launchers). Attention-pulse Rectangle untouched (gated on `demandsAttention`).
+- New `MultiEffect` over the icon (`anchors.fill: icon`, `source: icon`, `visible: tile.isLauncher`) tints the icon toward white on hover.
+
+**Whitening tuning (every step boot-clean, 0 QML errors):**
+- v1 `colorization: 0.5` (white) only → user: "really subtle and not visible".
+- v2 `brightness: 0.5` + `colorization: 0.7`, 130 ms → user: "clearly visible but too strong".
+- **v3 (current, committed): `brightness: 0.3` + `colorization: 0.5` (white), 40 ms OutQuad** → **NOT yet visually confirmed** (user said "stop the session" before testing v3). *This is the first thing to verify on pickup.*
+
+Current block (`ui/TaskTile.qml`, the `MultiEffect` block ~L141–154):
+```qml
+MultiEffect {
+    anchors.fill: icon
+    source: icon
+    visible: tile.isLauncher
+    colorizationColor: "white"
+    brightness: hoverHandler.hovered ? 0.3 : 0
+    colorization: hoverHandler.hovered ? 0.5 : 0
+    Behavior on brightness   { NumberAnimation { duration: 40; easing.type: Easing.OutQuad } }
+    Behavior on colorization { NumberAnimation { duration: 40; easing.type: Easing.OutQuad } }
+}
+```
+
+**Qt 6.11 MultiEffect API (verified empirically — critical):** property names are non-standard in this build: `brightness` / `contrast` / `saturation` (double), **`colorization` (double = the amount, 0..1)**, **`colorizationColor` (QColor)**, plus blur/shadow/mask. **`colorizationAmount` and `colorizationSalt` DO NOT exist** ("Cannot assign to non-existent property"). So tint-white = `colorizationColor: "white"` + `colorization: <amount>`. A throwaway import-test harness lived at `/tmp/qsefftest` (`shell.qml` + `timeout 5 qs -p /tmp/qsefftest`, exit 124 = normal); **removed during handoff cleanup** — recreate it if you need to re-verify a property.
+
+**Git:** HEAD before this commit = `8e925c0` (stage 3a). This handoff commit adds the `TaskTile.qml` visual polish + this REPORT.md section. `state.json` is gitignored (runtime pin state). No remote configured.
+
+**Runtime — dev taskbar STOPPED:** the dev Quickshell instance was stopped per "stop the session" (it was a process I started; last PID 30707, verified gone). The taskbar is **not currently on screen**. Pin state lives in `state.json`; during testing the user pinned/unpinned **Kate** (`applications:org.kde.kate.desktop`) and the last boot logged `launcherList count -> 2` — check `state.json` for the live list.
+
+**Pickup steps (next agent):**
+1. Restart the taskbar: `cd /home/zenzawa/Documents/clankers/workspaces/taskbar && setsid bash run.sh </dev/null >/tmp/qs-phase3.log 2>&1 & disown`. Verify a clean boot: `tail /tmp/qs-phase3.log` shows `Configuration Loaded` + `launcherList count -> N`, and `grep -icE 'error|non-existent|cannot assign' /tmp/qs-phase3.log` = 0.
+2. **Confirm the v3 whitening by eye** (screenshots can't capture Quickshell surfaces): hover a pinned tile → the icon should lighten/whiten noticeably but not blow out, with a ~40 ms fade. If too subtle/strong, adjust `brightness` / `colorization` (both 0..1) and restart.
+3. Commit any tuning and add a new REPORT.md section on top (newest-first).
+4. **Stage 3b** (drag-to-reorder, drop-to-pin) only after user approval; Phases 4+ gated.
+
+**Launch / process gotchas (hit during this session — read before restarting):**
+- **`run_in_background` is broken in this harness** (rejects the argument: "must be a boolean"). Use the single-line `setsid … & disown` form above, chained with `&&`.
+- **Duplicate-instance risk:** a launch can leave an extra Quickshell process (observed twice). Check `ps -eo pid,cmd | grep '[q]uickshell -p /home/zenzawa/Documents/clankers/workspaces/taskbar'` and **kill extras** so exactly one runs. Use the `[q]uickshell` bracket trick so your grep/pkill doesn't match its own shell.
+- **Stop the taskbar:** `kill <pid>` (pid from that grep). Only kill processes you started.
+- **watchFiles hot-reload is unreliable** (mtime-only `touch` doesn't trigger; atomic writes may not either) — **restart the taskbar** to apply QML changes.
+- **`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` is active — do not change it**; never touch KWin bypass/auth files without direction.
+- Visual verification is by the user's eyes only.
+
 ## Update — 2026-12-22 (Phase 3, stage 3a: pinning foundation — pin/unpin + persistent state.json; write-path + visual confirmation pending)
 
 > Newest section; supersedes the sections below where they conflict. User explicitly approved **"Start Phase 3 — pinning"**. Phases 4+ remain gated.
