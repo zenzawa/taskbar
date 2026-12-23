@@ -1,0 +1,74 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 19:16:24.770  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 19:16:24.770  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 19:16:24.771  INFO: Saving logs to "/run/user/1000/quickshell/by-id/3zs1cvthqt/log.qslog"
+2026-12-23 19:16:24.908  WARN: QSettings::value: Empty key passed
+2026-12-23 19:16:24.990 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 19:16:25.023 DEBUG qml: [taskbar]:ipc] IPC target 'taskbar' ready
+2026-12-23 19:16:25.023 DEBUG qml: [taskbar]:ipc] bar registered (1 total)
+2026-12-23 19:16:25.023 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 19:16:25.024  INFO: Configuration Loaded
+2026-12-23 19:16:25.029 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 19:16:25.040 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 19:16:25.041 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 19:16:25.041 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 19:16:25.041 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 19:16:25.041 DEBUG qml: [taskbar]:taskcount] launcherList count -> 4
+2026-12-23 19:16:25.193 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 19:16:25.193 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 19:16:25.193 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 19:16:25.544 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 19:17:03.842 DEBUG qml: [taskbar]:ipc] cycle(next)
+2026-12-23 19:17:03.843 DEBUG qml: [taskbar]:action] activate org.kde.konsole.desktop
+2026-12-23 19:17:04.902 DEBUG qml: [taskbar]:ipc] togglePreview -> row 4
+2026-12-23 19:17:04.911 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{ddca211f-0978-4a1a-b520-c092331fb8a0}"
+2026-12-23 19:17:04.912 DEBUG qml: [taskbar]:preview] open preview row 4 (Konsole, 1 window(s))
+2026-12-23 19:17:05.037 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 84
+2026-12-23 19:17:05.058 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 7471209x7209071
+2026-12-23 19:17:05.071 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 7471209x7209071
+2026-12-23 19:17:05.080 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 19:17:05.081 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 19:17:05.953  WARN qml: [taskbar]:ipc] activate(99) out of range (count 6)
+2026-12-23 19:17:15.373 DEBUG qml: [taskbar]:preview] close
+2026-12-23 19:17:15.374 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 19:17:15.374 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 19:17:15.375 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:17:15.375 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:17:15.388 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:17:34.651 DEBUG qml: [taskbar]:ipc] togglePreview -> row 5
+2026-12-23 19:17:34.656 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{a1d91444-8e73-4c0a-a38f-9b38838c824c}"
+2026-12-23 19:17:34.656 DEBUG qml: [taskbar]:preview] open preview row 5 (Chromium, 1 window(s))
+2026-12-23 19:17:34.714 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 84
+2026-12-23 19:17:34.737 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 19:17:34.750 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 0x0
+2026-12-23 19:17:34.760 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 19:17:34.762 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 19:18:10.863 DEBUG qml: [taskbar]:preview] close
+2026-12-23 19:18:10.868 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 19:18:10.869 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 19:18:10.871 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:10.872 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:10.915 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:20.612 DEBUG qml: [taskbar]:ipc] togglePreview -> row 5
+2026-12-23 19:18:20.615 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{a1d91444-8e73-4c0a-a38f-9b38838c824c}"
+2026-12-23 19:18:20.615 DEBUG qml: [taskbar]:preview] open preview row 5 (Chromium, 1 window(s))
+2026-12-23 19:18:20.693 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 84
+2026-12-23 19:18:20.717 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 19:18:20.718 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 0x0
+2026-12-23 19:18:20.728 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 19:18:20.729 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 19:18:21.637 DEBUG qml: [taskbar]:preview] close
+2026-12-23 19:18:21.638 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 19:18:21.638 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 19:18:21.638 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:21.638 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:21.639 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:18:21.646 DEBUG qml: [taskbar:config] edge changed -> left
+2026-12-23 19:19:06.493 DEBUG qml: [taskbar:config] edge changed -> right
+2026-12-23 19:19:09.512 DEBUG qml: [taskbar:config] edge changed -> top
+2026-12-23 19:19:12.506 DEBUG qml: [taskbar:config] edge changed -> bottom
+2026-12-23 19:19:40.444 DEBUG qml: [taskbar]:taskcount] eDP-2 launcherList -> 4
+2026-12-23 19:19:40.444 DEBUG qml: [taskbar]:taskcount] eDP-2 count -> 6
+2026-12-23 19:19:40.444 DEBUG qml: [taskbar]:taskcount] screen model created for eDP-2
+2026-12-23 19:20:38.056 DEBUG qml: [taskbar]:ipc] cycle(prev)
+2026-12-23 19:20:38.056 DEBUG qml: [taskbar]:action] activate org.kde.konsole.desktop
