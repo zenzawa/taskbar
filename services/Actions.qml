@@ -25,9 +25,12 @@ Singleton {
     readonly property int roleLauncherUrl: TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon
 
     // --- Left click (spec §7.3; stock TaskTools.activateTask) ---
-    function leftClick(rowIndex, taskModel) {
-        const m = TaskService.tasksModel
-        const index = m.makeModelIndex(rowIndex)
+    // `m` (optional) is the owning TasksModel — per-screen bars pass their
+    // own so QModelIndex values stay model-consistent (Phase 7); it
+    // defaults to the shared model.
+    function leftClick(rowIndex, taskModel, m) {
+        const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
+        const index = mod.makeModelIndex(rowIndex)
 
         if (taskModel.IsGroupParent) {
             // Stock default (groupedTaskVisualization 0): cycle the group.
@@ -35,7 +38,7 @@ Singleton {
                 Log.warn("actions", "leftClickGroupAction '" + Config.leftClickGroupAction +
                          "' not implemented until Phase 8b; cycling instead")
             }
-            cycleGroup(rowIndex, m)
+            cycleGroup(rowIndex, mod)
             return
         }
         if (taskModel.IsLauncher) {
@@ -87,8 +90,7 @@ Singleton {
     }
 
     // Index of the child with the max value for `attribute`, or undefined.
-    function groupTopTask(childList, attribute) {
-        const m = TaskService.tasksModel
+    function groupTopTask(childList, attribute, m) {
         let topAttribute = -1
         let topTaskIndex = undefined
         for (let i = 0; i < childList.length; ++i) {
@@ -102,8 +104,9 @@ Singleton {
     }
 
     // --- Middle click (spec §7.3; stock middle-click action) ---
-    function middleClick(rowIndex, taskModel) {
-        const index = TaskService.tasksModel.makeModelIndex(rowIndex)
+    function middleClick(rowIndex, taskModel, m) {
+        const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
+        const index = mod.makeModelIndex(rowIndex)
         switch (Config.middleClickAction) {
             case "newInstance":     TaskService.newInstance(index); break
             case "close":           TaskService.close(index); break
@@ -121,30 +124,38 @@ Singleton {
 
     // --- Wheel cycling (spec §7.3; port of TaskTools.activateNextPrevTask,
     //     wheelEnabled !== 2 path). next=true -> next task, false -> previous.
-    function cycleTask(next) {
+    function cycleTask(next, m) {
         if (Config.wheelAction !== "cycleTasks") {
             Log.warn("actions", "wheelAction '" + Config.wheelAction + "' != cycleTasks; ignoring")
             return
         }
-        const m = TaskService.tasksModel
+        cycleTasks(next, m)
+    }
+
+    // Pure cycling implementation, shared by the wheel (cycleTask) and the
+    // IPC surface (IpcService.cycle, spec §7.10 — an IPC call is an
+    // explicit command and skips the wheelAction gate). `m` defaults to
+    // the shared model; per-screen bars pass their own (Phase 7).
+    function cycleTasks(next, m) {
+        const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
         const skipMin = Config.wheelSkipsMinimized
         const list = []
-        for (let row = 0; row < m.count; ++row) {
-            const mi = m.makeModelIndex(row)
-            if (m.data(mi, roleIsLauncher) || m.data(mi, roleIsStartup)) continue
-            if (m.data(mi, roleIsGroupParent)) {
-                const n = m.rowCount(mi)
+        for (let row = 0; row < mod.count; ++row) {
+            const mi = mod.makeModelIndex(row)
+            if (mod.data(mi, roleIsLauncher) || mod.data(mi, roleIsStartup)) continue
+            if (mod.data(mi, roleIsGroupParent)) {
+                const n = mod.rowCount(mi)
                 for (let j = 0; j < n; ++j) {
-                    const ci = m.makeModelIndex(row, j)
-                    if (!skipMin || !m.data(ci, roleIsHidden)) list.push(ci)
+                    const ci = mod.makeModelIndex(row, j)
+                    if (!skipMin || !mod.data(ci, roleIsHidden)) list.push(ci)
                 }
-            } else if (!skipMin || !m.data(mi, roleIsHidden)) {
+            } else if (!skipMin || !mod.data(mi, roleIsHidden)) {
                 list.push(mi)
             }
         }
         if (!list.length) return
 
-        const active = m.activeTask
+        const active = mod.activeTask
         let target = list[0]
         for (let i = 0; i < list.length; ++i) {
             if (list[i] === active) {
@@ -156,7 +167,7 @@ Singleton {
                 break
             }
         }
-        TaskService.activate(target)
+        TaskService.activate(target, mod)
     }
 
     // --- Pin / unpin (Phase 3; spec §7.5, FR-3) ---
@@ -187,18 +198,22 @@ Singleton {
     function menuAction(actionId, payload, tile) {
         if (tile === null || tile === undefined) return
         const row = tile.rowIndex
+        // Per-screen bars pass their own model (Phase 7); falls back to the
+        // shared one. Keeps QModelIndex values model-consistent.
+        const m = (tile.taskbar !== null && tile.taskbar !== undefined)
+            ? tile.taskbar.tasksModel : undefined
         switch (actionId) {
-            case "newInstance":       TaskService.newInstance(row); break
-            case "bringToCurrent":    TaskService.bringToCurrentDesktop(row); break
-            case "moveToDesktop":     TaskService.moveToDesktop(row, [DesktopService.desktopIds[payload]]); break
-            case "moveToAllDesktops": TaskService.moveToAllDesktops(row); break
-            case "newDesktop":        TaskService.newDesktop(row); break
-            case "toggleKeepAbove":   TaskService.toggleKeepAbove(row); break
-            case "toggleMinimize":    TaskService.toggleMinimized(row); break
-            case "toggleMaximize":    TaskService.toggleMaximized(row); break
+            case "newInstance":       TaskService.newInstance(row, m); break
+            case "bringToCurrent":    TaskService.bringToCurrentDesktop(row, m); break
+            case "moveToDesktop":     TaskService.moveToDesktop(row, [DesktopService.desktopIds[payload]], m); break
+            case "moveToAllDesktops": TaskService.moveToAllDesktops(row, m); break
+            case "newDesktop":        TaskService.newDesktop(row, m); break
+            case "toggleKeepAbove":   TaskService.toggleKeepAbove(row, m); break
+            case "toggleMinimize":    TaskService.toggleMinimized(row, m); break
+            case "toggleMaximize":    TaskService.toggleMaximized(row, m); break
             case "pin":
             case "unpin":             togglePin(row, tile.taskModel); break
-            case "close":             TaskService.close(row); break
+            case "close":             TaskService.close(row, m); break
             case "desktopAction":     runDesktopAction(payload); break
             default:
                 Log.warn("actions", "menuAction: unknown actionId '" + actionId + "'")
@@ -241,13 +256,16 @@ Singleton {
     // tile is currently filtered out (hideActivatedLaunchers hides launchers
     // of running apps) sink to the end. PinStore.setOrder compares before
     // writing, so window-only drags never touch state.json.
-    function commitLauncherOrder() {
-        const m = TaskService.tasksModel
+    // `m` (optional) is the owning TasksModel; defaults to the shared one.
+    // Caveat: with showOnlyCurrentScreen on, launchers filtered out of this
+    // screen's model count as "hidden" and sink to the pin order's end.
+    function commitLauncherOrder(m) {
+        const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
         const visible = []
-        for (let row = 0; row < m.count; ++row) {
-            const mi = m.makeModelIndex(row)
-            if (m.data(mi, roleIsLauncher)) {
-                const u = m.data(mi, roleLauncherUrl)
+        for (let row = 0; row < mod.count; ++row) {
+            const mi = mod.makeModelIndex(row)
+            if (mod.data(mi, roleIsLauncher)) {
+                const u = mod.data(mi, roleLauncherUrl)
                 if (u) visible.push(String(u))
             }
         }
@@ -293,7 +311,8 @@ Singleton {
 
         // Non-app URLs: open with the task under the cursor (spec §7.3).
         if (tile && !tile.isStartup) {
-            TaskService.openUrls(tile.rowIndex, list)
+            TaskService.openUrls(tile.rowIndex, list,
+                tile.taskbar ? tile.taskbar.tasksModel : undefined)
         } else {
             Log.log("dragdrop", "dropped " + list.length +
                      " url(s) with no task under cursor; ignored")

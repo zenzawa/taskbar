@@ -59,6 +59,10 @@ Singleton {
             property bool showOnlyCurrentScreen: false
             property bool showOnlyMinimized: false
             property bool hideLaunchers: false
+            // Phase 7 addition (spec §7.7 stretch "optional pager"): compact
+            // numbered desktop switcher at the bar's trailing end; hidden
+            // when there is a single desktop.
+            property bool showPager: false
 
             // Beyond-spec §7.9 addition (Phase 5; spec §7.7 "optional dimming
             // flag for windows not on the current desktop"): dims tiles whose
@@ -130,6 +134,7 @@ Singleton {
     property bool showOnlyCurrentScreen: cfg.showOnlyCurrentScreen
     property bool showOnlyMinimized: cfg.showOnlyMinimized
     property bool hideLaunchers: cfg.hideLaunchers
+    property bool showPager: cfg.showPager
     property bool dimOtherDesktopWindows: cfg.dimOtherDesktopWindows
 
     property string leftClickGroupAction: cfg.leftClickGroupAction

@@ -20,6 +20,7 @@
   "showOnlyCurrentScreen": false,
   "showOnlyMinimized": false,
   "hideLaunchers": false,
+  "showPager": false,
   "dimOtherDesktopWindows": false,
   "leftClickGroupAction": "cycle",
   "middleClickAction": "newInstance",

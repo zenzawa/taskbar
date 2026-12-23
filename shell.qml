@@ -17,6 +17,11 @@ import qs.ui
 // machine) + PreviewPopup (own layer-shell surface, content-sized, dynamic
 // margins) + PreviewCard (live PipeWire thumbnail via ScreencastingRequest,
 // stock ToolTipInstance parity) — spec §7.4, ADR-2/ADR-3.
+// Phase 7: vertical-edge layouts (left/right icon-only bars), entry/exit/
+// reorder animations (~150 ms), per-screen task models with filterByScreen
+// (showOnlyCurrentScreen), delegate geometry publication for KWin minimize
+// animations, an IPC surface (IpcService: activate/cycle/togglePreview for
+// KDE custom shortcuts), and the optional numbered desktop pager.
 //
 // Phase 0 spike archived at archive/phase0-spike.qml (see README).
 //
@@ -82,6 +87,7 @@ ShellRoot {
                 Taskbar {
                     id: taskbarRoot
                     anchors.fill: parent
+                    screen: modelData      // Phase 7: per-screen model routing
                     previewController: screenPreview
                     menuController: screenMenu
                 }
@@ -128,6 +134,16 @@ ShellRoot {
         target: Theme
         function onSchemeNameChanged() {
             console.log("[taskbar:theme] scheme changed ->", Theme.schemeName);
+        }
+    }
+
+    // Phase 7 (spec §7.8 hot-unplug): prune cached per-screen task models
+    // for screens that went away (Variants destroys their panels).
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            console.log("[taskbar] screens changed ->", Quickshell.screens.length);
+            TaskService.pruneScreenModels();
         }
     }
 }

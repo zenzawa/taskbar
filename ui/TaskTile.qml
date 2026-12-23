@@ -39,10 +39,21 @@ Item {
         && model.VirtualDesktops
         && model.VirtualDesktops.indexOf(DesktopService.currentDesktop) === -1
 
+    // Phase 7: vertical bars (left/right edges) render icon-only square
+    // tiles — a 48px-wide bar has no room for captions (documented
+    // divergence from stock, which widens the panel for text).
+    readonly property bool vertical: taskbar !== null ? taskbar.vertical : false
+
+    // Phase 7 (spec §7.2): entry/exit animation multiplier driven by the
+    // ListView's add/remove transitions. The root opacity binding below
+    // multiplies it with the desktop-dimming factor, so neither clobbers
+    // the other (a plain opacity transition would fight this binding).
+    property real animOpacity: 1
+
     // Dimming (spec §7.7): root opacity fades the whole tile (background,
     // border, icon, caption) together. 0.5 matches Plasma's de-emphasis of
     // off-desktop windows; retune freely.
-    opacity: tile.onOtherDesktop ? 0.5 : 1.0
+    opacity: tile.animOpacity * (tile.onOtherDesktop ? 0.5 : 1.0)
 
     // --- text content ---
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
@@ -82,12 +93,15 @@ Item {
     // elides; otherwise the tile hugs the caption, clamped to the config.
     // Pinned launchers with no window render as icon-only SQUARES (spec §7.11):
     // width == taskbar thickness, icon centred, no caption.
-    width: tile.isLauncher ? Config.thickness : Math.round(titleTooLong
-        ? effectiveMaxWidth
-        : Math.min(effectiveMaxWidth,
-              Math.max(Config.minTileWidth,
-                       (Config.iconSize + 3 * Config.padding
-                        + titleProbe.implicitWidth) * tileWidthScale)))
+    // Vertical bars: square icon-only tiles (width == thickness).
+    width: tile.vertical ? Config.thickness
+         : tile.isLauncher ? Config.thickness
+         : Math.round(titleTooLong
+             ? effectiveMaxWidth
+             : Math.min(effectiveMaxWidth,
+                   Math.max(Config.minTileWidth,
+                            (Config.iconSize + 3 * Config.padding
+                             + titleProbe.implicitWidth) * tileWidthScale)))
     // Full taskbar height — no top/bottom inset (user request 2026-12-22).
     height: Config.thickness
 
@@ -112,13 +126,16 @@ Item {
         // 2026-12-22): icon only, straight on the desktop.
         visible: !tile.isLauncher
     }
-    // Top border (3px): user-set colours from config (active #4a5054,
-    // inactive #c3aded per request 2026-12-22).
+    // Active-indicator strip (3px, user-set colours from config — active
+    // #4a5054, inactive #c3aded per request 2026-12-22). Phase 7: it sits on
+    // the edge facing the screen interior — bottom bar: tile top (stock
+    // parity), top bar: tile bottom, left bar: tile right, right bar: tile
+    // left. Hidden on pinned launcher tiles.
     Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 3
+        x: tile.vertical ? (Config.edge === "right" ? 0 : parent.width - 3) : 0
+        y: Config.edge === "top" ? parent.height - 3 : 0
+        width: tile.vertical ? 3 : parent.width
+        height: tile.vertical ? parent.height : 3
         color: tile.isActive ? Config.activeBorderColor
                              : Config.inactiveBorderColor
         visible: !tile.isLauncher     // no border on pinned tiles
@@ -149,9 +166,11 @@ Item {
     // Icon (left, vertically centred).
     Image {
         id: icon
-        // Launcher squares centre the icon; window tiles keep it left-aligned.
-        x: tile.isLauncher ? Math.round((tile.width - Config.iconSize) / 2)
-                           : Config.padding
+        // Launcher squares and vertical-bar tiles centre the icon; horizontal
+        // window tiles keep it left-aligned.
+        x: (tile.isLauncher || tile.vertical)
+            ? Math.round((tile.width - Config.iconSize) / 2)
+            : Config.padding
         anchors.verticalCenter: parent.verticalCenter
         width: Config.iconSize
         height: Config.iconSize
@@ -190,7 +209,9 @@ Item {
     Text {
         visible: !tile.isStartup && tile.iconFailed
         anchors.verticalCenter: parent.verticalCenter
-        x: Config.padding
+        x: (tile.isLauncher || tile.vertical)
+            ? Math.round((tile.width - Config.iconSize) / 2)
+            : Config.padding
         width: Config.iconSize
         horizontalAlignment: Text.AlignHCenter
         text: (tile.appName || "?").charAt(0).toUpperCase()
@@ -242,7 +263,8 @@ Item {
     // works with wrapped text once maximumLineCount is set — Qt docs).
     Text {
         id: label
-        visible: !tile.isLauncher        // icon-only squares show no caption
+        // Icon-only squares (launchers) and vertical-bar tiles show no caption.
+        visible: !tile.isLauncher && !tile.vertical
         anchors.verticalCenter: parent.verticalCenter
         x: Config.padding + Config.iconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
@@ -283,11 +305,13 @@ Item {
     TapHandler {
         id: leftTap
         acceptedButtons: Qt.LeftButton
-        onTapped: Actions.leftClick(index, model)
+        onTapped: Actions.leftClick(index, model,
+                                    tile.taskbar ? tile.taskbar.tasksModel : undefined)
     }
     TapHandler {
         acceptedButtons: Qt.MiddleButton
-        onTapped: Actions.middleClick(index, model)
+        onTapped: Actions.middleClick(index, model,
+                                      tile.taskbar ? tile.taskbar.tasksModel : undefined)
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
@@ -350,4 +374,27 @@ Item {
             if (mc !== null && mc.open && mc.tile === tile) mc.close()
         }
     }
+
+    // --- Delegate geometry publication (Phase 7; spec §7.8) ---
+    // Publishes this tile's position to KWin so minimize/restore animations
+    // target it. WaylandTasksModel reads the delegate item's position on the
+    // panel's live surface (the QRect argument is ignored — verified in
+    // plasma-workspace 6.6 source). Debounced 50 ms (kdockw parity) because
+    // layout settles after model changes; the model rejects launcher and
+    // startup rows, so those are skipped here.
+    Timer {
+        id: geometryTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            if (tile.taskbar === null || tile.isLauncher || tile.isStartup) return
+            TaskService.publishDelegateGeometry(tile.taskbar.tasksModel,
+                                                tile.rowIndex, tile)
+        }
+    }
+    onXChanged: geometryTimer.restart()
+    onYChanged: geometryTimer.restart()
+    onWidthChanged: geometryTimer.restart()
+    onHeightChanged: geometryTimer.restart()
+    Component.onCompleted: geometryTimer.restart()
 }

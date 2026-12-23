@@ -1,12 +1,18 @@
 pragma Singleton
 
 // TaskService — the shell's logged, auditable path to KWin (spec §5.1).
-// Owns the shared TasksModel (ADR-7: shared model for Phase 2; per-screen
-// models with filterByScreen + screenGeometry arrive in Phase 7). Virtual
-// desktop / activity state lives in DesktopService, which also imports
-// org.kde.taskmanager — the §5.1 rule is that only the SERVICE LAYER may
-// import it (UI never does). Every KWin window action funnels through the
-// methods at the bottom.
+// Owns the shared TasksModel plus, when Config.showOnlyCurrentScreen is on,
+// per-screen models filtered with filterByScreen + screenGeometry (ADR-7
+// update, Phase 7; stock taskmanager parity). Virtual desktop / activity
+// state lives in DesktopService, which also imports org.kde.taskmanager —
+// the §5.1 rule is that only the SERVICE LAYER may import it (UI never
+// does). Every KWin window action funnels through the methods at the
+// bottom.
+//
+// Phase 7 model arguments: every funnel takes an optional trailing `m`
+// (the owning TasksModel). It defaults to the shared model, so Phase 2–6
+// callers are unchanged; per-screen bars pass their own model so QModelIndex
+// values stay model-consistent.
 
 import QtQuick
 import Quickshell
@@ -43,6 +49,79 @@ Singleton {
 
     property alias tasksModel: model
 
+    // --- Per-screen models (Phase 7; spec §7.8, ADR-7 update) ---
+    // Lazily created on first modelForScreen() request, cached by screen
+    // name, pruned when a screen goes away (hot-unplug, §7.8 exit
+    // criterion — called from shell.qml's Quickshell.screensChanged
+    // connection). With showOnlyCurrentScreen off (default) every bar uses
+    // the shared model above: Phase 2–6 behaviour is untouched.
+    property var screenModels: ({})
+
+    // Mirrors the shared model's configuration — keep the two in sync.
+    Component {
+        id: screenModelComp
+        TaskManager.TasksModel {
+            property var screen
+
+            groupMode: Config.groupApplications
+                ? TaskManager.TasksModel.GroupMode.GroupApplications
+                : TaskManager.TasksModel.GroupMode.GroupDisabled
+            groupInline: false
+            sortMode: root.sortModeEnum(Config.sortMode)
+            separateLaunchers: Config.separateLaunchers
+            hideActivatedLaunchers: true
+            filterNotMinimized: false
+            filterByVirtualDesktop: Config.showOnlyCurrentDesktop
+            filterByActivity: Config.showOnlyCurrentActivity
+            virtualDesktop: DesktopService.currentDesktop
+            activity: DesktopService.currentActivity
+            launcherList: PinStore.launchers
+
+            // The screen filter itself (stock taskmanager parity).
+            // ShellScreen geometry is logical global coordinates; that is
+            // what screenGeometry expects (Q_PROPERTY list,
+            // taskmanager.qmltypes).
+            filterByScreen: true
+            screenGeometry: screen
+                ? Qt.rect(screen.x, screen.y, screen.width, screen.height)
+                : Qt.rect(0, 0, 0, 0)
+
+            onCountChanged: Log.log("taskcount", screen.name + " count -> " + count)
+            onLauncherListChanged: Log.log("taskcount", screen.name + " launcherList -> " + launcherList.length)
+        }
+    }
+
+    function modelForScreen(scr) {
+        if (!Config.showOnlyCurrentScreen || scr === null || scr === undefined)
+            return model
+        const name = String(scr.name)
+        const cached = screenModels[name]
+        if (cached !== undefined && cached !== null) return cached
+        const created = screenModelComp.createObject(root, { screen: scr })
+        const map = screenModels
+        map[name] = created
+        screenModels = map
+        Log.log("taskcount", "screen model created for " + name)
+        return created
+    }
+
+    // Drop cached models whose screen is gone (hot-unplug, §7.8).
+    function pruneScreenModels() {
+        const live = {}
+        const screens = Quickshell.screens
+        for (let i = 0; i < screens.length; ++i) live[String(screens[i].name)] = true
+        let dropped = 0
+        const map = {}
+        const keys = Object.keys(screenModels)
+        for (let i = 0; i < keys.length; ++i) {
+            const k = keys[i]
+            if (live[k]) map[k] = screenModels[k]
+            else { screenModels[k].destroy(); dropped++ }
+        }
+        screenModels = map
+        if (dropped > 0) Log.log("taskcount", "pruned " + dropped + " screen model(s)")
+    }
+
     // Config.sortMode string -> TasksModel.SortMode enum (stock sortModeEnumValue).
     function sortModeEnum(name) {
         switch (name) {
@@ -59,58 +138,68 @@ Singleton {
         }
     }
 
-    // Normalise a row number or QModelIndex to a QModelIndex.
-    function toIndex(x) {
-        return (typeof x === "number") ? model.makeModelIndex(x) : x
+    // Normalise a row number or QModelIndex to a QModelIndex in `m`
+    // (defaults to the shared model).
+    function toIndex(x, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        return (typeof x === "number") ? mod.makeModelIndex(x) : x
     }
 
     // --- KWin action funnel (all request* calls go through here, logged) ---
 
-    function activate(index) {
-        const i = toIndex(index)
-        Log.log("action", "activate " + describe(i))
-        model.requestActivate(i)
+    function activate(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "activate " + describe(i, mod))
+        mod.requestActivate(i)
     }
-    function close(index) {
-        const i = toIndex(index)
-        Log.log("action", "close " + describe(i))
-        model.requestClose(i)
+    function close(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "close " + describe(i, mod))
+        mod.requestClose(i)
     }
-    function toggleMinimized(index) {
-        const i = toIndex(index)
-        Log.log("action", "toggleMinimized " + describe(i))
-        model.requestToggleMinimized(i)
+    function toggleMinimized(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleMinimized " + describe(i, mod))
+        mod.requestToggleMinimized(i)
     }
-    function newInstance(index) {
-        const i = toIndex(index)
-        Log.log("action", "newInstance " + describe(i))
-        model.requestNewInstance(i)
+    function newInstance(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "newInstance " + describe(i, mod))
+        mod.requestNewInstance(i)
     }
-    function toggleGrouping(index) {
-        const i = toIndex(index)
-        Log.log("action", "toggleGrouping " + describe(i))
-        model.requestToggleGrouping(i)
+    function toggleGrouping(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleGrouping " + describe(i, mod))
+        mod.requestToggleGrouping(i)
     }
 
     // --- Window-state toggles + desktop creation (Phase 6 menu; §7.6) ---
-    function toggleKeepAbove(index) {
-        const i = toIndex(index)
-        Log.log("action", "toggleKeepAbove " + describe(i))
-        model.requestToggleKeepAbove(i)
+    function toggleKeepAbove(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleKeepAbove " + describe(i, mod))
+        mod.requestToggleKeepAbove(i)
     }
-    function toggleMaximized(index) {
-        const i = toIndex(index)
-        Log.log("action", "toggleMaximized " + describe(i))
-        model.requestToggleMaximized(i)
+    function toggleMaximized(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleMaximized " + describe(i, mod))
+        mod.requestToggleMaximized(i)
     }
     // "New Desktop" (§7.6 Move-to-Desktop submenu). Stock passes the task's
     // QModelIndex to requestNewVirtualDesktop (ContextMenu.qml); the exact
     // semantics (create + move the window?) are verified in the Phase 6
     // live test.
-    function newDesktop(index) {
-        const i = toIndex(index)
-        Log.log("action", "newDesktop " + describe(i))
-        model.requestNewVirtualDesktop(i)
+    function newDesktop(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "newDesktop " + describe(i, mod))
+        mod.requestNewVirtualDesktop(i)
     }
 
     // --- Virtual desktop moves (Phase 5; spec §5.2 moveToDesktop, §7.6/§7.7) ---
@@ -121,30 +210,31 @@ Singleton {
     // (launcher/startup rows reject). Group parents pass through as-is;
     // grouped-move semantics are a Phase 6/8b concern (the user runs with
     // grouping off).
-    function moveToDesktop(index, desktopIds) {
-        const i = toIndex(index)
-        if (!model.data(i, TaskManager.AbstractTasksModel.IsVirtualDesktopsChangeable)) {
-            Log.warn("action", "moveToDesktop: row not changeable — " + describe(i))
+    function moveToDesktop(index, desktopIds, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        if (!mod.data(i, TaskManager.AbstractTasksModel.IsVirtualDesktopsChangeable)) {
+            Log.warn("action", "moveToDesktop: row not changeable — " + describe(i, mod))
             return false
         }
         const list = []
         for (let k = 0; k < desktopIds.length; ++k) list.push(String(desktopIds[k]))
-        Log.log("action", "moveToDesktop " + describe(i) + " -> [" +
+        Log.log("action", "moveToDesktop " + describe(i, mod) + " -> [" +
                  (list.length ? list.join(", ") : "ALL desktops") + "]")
-        model.requestVirtualDesktops(i, list)
+        mod.requestVirtualDesktops(i, list)
         return true
     }
 
     // "All Desktops" (§7.6 menu item): empty list = every desktop.
-    function moveToAllDesktops(index) {
-        return moveToDesktop(index, [])
+    function moveToAllDesktops(index, m) {
+        return moveToDesktop(index, [], m)
     }
 
     // "Move to current desktop": joins the window to the desktop the user is
     // on. Also exposed as middleClickAction "bringToCurrentDesktop" (§7.13;
     // the full input-action matrix lands in Phase 8b).
-    function bringToCurrentDesktop(index) {
-        return moveToDesktop(index, [DesktopService.currentDesktop])
+    function bringToCurrentDesktop(index, m) {
+        return moveToDesktop(index, [DesktopService.currentDesktop], m)
     }
 
     // Manual-sort row move (Phase 3b drag-reorder). TasksModel::move
@@ -152,36 +242,57 @@ Singleton {
     // (separateLaunchers): launchers cannot leave the launcher rows,
     // windows cannot enter them. Returns false on rejection; logged only
     // on success to avoid per-pixel spam during a drag.
-    function moveTask(row, newPos) {
-        const ok = model.move(row, newPos)
+    function moveTask(row, newPos, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const ok = mod.move(row, newPos)
         if (ok) Log.log("drag", "move row " + row + " -> " + newPos)
         return ok
     }
 
     // Open URLs with the app of the given row (stock requestOpenUrls path;
     // a JS string array was verified 2026-12-22 to convert without throwing).
-    function openUrls(rowIndex, urls) {
-        const i = model.makeModelIndex(rowIndex)
-        Log.log("action", "openUrls " + describe(i) + " (" + urls.length + " url(s))")
-        model.requestOpenUrls(i, urls)
+    function openUrls(rowIndex, urls, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = mod.makeModelIndex(rowIndex)
+        Log.log("action", "openUrls " + describe(i, mod) + " (" + urls.length + " url(s))")
+        mod.requestOpenUrls(i, urls)
     }
 
     // Child window indices of a group parent (stock: rowCount + makeModelIndex).
-    function windowsOf(row) {
-        const parentIndex = model.makeModelIndex(row)
-        const n = model.rowCount(parentIndex)
+    function windowsOf(row, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const parentIndex = mod.makeModelIndex(row)
+        const n = mod.rowCount(parentIndex)
         const out = []
-        for (let i = 0; i < n; ++i) out.push(model.makeModelIndex(row, i))
+        for (let i = 0; i < n; ++i) out.push(mod.makeModelIndex(row, i))
         return out
     }
 
-    // Short human label for logs: AppId of the index.
-    function describe(index) {
+    // Short human label for logs: AppId of the index (in `m`, default
+    // shared — a foreign index reads as "index" via the catch).
+    function describe(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
         try {
-            const appId = model.data(index, TaskManager.AbstractTasksModel.AppId)
+            const appId = mod.data(index, TaskManager.AbstractTasksModel.AppId)
             return appId ? String(appId) : "row"
         } catch (e) {
             return "index"
         }
+    }
+
+    // --- Delegate geometry publication (Phase 7; spec §7.8) ---
+    // Tells KWin where a task's tile lives so minimize/restore animations
+    // target it. Verified against plasma-workspace 6.6 source:
+    // WaylandTasksModel::requestPublishDelegateGeometry IGNORES the QRect
+    // argument — it casts the delegate to QQuickItem and requires a parent
+    // item + window with a live native Wayland surface, then reads the
+    // item's position and sends that rect to KWin. So we pass the tile item
+    // itself and a zero rect (kdockw parity). The model rejects
+    // launcher/startup rows; TaskTile filters those out before calling.
+    function publishDelegateGeometry(m, rowIndex, item) {
+        if (item === null || item === undefined) return
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = mod.makeModelIndex(rowIndex)
+        mod.requestPublishDelegateGeometry(i, Qt.rect(0, 0, 0, 0), item)
     }
 }

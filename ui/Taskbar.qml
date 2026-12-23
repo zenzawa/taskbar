@@ -12,8 +12,19 @@ import qs.services
 // other URLs with the hovered task. Launcher order is committed back to
 // PinStore at drag end (stock syncLaunchers parity); window order is
 // session-only, exactly like stock.
+//
+// Phase 7: orientation follows Config.edge (left/right bars render a
+// vertical icon-only list, spec exit criterion), entry/exit/reorder
+// animations (~150 ms, §7.2), the model comes from TaskService.modelForScreen
+// (per-screen filtering when showOnlyCurrentScreen is on, §7.8), the bar
+// registers with IpcService (§7.10), and the optional desktop pager (§7.7)
+// sits at the trailing end.
 Item {
     id: bar
+
+    // Phase 7: the screen this bar belongs to (injected by shell.qml);
+    // feeds TaskService.modelForScreen for per-screen filtering.
+    property var screen: null
 
     // Phase 4: the per-screen preview controller (shell.qml). Tiles reach it
     // through their `taskbar` reference; null until shell.qml wires it.
@@ -22,6 +33,15 @@ Item {
     // Phase 6: the per-screen context-menu controller (shell.qml). Tiles
     // open it on right-click through their `taskbar` reference.
     property var menuController: null
+
+    // Phase 7: orientation follows the configured edge. Tiles and the pager
+    // read this; PanelWindow anchoring in shell.qml already covers all four.
+    readonly property bool vertical: Config.edge === "left" || Config.edge === "right"
+
+    // The model this bar's list displays (shared, or per-screen when
+    // Config.showOnlyCurrentScreen). Tiles/Actions/drag plumbing use this so
+    // QModelIndex values stay model-consistent.
+    readonly property alias tasksModel: list.model
 
     readonly property string internalMime: "application/x-com-github-zenzawa-taskbar-task"
 
@@ -33,18 +53,70 @@ Item {
 
     ListView {
         id: list
-        // No bar padding: tiles run flush from the left edge and take the
-        // full height of the taskbar (user request 2026-12-22).
+        // No bar padding: tiles run flush from the leading edge and take the
+        // full cross-axis size of the taskbar (user request 2026-12-22).
+        // Phase 7: orientation follows the edge; the pager (when visible)
+        // reserves the trailing end.
         anchors.left: parent.left
-        width: parent.width
-        height: Config.thickness
-        orientation: Qt.Horizontal
+        anchors.top: parent.top
+        width: bar.vertical ? Config.thickness
+                            : Math.max(0, parent.width - bar.pagerReserve)
+        height: bar.vertical ? Math.max(0, parent.height - bar.pagerReserve)
+                             : Config.thickness
+        orientation: bar.vertical ? Qt.Vertical : Qt.Horizontal
         spacing: Config.spacing
         clip: true
         interactive: false          // no drag-scrolling (stock doesn't either)
-        model: TaskService.tasksModel
+        model: TaskService.modelForScreen(bar.screen)
         delegate: TaskTile { taskbar: bar }
+
+        // Entry/exit + reorder animations (spec §7.2, ~150 ms). The tiles'
+        // root opacity is a binding (desktop dimming), so the fade runs on
+        // the unbound `animOpacity` multiplier instead; x/y slides are the
+        // documented displaced/move pattern.
+        add: Transition {
+            NumberAnimation {
+                properties: "animOpacity"; from: 0; to: 1
+                duration: 150; easing.type: Easing.OutQuad
+            }
+        }
+        remove: Transition {
+            NumberAnimation {
+                properties: "animOpacity"; to: 0
+                duration: 150; easing.type: Easing.InQuad
+            }
+        }
+        displaced: Transition {
+            ParallelAnimation {
+                NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
+            }
+        }
+        move: Transition {
+            ParallelAnimation {
+                NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
+            }
+        }
     }
+
+    // Desktop pager (Phase 7, spec §7.7 stretch): numbered buttons, current
+    // desktop highlighted; click switches via DesktopService. Plain x/y
+    // bindings because anchors cannot switch: trailing end for horizontal
+    // bars, bottom end for vertical ones.
+    DesktopPager {
+        id: pager
+        visible: Config.showPager && DesktopService.count > 1
+        x: bar.vertical ? Math.round((parent.width - width) / 2)
+                        : parent.width - width
+        y: bar.vertical ? parent.height - height
+                        : Math.round((parent.height - height) / 2)
+    }
+
+    // Space the pager reserves at the trailing end (0 when hidden).
+    readonly property real pagerReserve: pager.visible
+        ? (bar.vertical ? pager.height + Config.spacing : pager.width + Config.spacing)
+        : 0
 
     WheelHandler {
         // magic number 15 for a common "one scroll" notch
@@ -58,7 +130,7 @@ Item {
             rotation = r                // drain the accumulator (stock pattern)
             if (Config.wheelReverse) increment = -increment
             while (increment !== 0) {
-                Actions.cycleTask(increment > 0)
+                Actions.cycleTask(increment > 0, bar.tasksModel)
                 increment += increment < 0 ? 1 : -1
             }
         }
@@ -125,7 +197,7 @@ Item {
     function finishDrag() {
         if (dragSource !== null) {
             Log.log("drag", "drag end (movedLauncher=" + dragMovedLauncher + ")")
-            if (dragMovedLauncher) Actions.commitLauncherOrder()
+            if (dragMovedLauncher) Actions.commitLauncherOrder(bar.tasksModel)
         }
         dragSource = null
         dragMovedLauncher = false
@@ -183,7 +255,7 @@ Item {
             if (Config.sortMode === "manual" && bar.dragSource) {
                 const insertAt = above.rowIndex
                 if (bar.dragSource !== above && bar.dragSource.rowIndex !== insertAt) {
-                    const ok = TaskService.moveTask(bar.dragSource.rowIndex, insertAt)
+                    const ok = TaskService.moveTask(bar.dragSource.rowIndex, insertAt, bar.tasksModel)
                     if (ok) {
                         if (bar.dragSource.isLauncher) bar.dragMovedLauncher = true
                         bar.ignoredItem = above
@@ -212,5 +284,24 @@ Item {
                 event.accepted = true
             }
         }
+    }
+
+    // --- IPC registration (Phase 7, spec §7.10) ---
+    // The bar registers with IpcService so external processes (KDE custom
+    // shortcuts) can drive it; hot-plug safe because Variants creates one
+    // bar per screen and each registers/unregisters itself.
+    Component.onCompleted: IpcService.registerBar(bar)
+    Component.onDestruction: IpcService.unregisterBar(bar)
+
+    // The tile showing the globally active window (IpcService.togglePreview).
+    // Scans live delegates; non-tile children (the ListView displacer etc.)
+    // lack the property and skip.
+    function tileForActiveWindow() {
+        const kids = list.contentItem.children
+        for (let i = 0; i < kids.length; ++i) {
+            const it = kids[i]
+            if (it.isActive === true) return it
+        }
+        return null
     }
 }
