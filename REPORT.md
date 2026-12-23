@@ -4,6 +4,34 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~00:50 (Phase 8e UI: audio glyph + preview media card, commit `8518859`; visual confirmation pending)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **AudioGlyph.qml** (new): speaker/mute glyph driven by `AudioService.stateFor()`; breeze symbolic icons
+  (`audio-volume-high-symbolic` / `audio-volume-muted-symbolic`) tinted to the text colour via MultiEffect — needed because
+  the popup palette is light (user request 2026-12-23) and untinted white symbols would vanish. When interactive, a child tap
+  handler wins over tile/card clicks inside its small hit area and calls `AudioService.toggleMute`.
+- **TaskTile**: glyph at the bottom-trailing corner (badge disc occupies top-trailing), RTL-mirrored per FR-23; state binding
+  reads `streams` through `stateFor()` so tiles re-evaluate on every stream change; gated by `Config.showAudioIndicator`.
+- **PreviewCard**: same glyph in the header row beside the app name (spec §7.15 "same glyph on that window's preview card").
+- **MediaCard.qml** (new, popup-level): cover art (`trackArtUrl`, hidden when empty/broken), title/artist, prev / play-pause /
+  next gated by `canGoPrevious` / `canPause` / `canGoNext` per spec wording, seek bar rendered only when the player supports
+  position (click + drag set position). Shown under the card row in preview mode when a player matches and
+  `Config.showMediaControls` is on; its height joins the popup's implicit height only when shown (no binding cycle — media
+  height depends on player data, not popup size). `playerForApp` re-evaluates via the `playersByApp` reassignment each tick;
+  the returned MprisPlayer object is stable so card-internal bindings stay live.
+- **Live verification**: 0 load errors; `iconResolve` probe returns `image://icon/...` URLs for all three symbolic families;
+  separate-profile chromium playing a tone produced a matched stream (pid step), peak-monitor firing (`node 133
+  playing=true`), `audioState` = "playing", then "muted" after `audioMute`, then null at teardown. Test chromium and its
+  profile removed afterwards (cleanup note: the first pkill pattern self-matched the invoking shell — bracket-guarded pattern
+  used instead).
+- **Pending visual confirmation by user**: glyph rendering on tiles/cards, media card on hover of a chromium tile (the fake
+  MPRIS player matches `chromium.desktop`), and button clicks reaching the emitter (`CALL ...` lines in
+  `/tmp/mpris-emitter.log`). Play/pause gating uses `canPause` literally as the spec names it (documented edge for players
+  exposing only CanPlay while stopped).
+- **8f (peek) remains gated on user approval.**
+
 ## Update — 2026-12-24 ~00:41 (Phase 8e harness fix + MediaService cleanup, commit `5a05ae4`; lead-dev review applied)
 
 > Newest section; supersedes the sections below where they conflict.
