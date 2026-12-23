@@ -1,6 +1,5 @@
 import QtQuick
 import qs.core
-import qs.services
 
 // Per-screen hover-preview state machine (spec §7.4, ADR-2). One instance
 // per screen, created in shell.qml's Variants delegate. Tiles report hover
@@ -91,10 +90,6 @@ QtObject {
     }
 
     function tileEnter(tile) {
-        // Phase 8f (§7.16): hover-peek — a settled hover on a window tile
-        // highlights it via KWin (PeekService debounces fast sweeps and
-        // gates on Config.peekOnHover + HighlightWindow availability).
-        PeekService.requestPeek(tile)
         ctrl.tileHovered = true
         ctrl.pendingTile = tile
         ctrl.closeTimer.stop()
@@ -124,11 +119,6 @@ QtObject {
 
     function tileExit(tile) {
         if (ctrl.pendingTile === tile) ctrl.pendingTile = null
-        // Phase 8f: leaving the tile ends the peek (stock parity: un-hovering
-        // a task clears the highlight). The tile->popup handoff does not keep
-        // it — the preview card shows the window anyway, and hide() clears
-        // anything still active.
-        PeekService.cancelPeek(tile)
         ctrl.tileHovered = false
         // tile->popup handoff: the popup's hover handler cancels this timer
         // as soon as the pointer arrives (spec: never close on that move).
@@ -182,8 +172,6 @@ QtObject {
     function hide() {
         ctrl.openTimer.stop()
         ctrl.closeTimer.stop()
-        // Phase 8f: popup hide/destruction clears any peek highlight.
-        PeekService.cancelPeek(null)
         if (ctrl.popupVisible) Log.log("preview", "close")
         ctrl.popupVisible = false
         ctrl.mode = "none"

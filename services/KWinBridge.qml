@@ -62,9 +62,6 @@ Singleton {
     Component.onCompleted: {
         probeProc.command = ["busctl", "--user", "introspect", root.svc, root.viewPath]
         probeProc.running = true
-        // Phase 8f: probe the HighlightWindow effect too (hover-peek).
-        hlProbeProc.command = ["busctl", "--user", "introspect", root.hlSvc, root.hlPath]
-        hlProbeProc.running = true
     }
 
     Process {
@@ -107,100 +104,6 @@ Singleton {
         viewProc.command = cmd
         viewProc.running = true
         Log.log("kwinbridge", "present windows: [" + ids.join(", ") + "]")
-    }
-
-    // --- Hover-peek highlight (Phase 8f; spec §7.16) ---
-    // Live-verified 2026-12-24 (KWin 6.6.6): the HighlightWindow effect
-    // exposes org.kde.KWin.HighlightWindow at /org/kde/KWin/HighlightWindow
-    // with one scriptable method `highlightWindows(as)`; both the dedicated
-    // service name and org.kde.KWin answer it (the effect registers the
-    // object under kwin's primary service as well — both probed, exit 0).
-    // Semantics from the KWin source (src/plugins/highlightwindow/
-    // highlightwindow.cpp): listed windows animate to full opacity while
-    // every other normal/dialog window fades to ghost opacity (150 ms); an
-    // empty list reverts everything. Deleted windows drop out of the set
-    // automatically, but the remaining ghost state persists until an
-    // explicit empty call — PeekService handles clear-on-close and the
-    // watchdog. The effect does NOT track D-Bus clients, so a shell crash
-    // mid-peek would stick: the startup probe below sweeps stale state on
-    // every bar start.
-    readonly property string hlSvc: "org.kde.KWin.HighlightWindow"
-    readonly property string hlPath: "/org/kde/KWin/HighlightWindow"
-    readonly property string hlIface: "org.kde.KWin.HighlightWindow"
-    property bool highlightAvailable: true
-
-    Process {
-        id: hlProbeProc
-        command: []
-        running: false
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                root.highlightAvailable = false
-                Log.warn("kwinbridge", "HighlightWindow probe failed (exit " + exitCode +
-                         ") — hover peek disabled until shell restart")
-            } else {
-                Log.log("kwinbridge", "HighlightWindow available — hover peek enabled")
-                // Stale-state sweep from a previous crashed/killed shell.
-                root.runHighlight([])
-            }
-        }
-    }
-
-    Process {
-        id: hlProc
-        command: []
-        running: false
-        property var pendingIds: null
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                root.highlightAvailable = false
-                Log.warn("kwinbridge", "highlightWindows call failed (exit " + exitCode +
-                         ") — hover peek disabled until shell restart")
-            }
-            if (hlProc.pendingIds !== null) {
-                const ids = hlProc.pendingIds
-                hlProc.pendingIds = null
-                root.runHighlight(ids)
-            }
-        }
-    }
-
-    // Highlight `ids` (window uuid strings): they stay at full opacity while
-    // all other windows ghost out. False when unavailable — the caller
-    // (PeekService) then skips peeking silently.
-    function highlight(ids) {
-        if (!root.highlightAvailable || ids === null) return false
-        if (hlProc.running) {
-            hlProc.pendingIds = ids   // coalesce like the other calls
-            return true
-        }
-        root.runHighlight(ids)
-        return true
-    }
-
-    // Revert every window to normal opacity. Always attempted, even after
-    // the feature auto-disabled: a stuck ghost state is worse than one more
-    // failing busctl call.
-    function clearHighlight() {
-        if (hlProc.running) {
-            hlProc.pendingIds = []   // a clear supersedes any pending highlight
-            return true
-        }
-        root.runHighlight([])
-        return true
-    }
-
-    function runHighlight(ids) {
-        // busctl array syntax is COUNT-FIRST (verified for WindowView1; same
-        // "as" signature here — re-verified live 2026-12-24, exit 0).
-        const cmd = ["busctl", "--user", "call", root.hlSvc,
-                     root.hlPath, root.hlIface, "highlightWindows", "as",
-                     String(ids.length)]
-        for (let i = 0; i < ids.length; ++i) cmd.push(String(ids[i]))
-        hlProc.command = cmd
-        hlProc.running = true
-        Log.log("kwinbridge", ids.length === 0 ? "clear highlight"
-                                              : "highlight windows: [" + ids.join(", ") + "]")
     }
 
     Process {
