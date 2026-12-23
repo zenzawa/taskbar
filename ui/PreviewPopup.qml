@@ -20,6 +20,11 @@ PanelWindow {
 
     readonly property int gap: 4
     readonly property int contentPad: 6
+    // Temporary empirical offset (user request 2026-12-23 ~12:15, vertical
+    // position bug parked — see REPORT.md Open 1): extra logical px the
+    // popup sits above the bar on bottom edges. Set to 0 / remove once the
+    // root cause is fixed.
+    readonly property int verticalNudge: 50
     readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
 
     screen: controller.screen
@@ -51,7 +56,7 @@ PanelWindow {
                 : controller.screen.width - popupWin.implicitWidth - Config.thickness - gap)
         top: horizontal
             ? (Config.edge === "bottom"
-                ? controller.screen.height - Config.thickness - gap - popupWin.implicitHeight
+                ? controller.screen.height - Config.thickness - gap - popupWin.implicitHeight - verticalNudge
                 : Config.thickness + gap)
             : Math.max(gap, Math.min(controller.screen.height - popupWin.implicitHeight - gap,
                                      tileCenter - popupWin.implicitHeight / 2))

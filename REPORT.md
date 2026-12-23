@@ -29,6 +29,8 @@ Verified on this system (Quickshell 0.3.0, KWin 6.6.6, eDP-2 2048×1280 logical 
 
 **Fastest resume path**: run the real taskbar, have the user hover a tile, `spectacle` a screenshot WHILE the popup is open, pixel-scan for `Theme.popupBackground` `#ede3ee` to get the popup's actual on-screen rect, and compare with the logged margins (299/1011) — the offset falls out directly. The position debug logging in `PreviewPopup.qml` (`onVisibleChanged`/`onTileCenterChanged`) is STILL IN PLACE for this; remove once resolved.
 
+**2026-12-23 ~12:15 (user request)**: temporary 50px upward shift while the bug is parked — `PreviewPopup.qml` `verticalNudge: 50`, subtracted in the bottom-edge branch of `margins.top` (computed margins.top is now 50 lower, e.g. 961 instead of 1011). Set to 0 / remove once the root cause is fixed.
+
 ### Runtime/launch gotchas found this session
 - `setsid bash run.sh & disown` from a tool shell gets reaped when the tool call ends (empty log, no process). `nohup setsid bash run.sh </dev/null >log 2>&1 & disown` SURVIVES — verify with `ps` in a separate call. A `timeout N bash run.sh` foreground test can ALSO survive its timeout → duplicate instances → two struts/bars; kill strays by exact PID.
 - Probe/test shells must be killed by exact PID (`ps -eo pid,cmd | grep '[q]s -p /tmp/…'`); never `pkill -f` on a pattern that matches the killer's own command line (bit me twice this session).
