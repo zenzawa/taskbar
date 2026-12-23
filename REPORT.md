@@ -4,6 +4,42 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~22:35 (Phase 8c DONE, commit `733d82c` — activity menus + More submenu; STOPPING for approval before 8d)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Delivered (§7.17 / spec §10 step)
+- **Move to Activity ▸** (window rows, gated ≥ 2 running activities — stock rule): Add To Current Activity / All Activities / per-activity checkable membership / "Move to &lt;name&gt;" — stock "Show in Activities" semantics ported verbatim, snapshot state at menu-open time. Label follows the spec ("Move to Activity"; stock says "Show in Activities").
+- **Show launcher on ▸** (pinned launcher rows, same gate): On All Activities / On The Current Activity / per-activity checkable toggles — master's add-if-newly-checked / remove-if-unchecked semantics ported verbatim. Hidden with a single activity (a binding is meaningless there; stock gates identically).
+- **More ▸** (window/group rows): Move, Resize, Keep Below, Fullscreen, Shade (only when `IsShadeable`), No Titlebar and Frame. Reconciliation: the approved §7.6 layout keeps Keep Above / Minimize / Maximize inline on the main menu — More carries only what is NOT already surfaced (stock duplicates them under More).
+- **No Titlebar and Frame INCLUDED**: 6.6.6 exposes `requestToggleNoBorder` + roles `HasNoBorder`/`CanSetNoBorder` (taskmanager.qmltypes lines 958–959, 1426) — the spec's "only if a public call exists" condition is met. Stock icon `edit-none-border` does not exist in breeze 5.116 → that row renders without an icon (stock would render it identically on this system).
+- **IPC hooks** (verification + Phase 8g foundation): `ipc call taskbar openMenu <n>` opens row n's menu for real (1-based); `probeMenu <n> <kind>` dumps top-level items, one submenu kind, and runtime activity facts with zero UI-state change.
+- Keyboard nav (arrows/Enter, Menu key) deferred to 8g per plan; Esc already closes the menu via keyCatcher. Window-rules KCM dropped per spec (module exists but has no CLI pre-fill route).
+
+### Key runtime findings (all probe-verified)
+1. **ActivityInfo must be INSTANTIATED** — `TaskManager.ActivityInfo { }` (DesktopService's Phase 5 pattern) works; a bare `TaskManager.ActivityInfo` property reference yields an object with NO readable properties (every read undefined — this cost one debug cycle). All 8c activity access routes through DesktopService wrappers (§5.1 intact: UI never imports org.kde.taskmanager).
+2. **Launcher "all activities" = all-zeros null uuid in storage**: every pinned launcher returned binding `(1) [00000000-0000-0000-0000-000000000000]`. Master's applet uses `ActivityInfo.nullUuid`; whether 6.6.6 exposes that property is undetermined (an earlier ABSENT read came from the broken reference pattern). `DesktopService.activityNullUuid` prefers a live property and falls back to the probe-derived constant — the value matches storage either way.
+3. **This session has exactly one activity** ("Default", `215e8492-…`): stock's ≥ 2 gate hides both activity submenus in normal use; they were verified via forced probe builds. To exercise them interactively, create a second activity (System Settings).
+4. `iconPath("view-more-symbolic")` returns `image://icon/view-more-symbolic`; the file exists only under `actions/symbolic/`. The theme engine treats arbitrary subdir names as size candidates (the same mechanism that makes `scalable/` resolve), so it should render — if the More row appears without an icon, say so and it gets swapped.
+
+### Verification evidence
+- Clean startup; zero TypeError/ReferenceError across every probe (log: [qs-phase8c-20261223-2231.log](archive/logs/qs-phase8c-20261223-2231.log)).
+- Window row (Chromium): `New Window | New Incognito Window | --- | Move to Desktop ▸ | Keep Above · | Minimize | Restore | More ▸ | --- | Pin to Task Manager | Close`; more submenu: `Move | Resize | Keep Below · | Fullscreen · | No Titlebar and Frame ·` (Shade correctly hidden — `IsShadeable` false); activity submenu: `Add To Current Activity [off] | All Activities · | --- | Default ✓ | ---` (disabled because the window is already on Default; "Move to Default" skipped per stock rule).
+- Launcher rows: all four pins (VLC, Kate, Dolphin, kitty) → "On All Activities ✓" with nullUuid bindings; top level correctly hides "Show launcher on" at count = 1.
+- **Binding persistence (exit criterion)**: Kate's binding byte-identical across THREE bar restarts — `(1) [00000000-…]` at 22:28:16, 22:28:27, and 22:31 (kitty/VLC/Dolphin likewise). Bindings live in kactivitymanagerd storage; PinStore keeps launcher URL strings verbatim and never touches bindings, so nothing in the bar's restart path can clear them.
+- `openMenu` smoke test fired — the Chromium menu opened on screen for visual inspection.
+- Config untouched this phase; tunings preserved (`tileWidthScale` 1.17, popup `verticalNudge` 45).
+
+### User test checklist
+1. Right-click a window → hover **More ▸**: does the row show an icon? (view-more-symbolic resolution — finding 4.)
+2. Toggle **No Titlebar and Frame** on a test window, then toggle it back.
+3. **Move** / **Resize** enter KWin interactive mode — Esc cancels.
+4. Create a second activity → **Move to Activity ▸** and **Show launcher on ▸** appear; try membership toggles and pin bindings.
+5. Bind a pin to one activity, restart the bar, re-check (expect persistence).
+
+### Next
+STOPPING — awaiting user approval before Phase 8d (not started without explicit go-ahead).
+
 ## Update — 2026-12-23 ~21:55 (Phase 8b DONE, commit `fa4d623` — interactive matrix awaits user test)
 
 > Newest section; supersedes the sections below where they conflict.
