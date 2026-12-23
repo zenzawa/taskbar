@@ -1,0 +1,52 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 22:31:01.017  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 22:31:01.018  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 22:31:01.019  INFO: Saving logs to "/run/user/1000/quickshell/by-id/8nwpv2iqt/log.qslog"
+2026-12-23 22:31:01.155  WARN: QSettings::value: Empty key passed
+2026-12-23 22:31:01.244 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 22:31:01.244 DEBUG qml: [taskbar]:layout] stripes=1 grid=false tileW=40 crossH=48 fillExtra=0
+2026-12-23 22:31:01.282 DEBUG qml: [taskbar]:ipc] IPC target 'taskbar' ready
+2026-12-23 22:31:01.283 DEBUG qml: [taskbar]:ipc] bar registered (1 total)
+2026-12-23 22:31:01.283 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 22:31:01.286  INFO: Configuration Loaded
+2026-12-23 22:31:01.290 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 22:31:01.299 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 22:31:01.299 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 22:31:01.299 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 22:31:01.299 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 22:31:01.299 DEBUG qml: [taskbar]:taskcount] launcherList count -> 4
+2026-12-23 22:31:01.458 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 22:31:01.458 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 22:31:01.458 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 22:31:01.474 DEBUG qml: [taskbar]:kwinbridge] WindowView1 available — Present Windows enabled
+2026-12-23 22:31:01.475 DEBUG qml: [taskbar]:ipc-probe] row 0 (VLC media player) items: Unpin from Task Manager
+2026-12-23 22:31:01.475 DEBUG qml: [taskbar]:ipc-probe] submenu 'launcherActivity': On All Activities ✓
+2026-12-23 22:31:01.476 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:01.476 DEBUG qml: [taskbar]:ipc-probe] launcher bindings [VLC media player]: (1) [00000000-0000-0000-0000-000000000000]
+2026-12-23 22:31:01.476 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:01.806 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 22:31:01.864 DEBUG qml: [taskbar]:ipc-probe] row 1 (Kate) items: Unpin from Task Manager
+2026-12-23 22:31:01.865 DEBUG qml: [taskbar]:ipc-probe] submenu 'launcherActivity': On All Activities ✓
+2026-12-23 22:31:01.865 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:01.865 DEBUG qml: [taskbar]:ipc-probe] launcher bindings [Kate]: (1) [00000000-0000-0000-0000-000000000000]
+2026-12-23 22:31:01.865 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:02.252 DEBUG qml: [taskbar]:ipc-probe] row 2 (Dolphin) items: Unpin from Task Manager
+2026-12-23 22:31:02.252 DEBUG qml: [taskbar]:ipc-probe] submenu 'launcherActivity': On All Activities ✓
+2026-12-23 22:31:02.252 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:02.252 DEBUG qml: [taskbar]:ipc-probe] launcher bindings [Dolphin]: (1) [00000000-0000-0000-0000-000000000000]
+2026-12-23 22:31:02.252 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:02.640 DEBUG qml: [taskbar]:ipc-probe] row 3 (kitty) items: Unpin from Task Manager
+2026-12-23 22:31:02.640 DEBUG qml: [taskbar]:ipc-probe] submenu 'launcherActivity': On All Activities ✓
+2026-12-23 22:31:02.640 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:02.640 DEBUG qml: [taskbar]:ipc-probe] launcher bindings [kitty]: (1) [00000000-0000-0000-0000-000000000000]
+2026-12-23 22:31:02.640 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:03.035 DEBUG qml: [taskbar]:ipc-probe] row 5 (Chromium) items: New Window | New Incognito Window | --- | Move to Desktop ▸[desktop] | Keep Above · | Minimize | Restore | More ▸[more] | --- | Pin to Task Manager | Close
+2026-12-23 22:31:03.035 DEBUG qml: [taskbar]:ipc-probe] submenu 'activity': Add To Current Activity [off] | All Activities · | --- | Default ✓ | ---
+2026-12-23 22:31:03.035 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:03.035 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:03.423 DEBUG qml: [taskbar]:ipc-probe] row 5 (Chromium) items: New Window | New Incognito Window | --- | Move to Desktop ▸[desktop] | Keep Above · | Minimize | Restore | More ▸[more] | --- | Pin to Task Manager | Close
+2026-12-23 22:31:03.423 DEBUG qml: [taskbar]:ipc-probe] submenu 'more': Move | Resize | Keep Below · | Fullscreen · | No Titlebar and Frame ·
+2026-12-23 22:31:03.423 DEBUG qml: [taskbar]:ipc-probe] activity facts: count=1 current=215e8492-28ee-4cf1-bd07-caa26537d72d ids=[215e8492-28ee-4cf1-bd07-caa26537d72d] nullUuid=00000000-0000-0000-0000-000000000000
+2026-12-23 22:31:03.423 DEBUG qml: [taskbar]:ipc-probe] iconPath(view-more-symbolic)='image://icon/view-more-symbolic'
+2026-12-23 22:31:57.626 DEBUG qml: [taskbar]:ipc] openMenu -> row 5 (Chromium)
+2026-12-23 22:31:57.642 DEBUG qml: [taskbar]:menu] open row 5 (Chromium, 11 item(s), 2 jump-list)

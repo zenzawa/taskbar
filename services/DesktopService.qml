@@ -43,6 +43,21 @@ Singleton {
 
     function runningActivityNames() { return activityInfo.runningActivities() }
     function activityName(id) { return activityInfo.activityName(id) }
+    // §7.17 (Phase 8c): activity icon for menu rows. NOTE the access pattern:
+    // ActivityInfo is INSTANTIATED here (`TaskManager.ActivityInfo { }`), not
+    // referenced as a singleton — probe-verified 2026-12-23 that a plain
+    // `TaskManager.ActivityInfo` property reference yields an object with no
+    // readable properties in this build.
+    function activityIcon(id) { return activityInfo.activityIcon(id) }
+    // §7.17 (Phase 8c): the all-activities marker. Master's applet uses
+    // ActivityInfo.nullUuid; 6.6.6's header may not declare it, so fall back to
+    // the probe-derived constant — kactivitymanagerd storage represents "on all
+    // activities" as a binding to the all-zeros uuid (probe-verified 2026-12-23:
+    // pinned Kate returned [(1) 00000000-0000-0000-0000-000000000000]).
+    readonly property string activityNullUuid:
+        (activityInfo.nullUuid !== undefined && activityInfo.nullUuid !== null)
+            ? String(activityInfo.nullUuid)
+            : "00000000-0000-0000-0000-000000000000"
 
     // --- desktop helpers (Phase 6 menu/pager use) ---
     function indexOf(id) {

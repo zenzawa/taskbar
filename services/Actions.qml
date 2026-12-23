@@ -283,6 +283,23 @@ Singleton {
             case "toggleKeepAbove":   TaskService.toggleKeepAbove(row, m); break
             case "toggleMinimize":    TaskService.toggleMinimized(row, m); break
             case "toggleMaximize":    TaskService.toggleMaximized(row, m); break
+            // §7.17 (Phase 8c): activity membership + More-menu operations.
+            // Activity lists are computed at menu-build time (snapshot) and
+            // arrive pre-resolved in payload.activities; launcher binding
+            // toggles carry {url, activityId, checked}.
+            case "setActivities":         TaskService.setActivities(row, payload.activities, m); break
+            case "toggleKeepBelow":      TaskService.toggleKeepBelow(row, m); break
+            case "toggleFullScreen":     TaskService.toggleFullScreen(row, m); break
+            case "toggleShaded":         TaskService.toggleShaded(row, m); break
+            case "toggleNoBorder":       TaskService.toggleNoBorder(row, m); break
+            case "moveWindow":           TaskService.moveWindow(row, m); break
+            case "resizeWindow":         TaskService.resizeWindow(row, m); break
+            case "launcherActivityToggle":
+                if (payload.checked)
+                    TaskService.removeLauncherFromActivity(payload.url, payload.activityId, m)
+                else
+                    TaskService.addLauncherToActivity(payload.url, payload.activityId, m)
+                break
             case "pin":
             case "unpin":             togglePin(row, tile.taskModel); break
             case "close":             TaskService.close(row, m); break

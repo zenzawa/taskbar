@@ -58,6 +58,16 @@ Singleton {
         return bars.length > 0 ? bars[0] : null
     }
 
+    // Delegate item whose rowIndex matches `row` (TaskTile exposes it). Used
+    // by the menu IPC functions — row→tile mapping without coordinates.
+    function findTileByRow(bar, row) {
+        if (bar === null) return null
+        const kids = bar.delegateKids()
+        for (let i = 0; i < kids.length; ++i)
+            if (kids[i] !== null && kids[i].rowIndex === row) return kids[i]
+        return null
+    }
+
     IpcHandler {
         target: "taskbar"
 
@@ -103,6 +113,73 @@ Singleton {
             }
             Log.log("ipc", "togglePreview -> row " + tile.rowIndex)
             ctrl.open(tile)
+        }
+
+        // §7.17/8g: open the context menu of row n (1-based, matching the
+        // activate convention) on the first bar. Foundation for the Menu-key /
+        // Shift+F10 binding in Phase 8g, and a pointer-free way to exercise
+        // menus live (the surface opens for real — visible on screen).
+        function openMenu(n: int) {
+            const bar = root.firstBar()
+            if (bar === null || bar.menuController === null) {
+                Log.warn("ipc", "openMenu: no bar/controller yet")
+                return
+            }
+            const tile = root.findTileByRow(bar, n - 1)
+            if (tile === null) {
+                Log.warn("ipc", "openMenu(" + n + "): no tile at row " + (n - 1))
+                return
+            }
+            Log.log("ipc", "openMenu -> row " + (n - 1) + " (" + tile.appName + ")")
+            bar.menuController.openFor(tile)
+        }
+
+        // Diagnostic (Phase 8c verification): build the top-level item list and
+        // one submenu kind for row n and log their contents plus the runtime
+        // activity facts. No UI state is touched — the menu stays closed.
+        //   qs -p <shellDir> ipc call taskbar probeMenu 2 activity
+        function probeMenu(n: int, kind: string) {
+            const bar = root.firstBar()
+            if (bar === null || bar.menuController === null) {
+                Log.warn("ipc", "probeMenu: no bar/controller yet")
+                return
+            }
+            const tile = root.findTileByRow(bar, n - 1)
+            if (tile === null) {
+                Log.warn("ipc", "probeMenu(" + n + "): no tile at row " + (n - 1))
+                return
+            }
+            const ctrl = bar.menuController
+            const jumps = AppInfo.jumpActionsFor(tile.taskModel.AppId)
+            const items = ctrl.buildItems(tile, jumps)
+            Log.log("ipc-probe", "row " + (n - 1) + " (" + tile.appName + ") items: "
+                     + ctrl.describeItems(items))
+            if (kind !== "" && kind !== "none") {
+                const sub = ctrl.buildSubmenu(tile, kind)
+                Log.log("ipc-probe", "submenu '" + kind + "': " + ctrl.describeItems(sub))
+            }
+            // Runtime activity facts (Phase 8c verification): DesktopService
+            // wraps the instantiated TaskManager.ActivityInfo (§5.1).
+            const ids = DesktopService.runningActivityNames()
+            let idStr = ""
+            for (let i = 0; i < ids.length; ++i)
+                idStr += (i > 0 ? ", " : "") + String(ids[i])
+            Log.log("ipc-probe", "activity facts: count=" + DesktopService.runningActivityCount
+                     + " current=" + DesktopService.currentActivity + " ids=[" + idStr + "]"
+                     + " nullUuid=" + DesktopService.activityNullUuid)
+            // §7.17 exit criterion evidence: raw launcher-activity binding list
+            // for pinned launchers (persisted by kactivitymanagerd, independent
+            // of this bar — re-probe after a restart to compare).
+            if (tile.isLauncher) {
+                const bound = TaskService.launcherActivities(tile.taskModel.LauncherUrlWithoutIcon)
+                let bStr = ""
+                for (let i = 0; i < bound.length; ++i)
+                    bStr += (i > 0 ? ", " : "") + String(bound[i])
+                Log.log("ipc-probe", "launcher bindings [" + tile.appName + "]: ("
+                         + bound.length + ") [" + bStr + "]")
+            }
+            Log.log("ipc-probe", "iconPath(view-more-symbolic)='"
+                     + Quickshell.iconPath("view-more-symbolic") + "'")
         }
     }
 }

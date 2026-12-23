@@ -33,9 +33,13 @@ QtObject {
     property var items: []              // top-level item descriptors
     property var jumpActions: []        // DesktopAction list of the open tile
 
-    // --- submenu state (Move to Desktop) ---
+    // --- submenu state ---
+    // Kinds: "desktop" (Move to Desktop), "activity" (Move to Activity, §7.17),
+    // "launcherActivity" (Show launcher on, §7.17), "more" (More, §7.17).
     property bool submenuOpen: false
     property var submenuItems: []
+    property string submenuKind: ""
+    property string pendingSubmenuKind: ""
 
     property Timer submenuEnterTimer: Timer {
         interval: 250
@@ -61,6 +65,8 @@ QtObject {
         ctrl.tile = t
         ctrl.submenuOpen = false
         ctrl.submenuItems = []
+        ctrl.submenuKind = ""
+        ctrl.pendingSubmenuKind = ""
         ctrl.open = true
         Log.log("menu", "open row " + t.rowIndex + " (" + t.appName + ", " +
                  built.length + " item(s), " + ctrl.jumpActions.length +
@@ -80,19 +86,32 @@ QtObject {
         ctrl.tile = null
     }
 
-    // --- submenu (Move to Desktop) ---
-    function toggleSubmenu() {
-        if (ctrl.submenuOpen) ctrl.submenuOpen = false
-        else ctrl.openSubmenu()
+    // --- submenus ---
+    // Click on a submenu parent row toggles its submenu; hover queues it via
+    // the enter timer (TaskContextMenu MenuRow). `kind` selects the builder.
+    function toggleSubmenu(kind) {
+        if (ctrl.submenuOpen && ctrl.submenuKind === kind) {
+            ctrl.submenuOpen = false
+        } else {
+            ctrl.pendingSubmenuKind = kind
+            ctrl.openSubmenu()
+        }
+    }
+
+    function queueSubmenu(kind) {
+        ctrl.pendingSubmenuKind = kind
+        ctrl.submenuEnterTimer.restart()
     }
 
     function openSubmenu() {
         if (ctrl.tile === null) return
         ctrl.submenuEnterTimer.stop()
         ctrl.submenuHideTimer.stop()
-        ctrl.submenuItems = buildSubmenu(ctrl.tile)
+        const kind = ctrl.pendingSubmenuKind !== "" ? ctrl.pendingSubmenuKind : "desktop"
+        ctrl.submenuItems = buildSubmenu(ctrl.tile, kind)
+        ctrl.submenuKind = kind
         ctrl.submenuOpen = true
-        Log.log("menu", "submenu built: " + ctrl.submenuItems.length + " item(s)")
+        Log.log("menu", "submenu '" + kind + "' built: " + describeItems(ctrl.submenuItems))
     }
 
     // --- geometry helpers ---
@@ -120,6 +139,10 @@ QtObject {
         const isLauncher = !!m.IsLauncher
         const isStartup = !!m.IsStartup
         const isGroup = !!m.IsGroupParent
+        // §7.17 activity gates (stock visibility rules). Activity state lives
+        // in DesktopService (service layer, §5.1; it instantiates
+        // TaskManager.ActivityInfo — see its header note).
+        const numActivities = DesktopService.runningActivityCount
 
         // Section A: jump-list actions, then Open New Window.
         const secA = []
@@ -136,7 +159,13 @@ QtObject {
         if (!isLauncher && !isStartup) {
             if (DesktopService.count > 1 && m.IsVirtualDesktopsChangeable)
                 secB.push(mkItem("Move to Desktop", "virtual-desktops", "",
-                                 { submenu: true }))
+                                 { submenu: true, submenuKind: "desktop" }))
+            // §7.17 Move to Activity ▸ (stock label "Show in Activities"; the
+            // spec name wins, divergence documented in REPORT.md). Stock gate:
+            // more than one running activity, windows/groups only.
+            if (numActivities > 1)
+                secB.push(mkItem("Move to Activity", "activities", "",
+                                 { submenu: true, submenuKind: "activity" }))
             // Icons: Breeze names verified against breeze-icons 5.116 on
             // disk (user request 2026-12-23: an icon next to every action).
             secB.push(mkItem("Keep Above", "window-keep-above", "toggleKeepAbove",
@@ -149,6 +178,14 @@ QtObject {
             secB.push(mkItem(m.IsMaximized ? "Restore" : "Maximize",
                              m.IsMaximized ? "window-restore" : "window-maximize",
                              "toggleMaximize", { enabled: !!m.IsMaximizable }))
+            // §7.17 More ▸ (stock parity for windows/groups). Keep Above /
+            // Maximize / Minimize stay inline per the approved §7.6 layout —
+            // More carries only what is NOT already surfaced (divergence from
+            // stock's duplicated entries documented in REPORT.md). Icon is
+            // the stock name; resolution is probe-logged (symbolic-only in
+            // breeze 5.116 — swapped if iconPath returns empty).
+            secB.push(mkItem("More", "view-more-symbolic", "",
+                             { submenu: true, submenuKind: "more" }))
         }
 
         // Section C: Pin/Unpin (mutually exclusive, stock parity; launchers
@@ -157,11 +194,22 @@ QtObject {
         if (!isStartup) {
             const url = Actions.launcherUrlFor(m)
             if (url !== "") {
-                if (isLauncher || PinStore.contains(url))
+                if (isLauncher) {
                     secC.push(mkItem("Unpin from Task Manager", "window-unpin",
                                      "unpin"))
-                else
+                    // §7.17 Show launcher on ▸ for pinned launchers (all our
+                    // launcher rows are pins). Stock gates the activity variant
+                    // at >= 2 running activities; with one activity a binding
+                    // is meaningless, so the item stays hidden.
+                    if (numActivities > 1)
+                        secC.push(mkItem("Show launcher on", "activities", "",
+                                         { submenu: true, submenuKind: "launcherActivity" }))
+                } else if (PinStore.contains(url)) {
+                    secC.push(mkItem("Unpin from Task Manager", "window-unpin",
+                                     "unpin"))
+                } else {
                     secC.push(mkItem("Pin to Task Manager", "window-pin", "pin"))
+                }
             }
         }
 
@@ -191,9 +239,17 @@ QtObject {
         return out
     }
 
-    // Move-to-Desktop submenu (stock ContextMenu.qml virtualDesktops submenu;
-    // §7.7: requestVirtualDesktops(idx, [id]); All Desktops = empty list).
-    function buildSubmenu(t) {
+    // Submenu dispatch (§7.17 kinds). The desktop builder is the Phase 6
+    // Move-to-Desktop submenu (stock virtualDesktops; §7.7:
+    // requestVirtualDesktops(idx, [id]); All Desktops = empty list).
+    function buildSubmenu(t, kind) {
+        if (kind === "activity") return buildActivitySubmenu(t)
+        if (kind === "launcherActivity") return buildLauncherActivitySubmenu(t)
+        if (kind === "more") return buildMoreSubmenu(t)
+        return buildDesktopSubmenu(t)
+    }
+
+    function buildDesktopSubmenu(t) {
         const m = t.taskModel
         const vds = m.VirtualDesktops ? m.VirtualDesktops : []
         const cur = DesktopService.currentDesktop
@@ -214,6 +270,143 @@ QtObject {
         items.push({ kind: "sep" })
         items.push(mkItem("New Desktop", "list-add", "newDesktop"))
         return items
+    }
+
+    // §7.17 Move to Activity ▸ — stock "Show in Activities" semantics ported
+    // verbatim (ContextMenu.qml master lines ~395-480) with snapshot state:
+    //   1. Add To Current Activity (joins current to the existing set)
+    //   2. All Activities (empty list = all; unchecking restricts to current)
+    //   3. per running activity: checkable add/remove membership
+    //   4. "Move to <name>" — replace the set with one activity (skipped when
+    //      that activity is already the only one)
+    function buildActivitySubmenu(t) {
+        const m = t.taskModel
+        const acts = toArray(m.Activities)
+        const cur = String(DesktopService.currentActivity)
+        const items = []
+        items.push(mkItem("Add To Current Activity", "", "setActivities",
+                          { enabled: acts.length > 0 && acts.indexOf(cur) < 0,
+                            payload: { activities: acts.concat([cur]) } }))
+        items.push(mkItem("All Activities", "", "setActivities",
+                          { checkable: true, checked: acts.length === 0,
+                            payload: { activities: acts.length === 0 ? [cur] : [] } }))
+        items.push({ kind: "sep" })
+        const running = toArray(DesktopService.runningActivityNames())
+        for (let i = 0; i < running.length; ++i) {
+            const id = String(running[i])
+            const has = acts.indexOf(id) >= 0
+            let next
+            if (has) {
+                next = acts.slice()
+                next.splice(next.indexOf(id), 1)
+            } else {
+                next = acts.concat([id])
+            }
+            items.push(mkItem(String(DesktopService.activityName(id)),
+                              String(DesktopService.activityIcon(id)),
+                              "setActivities",
+                              { checkable: true, checked: has,
+                                payload: { activities: next } }))
+        }
+        items.push({ kind: "sep" })
+        for (let i = 0; i < running.length; ++i) {
+            const id = String(running[i])
+            if (acts.length === 1 && acts[0] === id) continue
+            items.push(mkItem("Move to " + String(DesktopService.activityName(id)),
+                              String(DesktopService.activityIcon(id)), "setActivities",
+                              { payload: { activities: [id] } }))
+        }
+        return items
+    }
+
+    // §7.17 Show launcher on ▸ (pinned launchers). Master semantics ported
+    // exactly: every row (including "On All Activities", whose id is the
+    // null-uuid marker) is a plain checkable toggle — newly checked ADDS the
+    // binding, unchecked REMOVES it. 6.6.6 storage uses the all-zeros uuid for
+    // "all activities" (probe-verified); DesktopService.activityNullUuid
+    // resolves it (property if present, probe-derived constant otherwise).
+    function buildLauncherActivitySubmenu(t) {
+        const m = t.taskModel
+        const url = m.LauncherUrlWithoutIcon
+        const bound = toArray(TaskService.launcherActivities(url))
+        const nullUuid = DesktopService.activityNullUuid
+        const hasNull = bound.indexOf(nullUuid) >= 0
+        const items = []
+        items.push(mkItem("On All Activities", "", "launcherActivityToggle",
+                          { checkable: true, checked: hasNull,
+                            payload: { url: url, activityId: nullUuid,
+                                      checked: hasNull } }))
+        if (DesktopService.runningActivityCount > 1) {
+            const cur = String(DesktopService.currentActivity)
+            items.push(mkItem("On The Current Activity", String(DesktopService.activityIcon(cur)),
+                              "launcherActivityToggle",
+                              { checkable: true, checked: bound.indexOf(cur) >= 0,
+                                payload: { url: url, activityId: cur,
+                                          checked: bound.indexOf(cur) >= 0 } }))
+            items.push({ kind: "sep" })
+            const running = toArray(DesktopService.runningActivityNames())
+            for (let i = 0; i < running.length; ++i) {
+                const id = String(running[i])
+                const has = bound.indexOf(id) >= 0
+                items.push(mkItem(String(DesktopService.activityName(id)),
+                                  String(DesktopService.activityIcon(id)),
+                                  "launcherActivityToggle",
+                                  { checkable: true, checked: has,
+                                    payload: { url: url, activityId: id, checked: has } }))
+            }
+        }
+        return items
+    }
+
+    // §7.17 More ▸ — stock More-menu parity for the items NOT already inline
+    // (§7.6 keeps Keep Above / Minimize / Maximize on the main menu). Move and
+    // Resize are interactive KWin operations (Esc exits); Shade appears only
+    // when the shadeable role is true (KWin 6 may not support shading);
+    // No Titlebar and Frame uses requestToggleNoBorder (public in 6.6.6 —
+    // included per spec). Stock icon "edit-none-border" does not exist in
+    // breeze 5.116 → that row renders without an icon (probe logs it).
+    function buildMoreSubmenu(t) {
+        const m = t.taskModel
+        const items = []
+        items.push(mkItem("Move", "transform-move", "moveWindow",
+                          { enabled: !!m.IsMovable }))
+        items.push(mkItem("Resize", "transform-scale", "resizeWindow",
+                          { enabled: !!m.IsResizable }))
+        items.push(mkItem("Keep Below", "window-keep-below", "toggleKeepBelow",
+                          { checkable: true, checked: !!m.IsKeepBelow }))
+        items.push(mkItem("Fullscreen", "view-fullscreen", "toggleFullScreen",
+                          { checkable: true, checked: !!m.IsFullScreen }))
+        if (m.IsShadeable)
+            items.push(mkItem("Shade", "window-shade", "toggleShaded",
+                              { checkable: true, checked: !!m.IsShaded }))
+        if (m.CanSetNoBorder)
+            items.push(mkItem("No Titlebar and Frame", "", "toggleNoBorder",
+                              { checkable: true, checked: !!m.HasNoBorder }))
+        return items
+    }
+
+    // QML list roles / QStringList results normalised to plain JS string
+    // arrays so indexOf/slice/concat work regardless of the container type.
+    function toArray(x) {
+        if (x === null || x === undefined) return []
+        const out = []
+        for (let i = 0; i < x.length; ++i) out.push(String(x[i]))
+        return out
+    }
+
+    // Human-readable item list for log lines (menu + IPC probes).
+    function describeItems(items) {
+        const parts = []
+        for (let i = 0; i < items.length; ++i) {
+            const it = items[i]
+            if (it.kind === "sep") { parts.push("---"); continue }
+            let s = it.text
+            if (it.submenu) s += " ▸[" + (it.submenuKind || "?") + "]"
+            if (it.checkable) s += it.checked ? " ✓" : " ·"
+            if (!it.enabled) s += " [off]"
+            parts.push(s)
+        }
+        return parts.join(" | ")
     }
 
     function mkItem(text, icon, actionId, extra) {

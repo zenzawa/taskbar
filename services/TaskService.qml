@@ -207,6 +207,83 @@ Singleton {
         Log.log("action", "toggleMaximized " + describe(i, mod))
         mod.requestToggleMaximized(i)
     }
+
+    // --- §7.17 activity membership + window operations (Phase 8c) ---
+    // Activity state (currentActivity / runningActivityCount /
+    // runningActivityNames / activityName / activityIcon) is exposed by
+    // DesktopService, which INSTANTIATES TaskManager.ActivityInfo — a plain
+    // `TaskManager.ActivityInfo` property reference yields an object with no
+    // readable properties in this build (probe-verified 2026-12-23). Launcher
+    // "all activities" bindings use the all-zeros null uuid in
+    // kactivitymanagerd storage (probe-verified); resolved by
+    // DesktopService.activityNullUuid.
+
+    function setActivities(rowIndex, activities, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(rowIndex, m)
+        Log.log("action", "setActivities " + describe(i, mod) + " -> [" +
+                 (activities.length ? activities.join(", ") : "ALL activities") + "]")
+        mod.requestActivities(i, activities)
+    }
+    function toggleKeepBelow(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleKeepBelow " + describe(i, mod))
+        mod.requestToggleKeepBelow(i)
+    }
+    function toggleFullScreen(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleFullScreen " + describe(i, mod))
+        mod.requestToggleFullScreen(i)
+    }
+    function toggleShaded(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleShaded " + describe(i, mod))
+        mod.requestToggleShaded(i)
+    }
+    // §7.17 "No Titlebar and Frame": public requestToggleNoBorder exists in
+    // 6.6.6 (taskmanager.qmltypes line 1426; roles HasNoBorder/CanSetNoBorder)
+    // — included per spec rather than omitted.
+    function toggleNoBorder(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "toggleNoBorder " + describe(i, mod))
+        mod.requestToggleNoBorder(i)
+    }
+    // Interactive KWin operations (stock More menu): KWin enters move/resize
+    // mode and waits for pointer input; the user exits with Esc. Logged so the
+    // interactive session is visible in the journal (§5.2).
+    function moveWindow(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "moveWindow (interactive — Esc exits) " + describe(i, mod))
+        mod.requestMove(i)
+    }
+    function resizeWindow(index, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const i = toIndex(index, m)
+        Log.log("action", "resizeWindow (interactive — Esc exits) " + describe(i, mod))
+        mod.requestResize(i)
+    }
+    // Launcher-activity bindings are URL-keyed (not model-index): the stock
+    // applet passes LauncherUrlWithoutIcon to these (§7.17). Read-only call,
+    // so no log line (called at menu build time).
+    function launcherActivities(url, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        return mod.launcherActivities(url)
+    }
+    function addLauncherToActivity(url, activityId, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        Log.log("action", "addLauncherToActivity " + String(url) + " -> " + activityId)
+        return mod.requestAddLauncherToActivity(url, activityId)
+    }
+    function removeLauncherFromActivity(url, activityId, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        Log.log("action", "removeLauncherFromActivity " + String(url) + " <- " + activityId)
+        return mod.requestRemoveLauncherFromActivity(url, activityId)
+    }
     // "New Desktop" (§7.6 Move-to-Desktop submenu). Stock passes the task's
     // QModelIndex to requestNewVirtualDesktop (ContextMenu.qml); the exact
     // semantics (create + move the window?) are verified in the Phase 6

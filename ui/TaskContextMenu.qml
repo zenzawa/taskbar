@@ -376,7 +376,9 @@ PanelWindow {
             onClicked: {
                 const d = parent.dd
                 if (d.submenu) {
-                    controller.toggleSubmenu()
+                    // §7.17: each submenu parent carries its kind ("desktop",
+                    // "activity", "launcherActivity", "more").
+                    controller.toggleSubmenu(d.submenuKind || "desktop")
                     return
                 }
                 Actions.menuAction(d.actionId, d.payload, controller.tile)
@@ -384,7 +386,8 @@ PanelWindow {
             }
             onEntered: {
                 controller.submenuHideTimer.stop()
-                if (parent.dd.submenu) controller.submenuEnterTimer.restart()
+                if (parent.dd.submenu)
+                    controller.queueSubmenu(parent.dd.submenuKind || "desktop")
             }
             onExited: {
                 // Only arm the hide timer when the pointer truly left the
