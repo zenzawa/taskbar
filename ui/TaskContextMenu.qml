@@ -194,11 +194,21 @@ PanelWindow {
         }
     }
 
-    // --- submenu rect (Move to Desktop; same surface, beside the menu) ---
-    // Anchor: the submenu row's centre, right of the menu rect (flipped left
-    // near the right screen edge). Row heights are uniform, so the anchor is
-    // computed from the descriptor list without item references.
+    // --- submenu rect (any kind; same surface, beside the menu) ---
+    // Anchor: the OPEN submenu's parent row centre, right of the menu rect
+    // (flipped left near the right screen edge). Row heights are uniform, so
+    // the anchor is computed from the descriptor list without item references.
+    // The parent must be matched by submenuKind — anchoring every submenu to
+    // the first submenu row put More/Activity panels where Move-to-Desktop's
+    // used to be (user report 2026-12-23, Phase 8c).
     readonly property int subIdx: {
+        const kind = controller.submenuKind
+        if (kind !== "") {
+            for (let i = 0; i < controller.items.length; ++i) {
+                const it = controller.items[i]
+                if (it.submenu && it.submenuKind === kind) return i
+            }
+        }
         for (let i = 0; i < controller.items.length; ++i)
             if (controller.items[i].submenu) return i
         return -1
