@@ -24,7 +24,7 @@ PanelWindow {
     // position bug parked — see REPORT.md Open 1): extra logical px the
     // popup sits above the bar on bottom edges. Set to 0 / remove once the
     // root cause is fixed.
-    readonly property int verticalNudge: 50
+    readonly property int verticalNudge: 47
     readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
 
     screen: controller.screen
