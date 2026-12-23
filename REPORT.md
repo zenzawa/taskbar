@@ -4,6 +4,91 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~21:55 (Phase 8b DONE, commit `fa4d623` — interactive matrix awaits user test)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Scope (§7.12 group actions + §7.13 full action matrix & fallbacks)
+- **Actions.qml**: `popupRequested(kind, tile)` signal bridges service→UI (§5.1).
+  `dispatchGroupAction` implements leftClickGroupAction: cycle (stock default),
+  preview, textList (grouplist popup), presentWindows via KWinBridge with
+  preview fallback + warn-once when unavailable. Active-window click honours
+  `activeClickAction` (minimize | keepActive). Middle-click matrix completed:
+  none (silent) | newInstance (default) | close | toggleMinimized |
+  toggleGrouping | bringToCurrentDesktop; unknown → warn-once + newInstance
+  (§7.13 "fall back to default"). `cycleTask` gating moved here so gestures/IPC
+  share one resolution point: none silent, unknown → warn-once + cycle. Four
+  warn-once flags guarantee ≤1 log line per invalid value.
+- **KWinBridge.qml**: Present Windows through `org.kde.KWin.Effect.WindowView1`
+  at `/org/kde/KWin/Effect/WindowView1` (NOT under /Effects — busctl tree nesting
+  misleads; live-verified). Startup introspect probe auto-disables the feature on
+  failure (§5.2); `activate(as)` call **count-first** — live-verified that plain
+  element lists give "Too few parameters for signature" while `as 1 <id>` exits 0
+  (busctl differs from dbus-send/gdbus here). Coalescing pending ids like the
+  desktop switch; every call logged (§5.2). Probe confirmed at startup:
+  "WindowView1 available — Present Windows enabled".
+- **TaskService.qml**: `showOnlyMinimized` → `filterNotMinimized` on both models —
+  stock semantics verified against plasma-workspace `taskfilterproxymodel.cpp`
+  `acceptsRow()` (filterNotMinimized keeps ONLY minimized rows; side effect:
+  launcher/startup rows drop out too — documented). `hideLaunchers` emulated via
+  empty `launcherList` binding (no model property exists; pins survive, order kept).
+  New `forceUngrouped` flag (groupMode = groupApplications && !forceUngrouped) and
+  `windowRows(rowIndex, model)` helper returning plain `{index,title,isActive}`
+  data so the UI never reads model roles (§5.1).
+- **Taskbar.qml**: ungroupWhenFull with hysteresis — 500 ms debounce on layoutSeq;
+  ungroups when content width > bar length, re-groups only with >10% headroom
+  (never flaps); applicable only in text mode (not grid/vertical/icons-only).
+  Multi-bar caveat: last evaluating bar wins (documented). Sticky-popup dismiss
+  MouseArea on empty bar areas (cross-surface clicks uncatchable without a grab —
+  documented limitation; Esc handling deferred to 8g). `Connections`→Actions
+  routes popupRequested to the per-screen PreviewController. WheelHandler gate now
+  only skips "none" (unknown values fall back inside Actions); 120-unit notch ≙ 15°
+  rotation documented at the handler. KWinBridge force-instantiated at startup so
+  the probe runs eagerly (singletons are lazy; other references live in bodies).
+- **PreviewController/Popup**: sticky mode — open/close timers cancelled, hover-out
+  inert, auto-close when window list empties (extended to grouplist), `dismissSticky`
+  for outside clicks. New **grouplist** popup mode: per-row app icon
+  (`Quickshell.iconPath(AppInfo.iconFor(...))`), elided title, active marker
+  (● accent), per-row ✕ close; title-area click = select (activate + hide, stock
+  "selection closes" parity); rows re-derive on WinIdList change so windows
+  opening/closing refresh live. Hover "text" mode untouched (user-tuned visuals).
+- **Config.qml**: `activeClickAction` key (default "minimize"); config.json itself
+  untouched — JsonAdapter default applies; restored byte-identical after testing.
+
+### Verified this session
+- Clean startup, 0 errors (two QML syntax lessons learned: duplicate
+  `Component.onCompleted` per object = "Property value set multiple times" → merged;
+  `CursorHandler` unusable — see deviations).
+- Live config toggles: `hideLaunchers` → launcherList 4→0, tiles drop ✓;
+  `showOnlyMinimized` → count drops to 0 (no minimized windows open) ✓; config
+  restored byte-identical (`/tmp/config-backup-p8b.json`).
+- busctl WindowView1 call format verified at D-Bus level (exit 0 with bogus id).
+
+### Deviations / known limitations
+1. **Forbidden-cursor hint dropped**: no `CursorHandler` type ships with this Qt
+   6.11.3 build ("is not a type" as child, "Non-existent attached object" as
+   attached property, absent from every qtdeclarative qmldir). Drag remains
+   silently disabled outside manual sort; visual cue unavailable.
+2. **Cross-surface dismiss**: sticky popups close on bar-area clicks and on
+   selection/empty-list only; clicks on desktop/other panels can't be observed
+   without a pointer grab. Esc-to-close deferred to 8g.
+3. **Grouplist live refresh** re-derives on window-list changes, not on active-state
+   flips within an open popup (transient surface — acceptable).
+4. **Multi-bar ungroup**: last evaluating bar wins when several bars share the flag.
+
+### User test checklist (interactive; needs pointer)
+With `groupApplications: true` and ≥1 multi-window app: left-click a group tile
+under each `leftClickGroupAction` (cycle/preview/textList/presentWindows);
+middle-click matrix values incl. invalid ones (expect ≤1 warn line each);
+wheel with `wheelAction: none`/invalid; click an active tile with
+`activeClickAction: keepActive`; try dragging a tile under `sortMode: alpha`
+(drag must not move); overflow test for `ungroupWhenFull` (narrow bar + many
+windows → tiles ungroup after ~0.5 s, re-group when space returns).
+
+### Next
+Phase 8c per goal (see spec §10 subphase list) — awaiting user's interactive
+verification results and any visual feedback on the grouplist popup first.
+
 ## Update — 2026-12-23 ~21:25 (Phase 8a DONE, commit `4ff9961` — **awaiting user approval before 8b**)
 
 > Newest section; supersedes the sections below where they conflict.
