@@ -4,6 +4,61 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~21:25 (Phase 8a DONE, commit `4ff9961` — **awaiting user approval before 8b**)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Scope (§7.11 display/layout + §7.20 RTL hooks)
+- **`core/LayoutEngine.js`** (new): port of the stock `LayoutMetrics.js`, fetched
+  from KDE/plasma-desktop master this session (earlier "GitHub blocked" notes are
+  stale). Pure functions, Kirigami units replaced by config-driven metrics:
+  `minTileThickness`, `launcherWidth`, `stripeCount`, `columnsFor`, `tileCrossSize`,
+  `preferredWindowWidth`, `fillExtra`, `stripeTileWidth`. One documented divergence
+  from stock: `forceStripes` forces `maxStripes` unclamped, and `iconsOnly` pins
+  stripeCount to 1 (squares on one row — stock parity). Relative JS import
+  (`import "../core/LayoutEngine.js"`) confirmed working in Quickshell 0.3.0.
+- **Harness** `archive/phase8-layout-harness/test-layout.js`: 19 checks — oracle
+  values hand-computed from the stock source + 160-case invariant sweep. All pass.
+- **Reduced motion**: `Theme.dur(ms)` = round(ms × AnimationDurationFactor); applied
+  to bar list transitions (150 ms), a new tile-width Behavior (150 ms), attention
+  pulse (700 ms, gated off at factor 0), MultiEffect hover (40 ms).
+- **Config**: `rtl` resolution (`auto` follows `Qt.application.layoutDirection`),
+  `iconsOnlyMode`, displayMode warn-once validation (§7.13 rule).
+- **Taskbar**: `layoutParams` → engine; user-tuned width scale (1.17) preserved as a
+  bar property; `fillExtra` distribution computed **imperatively** (first attempt read
+  child QML props inside a binding → binding-loop warning, fixed with a cache +
+  `layoutSeq` bump); `gridHost` Item + Repeater for multi-stripe mode (row-major,
+  stock GridLayout parity, RTL-mirrored x; uniform widths incl. launchers — documented);
+  ListView unbound in grid mode so Phase 7 animations survive single-stripe use;
+  `tileAt`/`tileForActiveWindow` scan via `delegateKids()`; layout-state log lines.
+- **TaskTile**: engine-driven width (`baseWidth` + fill extra, capped at scaled max);
+  `squareTile` rule (launchers / vertical / icons-only → thickness square, centred
+  icon, no caption); `titleProbe` now measures `displayText` (fixes latent empty-title
+  probe bug). Label rule matches stock (window tiles captioned, launchers never).
+- **shell.qml**: `LayoutMirroring` on the bar surface for RTL; pager sits at the
+  trailing end (RTL → left edge).
+
+### Verification
+Live toggle matrix on the running bar (config hot-reload), zero errors/warnings in
+the whole log: displayMode icons↔icons-and-text · fillFreeSpace off/on ·
+maxStripes=2 without force → **stays 1 stripe** (size cap `floor(48/36)=1` — engine
+proof) · forceStripes=true → `stripes=2` + "entering grid mode" logged, restore →
+"leaving grid mode" · layoutDirection rtl→auto. `config.json` restored byte-identical
+(user tunings untouched). Log archived to `archive/logs/qs-phase8a-20261223.log`.
+
+### Known limitations (documented, deliberate)
+- **RTL list flow**: QQuickListView cannot mirror delegate flow without a positioner
+  rewrite — grid mode mirrors correctly, single-stripe lists do not. Full RTL deferred
+  (low priority for ja_JP LTR).
+- Grid mode uses uniform widths for ALL tiles incl. launchers (placement arithmetic).
+- icons-only mode is always single-row squares; striping applies to text mode only.
+- Visual confirmation (square tiles, stripe layout, RTL pager side) needs user eyes —
+  Quickshell surfaces can't be screenshotted from this host.
+
+### Next
+**STOPPED for user approval before Phase 8b** (sorting/grouping/group-click + KWin
+Present Windows, spec §7.12–§7.13).
+
 ## Update — 2026-12-23 ~19:55 (Phase 7 CLOSED — drag-reorder glitch fixed & user-verified)
 
 > Newest section; supersedes the sections below where they conflict.
