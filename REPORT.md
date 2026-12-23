@@ -4,6 +4,48 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~02:05 (Phase 8f hover-peek implemented; commit `414b356`; user visual sign-off pending)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User approved 8f start on 2026-12-23/24 and additionally directed: **do not proceed to 8g without explicit
+approval** (hard gate, same pattern as 8e/8f). Implementation is complete and headless-verified; the pointer-driven
+visual check is the user's.
+
+- **Mechanism**: hover-peek rides KWin's own **HighlightWindow effect** over D-Bus
+  (`org.kde.KWin.HighlightWindow` → `highlightWindows(as)`): listed windows animate to full opacity while every
+  other normal/dialog window fades to ghost opacity (150 ms) — Aero-Peek style, verified against the KWin 6.6.6
+  source (`src/plugins/highlightwindow/highlightwindow.cpp`) and matched to stock KDE parity
+  (`kde-ref/applet/ToolTipWindowMouseArea.qml` calls the same method on thumbnail hover). An empty list reverts all;
+  the effect does not track D-Bus clients, so a shell crash mid-peek could stick ghost state (same exposure as stock) —
+  mitigated by a startup stale-state sweep (`runHighlight([])` after the probe succeeds) plus the watchdog below.
+- **New `services/PeekService.qml` singleton**: 80 ms debounce (rapid tile sweeps coalesce via `pendingIds`),
+  dedupe on re-entry, 5 s watchdog force-clear with `Log.warn`, and clears on: tile exit (popup handoff does not keep
+  the peek — stock parity), any click TapHandler on the tile, `PreviewController.hide()`, window-list shrink/empty
+  while peeking (re-syncs or clears), `peekOnHover` toggled off (live `Connections` on Config), and tile destruction.
+- **`KWinBridge.qml`**: `highlight(ids)`/`clearHighlight()` via busctl (COUNT-FIRST array syntax), availability probe
+  at startup with auto-disable (§5.2 pattern — feature degrades silently if the effect is missing/disabled), all calls
+  logged. **`IpcService.qml`** probes: `peekStatus()`, `peekIds(n)`, `peekFire(n)`, `peekClear()` (row 1-based).
+- **Finding — Quickshell WinIdList wraps uuids in braces** (`["{uuid}"]`, verified live via `peekIds`). Qt's `QUuid`
+  string ctor accepts both forms ("curly braces are optional" — Qt docs), but we normalize to the bare form to match
+  the proven stock wire format exactly (`idsOf()` strips `{}`; PreviewCard/ScreencastingRequest handle braces
+  internally and were left untouched).
+- **Bug found + fixed during verification**: `resetState()` nulled `peekTile` before clearing `highlightActive`; the
+  synchronous `watchedIds` binding re-evaluation re-entered `onWatchedIdsChanged` with the stale flag and double-fired
+  a redundant clear (observed live when the watchdog fired). Fixed by ordering (`highlightActive=false` first) — the
+  re-verified cycle shows exactly one warn + one clear.
+- **Headless verification (all passed)**: three clean boots (0 ERROR, 0 binding loops, "HighlightWindow available —
+  hover peek enabled" + startup sweep); `peekIds` normalization `{uuid}` → bare; `peekFire` on a real tile →
+  `highlight windows: [<bare uuid>]`, `active=true`, watchdog armed; watchdog fired at **5.001 s** with a single clean
+  force-clear back to idle; `peekClear` cleared immediately (fire→clear ≈ 0.5 s); busctl round-trip exit 0 for both
+  the service and method names. Screenshot capture cannot see Quickshell surfaces (Phase 0 note) and no ImageMagick/
+  PIL is available for pixel diffs, so the ghosting itself is for the user's eyes.
+- **Pending user visual sign-off**: hover a tile → other windows fade out, hovered window's tile stays normal; leave →
+  everything restores; close/right-click during a peek → no stuck ghost state; toggle `peekOnHover` in config.json
+  (live reload) disables/enables. Minimized or other-desktop windows won't visibly pop (opacity on unmapped windows) —
+  the preview card covers those cases by design.
+- **Next gate**: 8g (keyboard/accessibility/touch) — **hard-gated on explicit user approval**.
+
 ## Update — 2026-12-24 ~01:28 (Phase 8e visual sign-off + cleanup; commits `748c392`, `c155819`)
 
 > Newest section; supersedes the sections below where they conflict.

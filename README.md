@@ -45,22 +45,32 @@ config.json                # user config — full spec §7.9 schema, live-reload
 core/Config.qml            # Singleton: FileView+JsonAdapter over config.json
 core/Theme.qml             # Singleton: kdeglobals parser (colors/font/scheme), watched
 core/Log.qml               # Singleton: tagged console logging helper
+core/LayoutEngine.js       # Pure layout math (tile widths, stripes, overflow)
 services/TaskService.qml   # Singleton: shared + per-screen TasksModel, KWin action funnel
 services/Actions.qml       # Click/wheel/menu/drop action implementations (stock parity)
 services/DesktopService.qml# Singleton: virtual-desktop state + switching (KWinBridge)
-services/KWinBridge.qml    # Singleton: busctl D-Bus calls to KWin
+services/KWinBridge.qml    # Singleton: busctl D-Bus calls to KWin (+ highlight/pager probes)
 services/PinStore.qml      # Singleton: pinned-launcher order persistence
 services/AppInfo.qml       # Singleton: app name/icon resolution
 services/IpcService.qml    # Singleton: IPC surface (target "taskbar", Phase 7)
+services/AudioService.qml  # Singleton: PipeWire stream-node volume/mute tracking (Phase 8e)
+services/MediaService.qml  # Singleton: MPRIS player discovery + per-app matching (Phase 8e)
+services/BadgeService.qml  # Singleton: urgent hint watcher → badge state (Phase 8d)
+services/PeekService.qml   # Singleton: hover-peek state machine, KWin HighlightWindow (Phase 8f)
 ui/Taskbar.qml             # Per-screen task list + drag/drop + pager (Phase 7)
 ui/TaskTile.qml            # One task tile (icon/caption, indicator strip, geometry publish)
-ui/PreviewController.qml   # Per-screen hover-preview state machine
+ui/TaskBadge.qml           # Urgency/count badge overlay on a tile (Phase 8d)
+ui/PreviewController.qml   # Per-screen hover-preview state machine (+ peek wiring)
 ui/PreviewPopup.qml        # Preview popup layer-shell surface
 ui/PreviewCard.qml         # Live window thumbnail (PipeWire ScreencastingRequest)
+ui/AudioGlyph.qml          # Speaker glyph with volume arc on tiles (Phase 8e)
+ui/MediaCard.qml           # Now-playing card in the preview popup (Phase 8e)
 ui/MenuController.qml      # Per-screen context-menu state + snapshot
 ui/TaskContextMenu.qml     # Context-menu surface (stock-parity layout)
 ui/DesktopPager.qml        # Optional numbered desktop pager (Phase 7)
 ui/TaskIndicator.qml       # (dead code — superseded; see REPORT.md)
+tools/badge-emitter.c      # Synthetic urgent-hint test source (binary removed)
+tools/mpris-emitter.c      # Synthetic MPRIS test player (binary removed)
 run.sh                     # dev runner (QML path discovery + env)
 archive/phase0-spike.qml   # Phase 0 feasibility spike (historical)
 archive/phase0-report.md   # Phase 0 evidence/report rev. 5 (historical)
@@ -78,7 +88,15 @@ The shell exposes an IPC surface via Quickshell's `IpcHandler`
 qs -p <this dir> ipc call taskbar activate 2      # activate row 2 (1-based)
 qs -p <this dir> ipc call taskbar cycle 1         # next task (<= 0: previous)
 qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
+qs -p <this dir> ipc call taskbar peekStatus      # hover-peek state (Phase 8f)
+qs -p <this dir> ipc call taskbar peekIds 5       # window uuids of row 5 (1-based)
+qs -p <this dir> ipc call taskbar peekFire 5      # fire the peek for row 5
+qs -p <this dir> ipc call taskbar peekClear       # force-clear any active peek
 ```
+
+The `peek*` probes are log-only diagnostics: they drive the same PeekService
+path a real hover uses and print state to the bar log (`/tmp` log or
+`~/.local/state/quickshell`), so peek behaviour can be verified headlessly.
 
 - CLI arguments arrive as strings and are converted to the declared
   parameter types (`activate(n: int)`, `cycle(dir: int)`).
@@ -124,6 +142,16 @@ installed 0.3.0). Runtime-verified items marked ✓.
   deliberately never write config.json, so user edits are never clobbered). ✓
 - **Singletons**: files with `pragma Singleton` + `Singleton { }` root in shell
   subdirs get synthesized qmldirs; consume after `import qs.core`. ✓
+  **GOTCHA**: a singleton file that itself uses Quickshell types (e.g.
+  `Process`, `IpcHandler`) needs `import Quickshell` — without it the root
+  fails with `Singleton is not a type` and every consumer cascades (hit in
+  Phase 8f with PeekService).
+- **`WinIdList` / window uuids**: task-model window id lists arrive as
+  **braced** strings (`["{uuid}"]`) in Quickshell 0.3.0 (verified live,
+  Phase 8f). Qt's `QUuid` string ctor accepts both forms ("curly braces are
+  optional"), but external D-Bus consumers proven in the wild (stock KDE)
+  use the bare form — normalize when talking to them. PreviewCard /
+  ScreencastingRequest handle the braces internally; don't strip there. ✓
 
 ## Phase 0 carry-forward notes (still relevant)
 
