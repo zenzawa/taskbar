@@ -4,6 +4,31 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~01:10 (Phase 8e visual revision + seek-bar fix, commit `08798da`)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User request (2026-12-24): no cover-art thumbnail in the media card; bold title with the description beneath it;
+media controls directly beside that text block and enlarged; progress bar seekable.
+
+- **Layout**: cover art removed; text column = bold title + dimmed artist line; prev / play-pause / next sit beside the
+  text block, buttons enlarged 24→32 px with 20 px icons (spacing 6). Capability gating unchanged.
+- **Seek-bar root cause**: Quickshell 0.3.0 exposes `setPosition` only as the *write slot of the writable `position`
+  property* (qmltypes, MprisPlayer Property `position`, `write: "setPosition"`), not as a QML method — the previous
+  `player.setPosition(...)` call raised `TypeError: ... is not a function` and silently killed every click/drag on the
+  bar (user reported "not seekable"). Fixed to absolute write `player.position = f * duration`, which is the standard
+  MPRIS SetPosition path, so real players (e.g. the user's Chromium session) honour it as well. The relative-offset
+  method `seek(offset)` remains unused by the UI.
+- **Verified**: probe `mediaControl chromium setpos` → emitter logs `CALL SetPosition`; position reads back `10.0` on a
+  paused player; 0 TypeErrors and 0 load errors since restart. Controlled pause→write→read-back sequence used because
+  playback elapsed-time made earlier relative/absolute forensics ambiguous.
+- **Note**: during verification the user asked to pause playback; both MPRIS players (`clankertest`, real Chromium
+  `chromium.instance8847`) were paused via busctl and PipeWire reported 0 streams afterwards.
+- The media card currently matches the synthetic test player on the chromium tile (entry `chromium.desktop` → app key
+  `chromium`); the user's real Chromium session registers as entry `chromium-browser`, a different app key — mapping for
+  that case is a known open point, not changed here.
+- **Pending**: user visual sign-off of the revised card; then 8f approval gate (§10 order).
+
 ## Update — 2026-12-24 ~00:50 (Phase 8e UI: audio glyph + preview media card, commit `8518859`; visual confirmation pending)
 
 > Newest section; supersedes the sections below where they conflict.
