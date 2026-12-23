@@ -126,10 +126,15 @@ Singleton {
         return best
     }
 
-    // Probe support (qs ipc call taskbar mediaStatus).
+    // Probe support (qs ipc call taskbar mediaStatus). Includes position /
+    // length so seek-bar wiring can be verified headlessly (user request
+    // 2026-12-24: seekable progress bar).
     function statusText() {
         const list = Mpris.players.values || []
         if (!list.length) return "(no mpris players)"
-        return list.map(p => `${p.identity || "?"} entry=${p.desktopEntry || "-"} state=${p.playbackState} title=${p.trackTitle || "-"}`).join("; ")
+        return list.map(p => `${p.identity || "?"} entry=${p.desktopEntry || "-"} state=${p.playbackState}`
+            + ` title=${p.trackTitle || "-"}`
+            + ` pos=${p.positionSupported ? (Math.round(p.position * 10) / 10) : "-"}`
+            + ` len=${p.lengthSupported ? (Math.round(p.length * 10) / 10) : "-"}`).join("; ")
     }
 }
