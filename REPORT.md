@@ -31,9 +31,10 @@ User asked to pause mid-Phase-6. **No code was changed this session** — pure r
 ### Files read this session (current state known)
 `services/TaskService.qml` (164 lines, full), `ui/TaskTile.qml` (328, full — right-click stopgap at :281–286 → `Actions.togglePin`, to be replaced), `ui/Taskbar.qml` (212, full — delegate `TaskTile { taskbar: bar }`, `previewController` injected from shell.qml), `ui/PreviewPopup.qml` (163, full — surface pattern reference), `kde-ref/applet/Task.qml` (grep only). **Not yet read this phase**: `shell.qml` (where per-screen PreviewPopup instances are created — read before wiring the menu), `services/Actions.qml` + `services/AppInfo.qml` (read in earlier sessions; both need Phase 6 additions).
 
-### System state at pause
-- Bar running: **PID 35632**, log `/tmp/qs-phase5.log` (Phase 5 code — untouched this session). Restart pattern per earlier sections: kill exact PID → `nohup setsid bash run.sh </dev/null >/tmp/qs-XXX.log 2>&1 & disown` → verify in a separate call after `sleep 7`.
-- Git: tree clean at `1e612f3` (this REPORT checkpoint committed with the pause). `config.json` unchanged (`showOnlyCurrentDesktop: true` etc.).
+### System state at pause (updated ~14:05 — user rebooting)
+- Bar was running: **PID 35632** (dies at the reboot). **No autostart exists** (checked `~/.config/autostart` + systemd user units — nothing). After reboot the bar must be started manually: `cd /home/zenzawa/Documents/clankers/workspaces/taskbar && nohup setsid bash run.sh </dev/null >/tmp/qs-phase6.log 2>&1 & disown`, then verify in a separate call after `sleep 7` (watch for the known timing race). Autostart via `~/.config/autostart` or a systemd user unit is Phase 9 scope — offer it if the user wants the bar back automatically.
+- `/tmp` is tmpfs here → all five runtime logs were copied to **`archive/logs/`** and committed (qs-nudge.log, qs-nudge2.log, qs-nudge3.log, qs-phase5.log, qs-xfix.log). Nothing else project-related lived outside the workspace: `state.json` (pins) and `kde-ref/` are gitignored but live in the workspace (safe across reboot), `run.sh` and the phase-5 harness are tracked.
+- Git: recon checkpoint committed (`b19092e`); this log backup committed with the same edit. `config.json` unchanged (`showOnlyCurrentDesktop: true` etc.).
 - Todo list: item 1 (scope/API recon) effectively done except the stock item-list source; items 2–8 pending.
 
 ### Resume checklist (in order)

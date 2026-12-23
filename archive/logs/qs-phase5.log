@@ -1,0 +1,92 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 13:06:54.986  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 13:06:55.004  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 13:06:55.005  INFO: Saving logs to "/run/user/1000/quickshell/by-id/shrirchqt/log.qslog"
+2026-12-23 13:06:55.651  WARN: QSettings::value: Empty key passed
+2026-12-23 13:06:55.975 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 13:06:56.146 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 13:06:56.148  INFO: Configuration Loaded
+2026-12-23 13:06:56.163 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 13:06:56.311 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 13:06:56.311 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 13:06:56.311 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:06:56.311 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 13:06:57.946 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:06:57.952 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:06:57.953 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 13:06:58.273 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 13:10:01.298 DEBUG qml: [taskbar]:desktop] current desktop -> 5893829d-f7fe-482c-bfc5-eb0f1ab1a417 (Desktop 3)
+2026-12-23 13:10:02.387 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:10:14.584 DEBUG qml: [taskbar]:desktop] current desktop -> 5893829d-f7fe-482c-bfc5-eb0f1ab1a417 (Desktop 3)
+2026-12-23 13:10:15.605 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:10:16.697 DEBUG qml: [taskbar]:desktop] current desktop -> 5893829d-f7fe-482c-bfc5-eb0f1ab1a417 (Desktop 3)
+2026-12-23 13:10:17.365 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:12:33.042 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 13:12:33.042 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:33.043 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:35.053 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:12:35.054 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:35.054 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:12:50.552 DEBUG qml: [taskbar]:desktop] current desktop -> 5893829d-f7fe-482c-bfc5-eb0f1ab1a417 (Desktop 3)
+2026-12-23 13:12:50.552 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:50.552 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:51.587 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:12:51.587 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:51.587 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:12:52.358 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 13:12:52.358 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:52.358 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:53.116 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:12:53.117 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:53.117 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:12:54.500 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 13:12:54.501 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:54.501 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:56.036 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:57.542 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:57.542 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:58.726 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:12:58.727 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:58.727 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:58.727 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:12:59.686 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 13:12:59.686 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:12:59.686 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:12:59.687 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:13:01.310 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:13:02.164 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:13:02.165 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:13:02.165 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:13:30.080 DEBUG qml: [taskbar]:preview] open text row 2 (kitty, 0 window(s))
+2026-12-23 13:13:32.189 DEBUG qml: [taskbar]:preview] close
+2026-12-23 13:13:34.666 DEBUG qml: [taskbar]:preview] open text row 2 (kitty, 0 window(s))
+2026-12-23 13:13:36.966 DEBUG qml: [taskbar]:preview] close
+2026-12-23 13:13:39.070 DEBUG qml: [taskbar]:preview] open text row 2 (kitty, 0 window(s))
+2026-12-23 13:13:40.566 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{db50187f-0a26-4d48-8a0c-4ed797f7f9ce}"
+2026-12-23 13:13:40.567 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 75
+2026-12-23 13:13:40.608 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 13:13:40.611 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 0x0
+2026-12-23 13:13:40.627 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 13:13:40.628 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 13:13:41.573 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{34c126bf-5a6c-4557-ae50-c6bec5f5e8df}"
+2026-12-23 13:13:41.586 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 89
+2026-12-23 13:13:41.598 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 1080963x1148175
+2026-12-23 13:13:41.611 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 1080963x1148175
+2026-12-23 13:13:41.621 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 13:13:41.622 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 13:13:42.243 DEBUG qml: [taskbar]:preview] close
+2026-12-23 13:13:42.244 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 13:13:42.244 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 13:13:42.244 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 13:13:42.244 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 13:13:42.249 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 13:16:07.508 DEBUG qml: [taskbar]:desktop] current desktop -> 724b0bf8-9dde-4bef-9670-787db7810aa0 (Desktop 5)
+2026-12-23 13:16:07.508 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:16:07.509 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 13:16:13.117 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 13:16:13.118 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 13:16:13.118 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:30:47.907 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 13:30:50.364 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 13:30:50.365 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 13:30:57.171 DEBUG qml: [taskbar]:taskcount] count -> 5

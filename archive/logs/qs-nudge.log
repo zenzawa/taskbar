@@ -1,0 +1,93 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 12:16:43.317  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 12:16:43.317  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 12:16:43.318  INFO: Saving logs to "/run/user/1000/quickshell/by-id/evhvfahqt/log.qslog"
+2026-12-23 12:16:43.425  WARN: QSettings::value: Empty key passed
+2026-12-23 12:16:43.493 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 12:16:43.518 DEBUG qml: [taskbar] Phase 4 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0
+2026-12-23 12:16:43.520  INFO: Configuration Loaded
+2026-12-23 12:16:43.524 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 12:16:43.530 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 12:16:43.530 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 12:16:43.530 DEBUG qml: [taskbar]:taskcount] launcherList count -> 2
+2026-12-23 12:16:43.681 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 12:16:43.682 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 12:16:43.996 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 12:16:46.494 DEBUG qml: [taskbar]:preview] popup tileCenter -> 488
+2026-12-23 12:16:46.516 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{34c126bf-5a6c-4557-ae50-c6bec5f5e8df}"
+2026-12-23 12:16:46.517 DEBUG qml: [taskbar]:preview] popup shown: tileCenter 488 margins 354/961 size 268x217 screen 2048x1280 anchorItem ok
+2026-12-23 12:16:46.517 DEBUG qml: [taskbar]:preview] open preview row 3 (Chromium, 1 window(s))
+2026-12-23 12:16:46.602 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 82
+2026-12-23 12:16:46.698 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 7602273x3080296
+2026-12-23 12:16:46.719 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 7602273x3080296
+2026-12-23 12:16:46.863 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 12:16:46.878 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:49.929 DEBUG qml: [taskbar]:preview] close
+2026-12-23 12:16:49.931 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 12:16:49.932 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 12:16:49.934 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:49.935 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:49.956 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:49.958 DEBUG qml: [taskbar]:preview] popup tileCenter -> 0
+2026-12-23 12:16:54.589 DEBUG qml: [taskbar]:preview] popup tileCenter -> 229
+2026-12-23 12:16:54.590 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{db50187f-0a26-4d48-8a0c-4ed797f7f9ce}"
+2026-12-23 12:16:54.590 DEBUG qml: [taskbar]:preview] popup shown: tileCenter 229 margins 95/974 size 268x204 screen 2048x1280 anchorItem ok
+2026-12-23 12:16:54.590 DEBUG qml: [taskbar]:preview] open preview row 2 (Konsole, 1 window(s))
+2026-12-23 12:16:54.658 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 81
+2026-12-23 12:16:54.674 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 7602273x3080296
+2026-12-23 12:16:54.699 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 7602273x3080296
+2026-12-23 12:16:54.712 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 12:16:54.714 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:55.650 DEBUG qml: [taskbar]:preview] popup tileCenter -> 488
+2026-12-23 12:16:55.652 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{34c126bf-5a6c-4557-ae50-c6bec5f5e8df}"
+2026-12-23 12:16:55.661 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 81
+2026-12-23 12:16:55.668 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 12:16:55.669 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 0x0
+2026-12-23 12:16:55.693 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 12:16:55.694 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:56.907 DEBUG qml: [taskbar]:preview] popup tileCenter -> 229
+2026-12-23 12:16:56.908 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{db50187f-0a26-4d48-8a0c-4ed797f7f9ce}"
+2026-12-23 12:16:56.916 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 82
+2026-12-23 12:16:56.924 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 1277288384x32130
+2026-12-23 12:16:56.927 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 1277288384x32130
+2026-12-23 12:16:56.935 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 12:16:56.936 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:57.464 DEBUG qml: [taskbar]:preview] popup tileCenter -> 488
+2026-12-23 12:16:57.465 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{34c126bf-5a6c-4557-ae50-c6bec5f5e8df}"
+2026-12-23 12:16:57.471 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 82
+2026-12-23 12:16:57.478 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 1277288384x32130
+2026-12-23 12:16:57.480 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 1277288384x32130
+2026-12-23 12:16:57.486 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 2560x1483
+2026-12-23 12:16:57.487 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:57.736 DEBUG qml: [taskbar]:preview] close
+2026-12-23 12:16:57.736 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 12:16:57.736 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 12:16:57.736 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:57.736 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:57.738 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:57.738 DEBUG qml: [taskbar]:preview] popup tileCenter -> 0
+2026-12-23 12:16:58.312 DEBUG qml: [taskbar]:preview] popup tileCenter -> 229
+2026-12-23 12:16:58.313 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{db50187f-0a26-4d48-8a0c-4ed797f7f9ce}"
+2026-12-23 12:16:58.313 DEBUG qml: [taskbar]:preview] popup shown: tileCenter 229 margins 95/974 size 268x204 screen 2048x1280 anchorItem ok
+2026-12-23 12:16:58.313 DEBUG qml: [taskbar]:preview] open preview row 2 (Konsole, 1 window(s))
+2026-12-23 12:16:58.338 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 82
+2026-12-23 12:16:58.348 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 12:16:58.359 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 0x0
+2026-12-23 12:16:58.364 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 12:16:58.364 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 12:16:59.836 DEBUG qml: [taskbar]:preview] close
+2026-12-23 12:16:59.837 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 12:16:59.837 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 12:16:59.837 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:59.837 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:59.838 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 12:16:59.838 DEBUG qml: [taskbar]:preview] popup tileCenter -> 0
+2026-12-23 12:18:15.990  INFO: Reloading configuration...
+2026-12-23 12:18:16.022 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 12:18:16.031 DEBUG qml: [taskbar] Phase 4 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 2
+2026-12-23 12:18:16.032  INFO: Configuration Loaded
+2026-12-23 12:18:16.070 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 12:18:16.074 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 12:18:16.074 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 12:18:16.074 DEBUG qml: [taskbar]:taskcount] launcherList count -> 2
+2026-12-23 12:18:16.396 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
