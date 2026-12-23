@@ -1,0 +1,61 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 19:50:56.287  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 19:50:56.287  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 19:50:56.288  INFO: Saving logs to "/run/user/1000/quickshell/by-id/g5z1wgvhqt/log.qslog"
+2026-12-23 19:50:56.393  WARN: QSettings::value: Empty key passed
+2026-12-23 19:50:56.470 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 19:50:56.498 DEBUG qml: [taskbar]:ipc] IPC target 'taskbar' ready
+2026-12-23 19:50:56.498 DEBUG qml: [taskbar]:ipc] bar registered (1 total)
+2026-12-23 19:50:56.498 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 19:50:56.500  INFO: Configuration Loaded
+2026-12-23 19:50:56.504 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 19:50:56.512 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 19:50:56.512 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 19:50:56.512 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 19:50:56.512 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 19:50:56.512 DEBUG qml: [taskbar]:taskcount] launcherList count -> 4
+2026-12-23 19:50:56.661 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 19:50:56.661 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 19:50:56.661 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 19:50:56.661 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 19:50:56.661 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 19:50:57.006 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 19:51:04.774 DEBUG qml: [taskbar]:drag] drag start: window row 5
+2026-12-23 19:51:04.783 DEBUG qml: [taskbar]:drag] grab done in 11ms url=true
+2026-12-23 19:51:05.166 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:05.839 DEBUG qml: [taskbar]:drag] drag end (movedLauncher=false)
+2026-12-23 19:51:06.762 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{13432ab1-5f76-4360-9d4f-42369ece08e8}"
+2026-12-23 19:51:06.764 DEBUG qml: [taskbar]:preview] open preview row 4 (Dolphin, 1 window(s))
+2026-12-23 19:51:06.772 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{a1d91444-8e73-4c0a-a38f-9b38838c824c}"
+2026-12-23 19:51:06.772 DEBUG qml: [taskbar]:drag] drag start: window row 4
+2026-12-23 19:51:07.091 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 95
+2026-12-23 19:51:07.127 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 0x0
+2026-12-23 19:51:07.128 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{13432ab1-5f76-4360-9d4f-42369ece08e8}"
+2026-12-23 19:51:07.152 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 93
+2026-12-23 19:51:07.152 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 1080963x1148175
+2026-12-23 19:51:07.152 DEBUG qml: [taskbar]:drag] grab done in 380ms url=true
+2026-12-23 19:51:07.174 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:07.175 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 1080963x1148175
+2026-12-23 19:51:07.192 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 965x835
+2026-12-23 19:51:07.193 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 19:51:07.371 DEBUG qml: [taskbar]:preview] close
+2026-12-23 19:51:07.373 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 19:51:07.374 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 19:51:07.375 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:51:07.375 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:51:07.382 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 19:51:07.854 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:08.637 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:09.223 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:09.622 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:10.159 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:10.488 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:10.867 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:11.301 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:11.705 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:12.266 DEBUG qml: [taskbar]:drag] drag end (movedLauncher=false)
+2026-12-23 19:51:13.425 DEBUG qml: [taskbar]:drag] drag start: window row 5
+2026-12-23 19:51:13.429 DEBUG qml: [taskbar]:drag] grab done in 4ms url=true
+2026-12-23 19:51:13.487 DEBUG qml: [taskbar]:drag] move row 5 -> 4
+2026-12-23 19:51:14.502 DEBUG qml: [taskbar]:drag] move row 4 -> 5
+2026-12-23 19:51:15.158 DEBUG qml: [taskbar]:drag] drag end (movedLauncher=false)
