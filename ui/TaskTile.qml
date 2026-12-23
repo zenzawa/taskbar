@@ -318,6 +318,12 @@ Item {
         countVisible: tile.badge !== null ? tile.badge.countVisible : false
         progress: tile.badge !== null ? tile.badge.progress : 0
         progressVisible: tile.badge !== null ? tile.badge.progressVisible : false
+        // Disc anchor = icon's trailing-top corner straddle (reference image);
+        // mirrored per FR-23 here, since this file owns the icon geometry.
+        badgeCenterX: Config.rtl
+            ? icon.x + Math.round(Config.iconSize * 0.15)
+            : icon.x + Config.iconSize - Math.round(Config.iconSize * 0.15)
+        badgeCenterY: icon.y + Math.round(Config.iconSize * 0.2)
     }
 
     // Off-screen measurement probe (NoWrap → implicitWidth = one-line width).

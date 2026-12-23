@@ -1,15 +1,15 @@
 import QtQuick
 import qs.core
 
-// Phase 8d (spec §7.14): the badge chrome for one task tile — a count pill
-// at the top trailing corner ("99+" cap, RTL-mirrored per FR-23) plus
-// progress as a thin bar along the tile's bottom edge, or a ring around the
-// icon in icons-only mode. Fills the tile (anchors.fill at the use site);
-// children are purely decorative — no mouse handling.
+// Phase 8d (spec §7.14): the badge chrome for one task tile — a count disc
+// on the icon's trailing-top corner ("99+" cap) plus progress as a thin bar
+// along the tile's bottom edge, or a ring around the icon in icons-only
+// mode. Fills the tile (anchors.fill at the use site); children are purely
+// decorative — no mouse handling.
 //
-// Colours: Theme.accentColor (Breeze active) for pill/progress/ring and
-// near-white pill text — the spec fixes no palette, so this is a first pass
-// consistent with the attention pulse; retunable later if desired.
+// Badge look follows the user's reference image (2026-12-23): white disc with
+// a dark digit straddling the icon corner. Progress/ring keep Theme.accentColor
+// until the reference's progress meaning is confirmed; retunable either way.
 Item {
     id: root
 
@@ -18,24 +18,32 @@ Item {
     property real progress: 0
     property bool progressVisible: false
 
-    // Count pill — top trailing corner (LTR: top-right, RTL: top-left).
+    // Centre of the count disc; TaskTile owns the icon geometry and passes
+    // the mirrored anchor in (FR-23 handled at the use site).
+    property real badgeCenterX: parent.width - 10
+    property real badgeCenterY: 8
+
+    // Count disc — white, dark digit, straddling the icon's trailing-top
+    // corner like the reference (LTR top-right / RTL top-left via anchor).
     Rectangle {
         id: pill
         visible: root.countVisible && Config.showBadges && root.count > 0
-        height: 14
-        width: pillText.implicitWidth + 8
-        radius: height / 2
-        color: Theme.accentColor
-        x: Config.rtl ? 2 : parent.width - width - 2
-        y: 2
+        readonly property real d: Math.max(13, Math.round(Config.iconSize / 2))
+        width: d
+        height: d
+        radius: d / 2
+        color: "#ffffff"
+        x: root.badgeCenterX - d / 2
+        y: root.badgeCenterY - d / 2
         Text {
             id: pillText
             anchors.centerIn: parent
             text: root.count > 99 ? "99+" : String(root.count)
-            color: Theme.tooltipText
+            color: "#1b1b1d"
             font.family: Theme.fontFamily
-            font.pointSize: Math.max(7, Theme.fontPointSize - 2)
             font.bold: true
+            font.pointSize: root.count > 99 ? Math.max(6, pill.d - 6)
+                                            : Math.max(7, pill.d - 4)
         }
     }
 
