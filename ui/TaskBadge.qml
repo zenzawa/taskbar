@@ -8,8 +8,9 @@ import qs.core
 // decorative — no mouse handling.
 //
 // Badge look follows the user's reference image (2026-12-23): white disc with
-// a dark digit straddling the icon corner. Progress/ring keep Theme.accentColor
-// until the reference's progress meaning is confirmed; retunable either way.
+// a dark digit straddling the icon corner. Progress = translucent accent fill
+// over part of the tile background (user-confirmed same day), replacing the
+// earlier 2px bottom bar; icons-only mode keeps the ring.
 Item {
     id: root
 
@@ -22,6 +23,22 @@ Item {
     // the mirrored anchor in (FR-23 handled at the use site).
     property real badgeCenterX: parent.width - 10
     property real badgeCenterY: 8
+
+    // Progress — background fill: the filled fraction of the tile width tints
+    // the tile in translucent accent (sweeps left→right; RTL mirrored).
+    // Declared before the disc so the disc stays untinted. Hidden in
+    // icons-only mode, where the ring below takes over.
+    Rectangle {
+        readonly property real p: Math.min(1, Math.max(0, root.progress))
+        visible: root.progressVisible && Config.showProgress
+                   && !Config.iconsOnlyMode && p > 0
+        height: parent.height
+        width: parent.width * p
+        y: 0
+        x: Config.rtl ? parent.width - width : 0
+        color: Theme.accentColor
+        opacity: 0.3
+    }
 
     // Count disc — white, dark digit, straddling the icon's trailing-top
     // corner like the reference (LTR top-right / RTL top-left via anchor).
@@ -42,21 +59,11 @@ Item {
             color: "#1b1b1d"
             font.family: Theme.fontFamily
             font.bold: true
-            font.pointSize: root.count > 99 ? Math.max(6, pill.d - 6)
-                                            : Math.max(7, pill.d - 4)
+            // Smaller digits inside the disc (user feedback 2026-12-23):
+            // ~half the disc diameter, minus another point for "99+".
+            font.pointSize: root.count > 99 ? Math.max(6, pill.d - 9)
+                                            : Math.max(7, pill.d - 8)
         }
-    }
-
-    // Progress bar — bottom edge; fills left-to-right (LTR) / right-to-left
-    // (RTL). Hidden in icons-only mode, where the ring below takes over.
-    Rectangle {
-        visible: root.progressVisible && Config.showProgress && !Config.iconsOnlyMode
-                   && Math.min(1, Math.max(0, root.progress)) > 0
-        height: 2
-        width: parent.width * Math.min(1, Math.max(0, root.progress))
-        y: parent.height - height
-        x: Config.rtl ? parent.width - width : 0
-        color: Theme.accentColor
     }
 
     // Progress ring — icons-only mode: arc around the centred icon from
