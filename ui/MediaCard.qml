@@ -9,13 +9,13 @@ import qs.services
 // Config.showMediaControls is on; "running apps only" falls out of player
 // matching (players exist only while the app runs).
 //
-// Layout: cover art (trackArtUrl, hidden when empty/broken) + title/artist,
-// then prev / play-pause / next buttons gated by canGoPrevious / canPause /
-// canGoNext per spec (play uses canPause literally as the spec names it;
-// players that only expose CanPlay while stopped are a documented edge), and
-// a seek bar rendered only when the player supports position. Buttons are
+// Layout per user request 2026-12-24: NO cover art — bold title with the
+// description (artist) beneath it, media controls directly beside that text
+// block, enlarged buttons, and a seekable progress bar below (click or drag
+// sets position; rendered only when the player supports position). Buttons are
 // symbolic icons tinted to the tooltip text colour, same technique as
-// AudioGlyph — no QtQuick.Controls in this shell.
+// AudioGlyph — no QtQuick.Controls in this shell. Play gating uses canPause
+// literally as the spec names it.
 Item {
     id: mediaCard
 
@@ -26,8 +26,10 @@ Item {
     width: parent ? parent.width : 240
     height: shown ? contentCol.implicitHeight : 0
 
-    readonly property int artSize: 56
-    readonly property int buttonSize: 24
+    // Enlarged control buttons (user request 2026-12-24, was 24).
+    readonly property int buttonSize: 32
+    readonly property int buttonIconSize: 20
+    readonly property int buttonSpacing: 6
 
     readonly property real duration: player !== null && player.lengthSupported
         ? player.length : 0
@@ -43,24 +45,10 @@ Item {
         Row {
             spacing: 8
 
-            // Cover art; empty or failed loads collapse to nothing.
-            Item {
-                width: mediaCard.artSize
-                height: mediaCard.artSize
-                Image {
-                    anchors.fill: parent
-                    cache: false
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: mediaCard.artSize
-                    sourceSize.height: mediaCard.artSize
-                    visible: mediaCard.player !== null && (mediaCard.player.trackArtUrl || "") !== ""
-                             && status !== Image.Error
-                    source: mediaCard.player !== null ? String(mediaCard.player.trackArtUrl || "") : ""
-                }
-            }
-
+            // Text block: bold title with the description beneath it.
             Column {
-                width: Math.max(0, mediaCard.width - 2 * mediaCard.artSize - 8 - 3 * mediaCard.buttonSize - 16)
+                width: Math.max(0, parent.width - (3 * mediaCard.buttonSize
+                         + 2 * mediaCard.buttonSpacing) - 8)
                 spacing: 2
                 Text {
                     width: parent.width
@@ -69,7 +57,7 @@ Item {
                     color: Theme.tooltipText
                     font.family: Theme.fontFamily
                     font.pointSize: Theme.fontPointSize
-                    font.bold: true
+                    font.bold: true          // bold per user request 2026-12-24
                     elide: Text.ElideRight
                 }
                 Text {
@@ -84,8 +72,9 @@ Item {
                 }
             }
 
+            // Controls beside the text block (user request 2026-12-24).
             Row {
-                spacing: 4
+                spacing: mediaCard.buttonSpacing
                 anchors.verticalCenter: parent.verticalCenter
 
                 MediaButton {
@@ -107,23 +96,24 @@ Item {
             }
         }
 
-        // Seek bar — only when the player supports position (spec §7.15).
+        // Seekable progress bar (user request 2026-12-24): click or drag sets
+        // the position; only rendered when the player supports position.
         Item {
             width: parent.width
-            height: 10
+            height: 12
             visible: mediaCard.player !== null && mediaCard.player.positionSupported
 
             Rectangle {
                 id: seekTrack
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: 4
+                height: 5
                 radius: 2
                 color: Qt.rgba(0, 0, 0, 0.18)
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                height: 4
+                height: 5
                 radius: 2
                 width: seekTrack.width * mediaCard.fraction
                 color: Theme.accentColor
@@ -131,13 +121,18 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                property real dragFraction: -1
-                function apply(f) {
+                // Absolute seek via the writable `position` property (Quickshell
+                // 0.3.0 exposes setPosition only as the property write slot, not
+                // as a method — calling player.setPosition() is a TypeError).
+                // This is the standard MPRIS SetPosition path, so real players
+                // (e.g. Chromium) honour it; seek(offset) stays relative-only.
+                function apply(mouse) {
+                    const f = Math.max(0, Math.min(1, mouse.x / width))
                     if (mediaCard.player !== null && mediaCard.duration > 0)
-                        mediaCard.player.setPosition(f * mediaCard.duration)
+                        mediaCard.player.position = f * mediaCard.duration
                 }
-                onPressed: (mouse) => { dragFraction = Math.max(0, Math.min(1, mouse.x / width)); apply(dragFraction) }
-                onPositionChanged: (mouse) => { if (pressed) { dragFraction = Math.max(0, Math.min(1, mouse.x / width)); apply(dragFraction) } }
+                onPressed: (mouse) => apply(mouse)
+                onPositionChanged: (mouse) => { if (pressed) apply(mouse) }
             }
         }
     }
@@ -156,9 +151,9 @@ Item {
         Image {
             id: btnIcon
             anchors.centerIn: parent
-            width: 16
-            height: 16
-            sourceSize: Qt.size(16, 16)
+            width: mediaCard.buttonIconSize
+            height: mediaCard.buttonIconSize
+            sourceSize: Qt.size(mediaCard.buttonIconSize, mediaCard.buttonIconSize)
             cache: false
             source: Quickshell.iconPath(btn.iconName, "media-playback-start-symbolic")
         }

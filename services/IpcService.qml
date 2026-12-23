@@ -242,6 +242,12 @@ Singleton {
             else if (a === "next") p.next()
             else if (a === "previous") p.previous()
             else if (a === "seek") p.seek(5.0)
+            // Seek-bar path: writable position property (absolute seconds).
+            // setPosition is NOT a method in Quickshell 0.3.0 — it is the write
+            // slot of the `position` property (qmltypes line ~197); calling it
+            // as a method raised TypeError and left the bar dead (fixed
+            // 2026-12-24 after user reported the bar was not seekable).
+            else if (a === "setpos") p.position = 10.0
             else { Log.log("ipc-probe", "mediaControl: unknown action " + a); return }
             Log.log("ipc-probe", "mediaControl(" + appId + "," + a + "): invoked on " + p.identity)
         }
