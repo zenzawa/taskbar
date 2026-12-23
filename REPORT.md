@@ -4,6 +4,20 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~14:12 (PAUSED for second reboot; Phase 6 step 1 partially done)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### State
+- Bar was restarted after the first reboot: **PID 9446**, log `/tmp/qs-phase6.log` — healthy (3 launchers + 2 windows, desktop 2 tracked, 75 desktop entries). That log was snapshotted into `archive/logs/` (now 6 files); /tmp wipes again at this reboot.
+- **Still no autostart** — the bar will be down after this reboot too. Restart: `cd ~/Documents/clankers/workspaces/taskbar && nohup setsid bash run.sh </dev/null >/tmp/qs-phase6.log 2>&1 & disown` (verify in a separate call after `sleep 7`). Autostart was offered before the first reboot; user hasn't decided — still open, Phase 9 scope.
+- Git: this note + the log snapshot committed together. No code changes.
+
+### Phase 6 step 1 progress (resume checklist item 1 — partially done)
+- **`shell.qml` read (full)**: `Variants` over `Quickshell.screens` → per screen: bar `PanelWindow` + `PreviewController` (id `screenPreview`, `anchorItem: taskbarRoot`) + `PreviewPopup`. `Taskbar` gets `previewController: screenPreview` injected. → **Menu wiring point**: add a `TaskContextMenu` inside the same `Variants` block and inject its controller/reference into `Taskbar`/`TaskTile` exactly like `previewController`. Import gotcha still applies (imports above any `{`-containing comment, shell.qml:25–29).
+- **Stock Task.qml menu region read (~250–420)**: `showContextMenu(args)` → `task.hideImmediately()` + `tasksRoot.createContextMenu(task, modelIndex(), args)` + `contextMenu.show()`. Right-click: `TapHandler` (Mouse|TouchPad|Stylus, `WithinBounds`) whose `onPressedChanged` starts a **0 ms `contextMenuTimer`** that calls `menuTapHandler.longPressed()` — right-press and touch long-press share one path. Launchers pass `{showAllPlaces: true}` ("no window controls … without the menu getting super huge"). `Keys.onMenuPressed` starts the same timer (keyboard menu open = 8g for us).
+- **CORRECTION to the ~13:35 section**: the stock menu is **not C++** — main.qml:40 `Qt.createComponent("ContextMenu.qml")`, :542 `createContextMenu(...)` creates a **QML** component (PlasmaExtras.Menu-based; Task.qml checks `PlasmaExtras.Menu.Open`). Our `kde-ref/applet/` copy is **missing `ContextMenu.qml`** (and `AudioStream.qml`, referenced by Task.qml). No local copy exists in the nix store (checked). → **Resume: fetch `ContextMenu.qml`** (plasma-desktop source; GitHub mirror `KDE/plasma-desktop` — retry with `ref=master`; the `Plasma/6.6` API call 404'd) for the item-list/label parity reference.
+
 ## Update — 2026-12-23 ~13:35 (Phase 6 investigation — all APIs mapped; PAUSED before writing code)
 
 > Newest section; supersedes the sections below where they conflict.

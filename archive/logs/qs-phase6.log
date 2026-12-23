@@ -1,0 +1,17 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 14:10:38.351  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 14:10:38.352  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 14:10:38.352  INFO: Saving logs to "/run/user/1000/quickshell/by-id/ea7qpfhqt/log.qslog"
+2026-12-23 14:10:38.447  WARN: QSettings::value: Empty key passed
+2026-12-23 14:10:38.503 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 14:10:38.524 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 14:10:38.526  INFO: Configuration Loaded
+2026-12-23 14:10:38.528 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 14:10:38.734 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 14:10:38.734 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 14:10:38.735 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 14:10:38.735 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 14:10:39.123 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 14:10:39.123 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 14:10:39.123 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 14:10:39.451 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
