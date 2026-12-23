@@ -37,6 +37,9 @@
 4. Create a second activity → **Move to Activity ▸** and **Show launcher on ▸** appear; try membership toggles and pin bindings.
 5. Bind a pin to one activity, restart the bar, re-check (expect persistence).
 
+### Hotfix (same evening, commit `800f779`)
+User-reported visual bug: **every** submenu panel opened at the Move-to-Desktop anchor. Cause: TaskContextMenu's `subIdx` matched the first item with `submenu === true` regardless of kind — always "Move to Desktop". Fixed by matching the OPEN submenu's parent via `controller.submenuKind` (fallback to first submenu row). Bar restarted clean (log: [qs-phase8c-hotfix-20261223-2239.log](archive/logs/qs-phase8c-hotfix-20261223-2239.log)); Chromium menu reopened via `openMenu` for re-test.
+
 ### Next
 STOPPING — awaiting user approval before Phase 8d (not started without explicit go-ahead).
 
