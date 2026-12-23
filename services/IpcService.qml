@@ -191,5 +191,30 @@ Singleton {
             Log.log("ipc-probe", "badgeStatus: available=" + b.available
                      + " version=" + b.version + " records=" + JSON.stringify(b.records))
         }
+
+        // Phase 8e debug probes (spec §7.15 verification aid; read-only, no
+        // UI state change): dumps AudioService's tracked stream table and
+        // MediaService's player list.
+        //   qs -p <shellDir> ipc call taskbar audioStatus
+        //   qs -p <shellDir> ipc call taskbar mediaStatus
+        function audioStatus() {
+            const a = AudioService
+            Log.log("ipc-probe", "audioStatus: streams=" + a.streamCount
+                     + " version=" + a.version + " " + a.statusText())
+        }
+
+        function mediaStatus() {
+            const m = MediaService
+            Log.log("ipc-probe", "mediaStatus: players=" + m.playerCount
+                     + " version=" + m.version + " " + m.statusText())
+        }
+
+        // Phase 8e verification aid: flip mute on every stream matching the
+        // given app id (binary/name match; pid 0 disables pid step). Used to
+        // verify PwNodeAudio.muted writability live. Read-only otherwise.
+        //   qs -p <shellDir> ipc call taskbar audioMute <appId>
+        function audioMute(appId: string) {
+            AudioService.toggleMute(String(appId || ""), 0, "")
+        }
     }
 }
