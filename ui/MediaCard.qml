@@ -9,10 +9,10 @@ import qs.services
 // Config.showMediaControls is on; "running apps only" falls out of player
 // matching (players exist only while the app runs).
 //
-// Layout per user request 2026-12-24: NO cover art — bold title with the
-// description (artist) beneath it, media controls directly beside that text
-// block, enlarged buttons, and a seekable progress bar below (click or drag
-// sets position; rendered only when the player supports position). Buttons are
+// Layout per user request 2026-12-24: NO cover art — plain (non-bold) title
+// with the description (artist) beneath it, media controls directly beside
+// that text block, enlarged buttons, and a seekable progress bar below (click
+// or drag sets position; rendered only when the player supports position). Buttons are
 // symbolic icons tinted to the tooltip text colour, same technique as
 // AudioGlyph — no QtQuick.Controls in this shell. Play gating uses canPause
 // literally as the spec names it.
@@ -62,7 +62,7 @@ Item {
                     color: Theme.tooltipText
                     font.family: Theme.fontFamily
                     font.pointSize: Theme.fontPointSize
-                    font.bold: true          // bold per user request 2026-12-24
+                    // Not bold — user request 2026-12-24 (follow-up).
                     elide: Text.ElideRight
                 }
                 Text {

@@ -11,8 +11,9 @@
 User request (2026-12-24): no cover-art thumbnail in the media card; bold title with the description beneath it;
 media controls directly beside that text block and enlarged; progress bar seekable.
 
-- **Layout**: cover art removed; text column = bold title + dimmed artist line; prev / play-pause / next sit beside the
-  text block, buttons enlarged 24→32 px with 20 px icons (spacing 6). Capability gating unchanged.
+- **Layout**: cover art removed; text column = plain (non-bold — follow-up user request) title + dimmed artist line;
+  prev / play-pause / next sit beside the text block, buttons enlarged 24→32 px with 20 px icons (spacing 6). Capability
+  gating unchanged. Title-column width fix in `748c392` (Row child of Column has no auto width → title was 0-width).
 - **Seek-bar root cause**: Quickshell 0.3.0 exposes `setPosition` only as the *write slot of the writable `position`
   property* (qmltypes, MprisPlayer Property `position`, `write: "setPosition"`), not as a QML method — the previous
   `player.setPosition(...)` call raised `TypeError: ... is not a function` and silently killed every click/drag on the
