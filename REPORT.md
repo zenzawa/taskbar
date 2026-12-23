@@ -4,6 +4,23 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~23:34 (Phase 8d visual revisions per user reference — commits `9e75f74`, `acdf85c`; still awaiting overall 8d approval before 8e)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Changes (user-directed, after the 8d feature commit)
+- **Count badge**: white disc with a dark digit straddling the icon's trailing-top corner (`9e75f74`) — replaces the accent pill at the tile corner. Disc diameter = iconSize/2 (min 13); anchor mirrored per FR-23 at the TaskTile use site (it owns icon geometry).
+- **Progress**: translucent accent fill over the filled fraction of the tile width — the user confirmed this reading of the reference image ("progress fill on tile background"); replaces the 2px bottom-edge bar, RTL mirrored; icons-only mode keeps the ring (`acdf85c`).
+- **Badge digit**: point size reduced to ~half the disc diameter (user feedback, `acdf85c`).
+- Opacity 0.3 and the disc/anchor proportions are first-pass values read off a 323×55 reference — retunable on request.
+
+### Verification
+- Clean load across all restarts (0 ERROR lines); merged partial updates + urgent still logged; live state left on the Chromium tile for approval.
+- Operational note: after a bar restart, wait ~2 s before emitting synthetic updates — the dbus-monitor match subscription takes a moment; the first batch right after a restart raced it and was missed (test-harness race, not a product bug).
+
+### Status
+8d code complete (`6747ec1`, `9e75f74`, `acdf85c` + docs). Awaiting the user's visual approval of the badge/progress look before 8e.
+
 ## Update — 2026-12-23 ~23:25 (Phase 8d DONE, commit `6747ec1` — Unity badges & progress; STOPPING for approval before 8e)
 
 > Newest section; supersedes the sections below where they conflict.
