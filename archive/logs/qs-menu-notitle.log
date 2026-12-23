@@ -1,0 +1,79 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 17:16:07.087  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 17:16:07.087  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 17:16:07.088  INFO: Saving logs to "/run/user/1000/quickshell/by-id/ge31vaohqt/log.qslog"
+2026-12-23 17:16:07.196  WARN: QSettings::value: Empty key passed
+2026-12-23 17:16:07.261 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 17:16:07.289 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 17:16:07.290  INFO: Configuration Loaded
+2026-12-23 17:16:07.294 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 17:16:07.302 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 17:16:07.302 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 17:16:07.302 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 17:16:07.302 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 17:16:07.475 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 17:16:07.476 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 17:16:07.476 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 17:16:07.789 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 17:16:53.377 DEBUG qml: [taskbar]:menu] open row 4 (Chromium, 10 item(s), 2 jump-list)
+2026-12-23 17:17:02.618 DEBUG qml: [taskbar]:menu] close
+2026-12-23 17:17:45.164 DEBUG qml: [taskbar]:action] activate org.kde.konsole.desktop
+2026-12-23 17:17:45.409 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{ddca211f-0978-4a1a-b520-c092331fb8a0}"
+2026-12-23 17:17:45.427 DEBUG qml: [taskbar]:preview] open preview row 3 (Konsole, 1 window(s))
+2026-12-23 17:17:45.703 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 84
+2026-12-23 17:17:45.741 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 7274612x2949232
+2026-12-23 17:17:45.755 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 7274612x2949232
+2026-12-23 17:17:45.782 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 17:17:45.784 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 17:17:45.965 DEBUG qml: [taskbar]:preview] close
+2026-12-23 17:17:45.965 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 17:17:45.965 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 17:17:45.965 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:17:45.966 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:17:45.971 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:18:30.642 DEBUG qml: [taskbar]:action] activate org.kde.konsole.desktop
+2026-12-23 17:18:30.862 DEBUG qml: [taskbar]:preview] card 0 created, winId: "{ddca211f-0978-4a1a-b520-c092331fb8a0}"
+2026-12-23 17:18:30.879 DEBUG qml: [taskbar]:preview] open preview row 3 (Konsole, 1 window(s))
+2026-12-23 17:18:30.993 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 87
+2026-12-23 17:18:31.093 DEBUG qml: [taskbar]:preview] card 0 video state -> Connecting size 12x12
+2026-12-23 17:18:31.095 DEBUG qml: [taskbar]:preview] card 0 video state -> Paused size 12x12
+2026-12-23 17:18:31.106 DEBUG qml: [taskbar]:preview] card 0 video state -> Streaming size 1731x644
+2026-12-23 17:18:31.108 DEBUG qml: [taskbar]:preview] card 0 video ready -> true state Streaming
+2026-12-23 17:18:31.295 DEBUG qml: [taskbar]:preview] close
+2026-12-23 17:18:31.295 DEBUG qml: [taskbar]:preview] card 0 video ready -> false state Streaming
+2026-12-23 17:18:31.295 DEBUG qml: [taskbar]:preview] card 0 nodeId -> 0
+2026-12-23 17:18:31.295 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:18:31.295 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:18:31.298 DEBUG qml: [taskbar]:preview] card 0 video state -> Unconnected size -1x-1
+2026-12-23 17:21:04.612  INFO: Reloading configuration...
+2026-12-23 17:21:04.741 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 17:21:04.743 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 17:21:04.799 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 2 | desktop: 225d25a3-6163-4abe-87ff-834db7ffb144
+2026-12-23 17:21:04.800  INFO: Configuration Loaded
+2026-12-23 17:21:04.928 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 17:21:04.928 DEBUG qml: [taskbar]:diag] row 0 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:04.928 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:04.928 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:21:04.961 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 17:21:04.961 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 17:21:04.961 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 17:21:04.961 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 17:21:05.087 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.087 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.087 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.087 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.087 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:21:05.088 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:21:05.471 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75

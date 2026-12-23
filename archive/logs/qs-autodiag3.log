@@ -1,0 +1,259 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 17:42:56.828  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 17:42:56.830  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 17:42:56.830  INFO: Saving logs to "/run/user/1000/quickshell/by-id/mp91kjphqt/log.qslog"
+2026-12-23 17:42:56.985  WARN: QSettings::value: Empty key passed
+2026-12-23 17:42:57.065 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 17:42:57.103 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 17:42:57.105  INFO: Configuration Loaded
+2026-12-23 17:42:57.109 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 17:42:57.120 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 17:42:57.120 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 17:42:57.120 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 17:42:57.120 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] DesktopService.count=0 ids=[]
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] DesktopService.count=0 ids=[]
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] DesktopService.count=0 ids=[]
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.121 DEBUG qml: [taskbar]:diag] DesktopService.count=0 ids=[]
+2026-12-23 17:42:57.317 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 17:42:57.317 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 17:42:57.317 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 17:42:57.329 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 17:42:57.632 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 17:43:01.319 DEBUG qml: [taskbar]:diag] auto-open menu on child 4
+2026-12-23 17:43:01.333 DEBUG qml: [taskbar]:menu] open row 3 (Konsole, 10 item(s), 2 jump-list)
+2026-12-23 17:43:01.335 DEBUG qml: [taskbar]:menu] diag menuOpen: box 257x260 colChildren=11 colImpl=245x248
+2026-12-23 17:43:01.335 DEBUG qml: [taskbar]:menu] diag mchild 0: MenuRow(0x7cccd84d63e0) size=245x28 impl=160x0 y=0 kind=item text='Open a New Window'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 1: MenuRow(0x7cccdb5723e0) size=245x28 impl=140x0 y=28 kind=item text='Open a New Tab'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 2: MenuRow(0x7cccd84d86e0) size=245x12 impl=0x0 y=56 kind=sep text='undefined'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 3: MenuRow(0x7cccd84d9080) size=245x28 impl=166x0 y=68 kind=item text='Move to Desktop'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 4: MenuRow(0x7cccd84d9b00) size=245x28 impl=114x0 y=96 kind=item text='Keep Above'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 5: MenuRow(0x7cccd84da4a0) size=245x28 impl=94x0 y=124 kind=item text='Minimize'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 6: MenuRow(0x7cccd84dae40) size=245x28 impl=96x0 y=152 kind=item text='Maximize'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 7: MenuRow(0x7cccd85667e0) size=245x12 impl=0x0 y=180 kind=sep text='undefined'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 8: MenuRow(0x7cccd8567180) size=245x28 impl=173x0 y=192 kind=item text='Pin to Task Manager'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 9: MenuRow(0x7cccd8567b20) size=245x28 impl=76x0 y=220 kind=item text='Close'
+2026-12-23 17:43:01.336 DEBUG qml: [taskbar]:menu] diag mchild 10: QQuickRepeater(0x7cccf89c1380) size=0x0 impl=0x0 y=0
+2026-12-23 17:43:01.976 DEBUG qml: [taskbar]:diag] auto-open submenu
+2026-12-23 17:43:01.976 DEBUG qml: [taskbar]:menu] openSubmenu tile=true
+2026-12-23 17:43:01.981 DEBUG qml: [taskbar]:menu] submenu built: 10 item(s)
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag submenuOpen: box 12x12 at (411,1000) items=10 colChildren=11 colImpl=0x0 screen=2048x1280
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 0: MenuRow(0x7cccf7208920) size=0x28 impl=203x0 vis=true y=0 kind=item text='Move To Current Desktop'
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 1: MenuRow(0x7cccf7207ea0) size=0x28 impl=123x0 vis=true y=0 kind=item text='All Desktops'
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 2: MenuRow(0x7cccd842d2c0) size=0x12 impl=0x0 vis=true y=0 kind=sep text='undefined'
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 3: MenuRow(0x7cccd842dc60) size=0x28 impl=102x0 vis=true y=0 kind=item text='Desktop 1'
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 4: MenuRow(0x7cccd842e7c0) size=0x28 impl=128x0 vis=true y=0 kind=item text='Desktop 2'
+2026-12-23 17:43:01.982 DEBUG qml: [taskbar]:menu] diag child 5: MenuRow(0x7cccd842f160) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 3'
+2026-12-23 17:43:01.983 DEBUG qml: [taskbar]:menu] diag child 6: MenuRow(0x7cccd842fb00) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 4'
+2026-12-23 17:43:01.983 DEBUG qml: [taskbar]:menu] diag child 7: MenuRow(0x7cccd84304a0) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 5'
+2026-12-23 17:43:01.983 DEBUG qml: [taskbar]:menu] diag child 8: MenuRow(0x7cccd8430e40) size=0x12 impl=0x0 vis=true y=0 kind=sep text='undefined'
+2026-12-23 17:43:01.983 DEBUG qml: [taskbar]:menu] diag child 9: MenuRow(0x7cccd84d49a0) size=0x28 impl=120x0 vis=true y=0 kind=item text='New Desktop'
+2026-12-23 17:43:01.983 DEBUG qml: [taskbar]:menu] diag child 10: QQuickRepeater(0x7cccf89c1c40) size=0x0 impl=0x0 vis=true y=0
+2026-12-23 17:43:23.475 DEBUG qml: [taskbar]:menu] close
+2026-12-23 18:01:31.289 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.dolphin vdc=false launcher=false startup=true
+2026-12-23 18:01:31.290 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:01:31.769 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:01:31.769 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.774 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:01:31.775 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.775 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.775 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:01:31.775 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:01:33.300 DEBUG qml: [taskbar]:menu] open row 5 (Dolphin, 9 item(s), 0 jump-list)
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag menuOpen: box 204x232 colChildren=10 colImpl=192x220
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 0: MenuRow(0x7cccf8a6a2c0) size=192x28 impl=147x0 y=0 kind=item text='Open New Window'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 1: MenuRow(0x7cccf8a68ce0) size=192x12 impl=0x0 y=28 kind=sep text='undefined'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 2: MenuRow(0x7cccf8a685e0) size=192x28 impl=166x0 y=40 kind=item text='Move to Desktop'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 3: MenuRow(0x7cccf8a6a640) size=192x28 impl=114x0 y=68 kind=item text='Keep Above'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 4: MenuRow(0x7cccf8a6c080) size=192x28 impl=94x0 y=96 kind=item text='Minimize'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 5: MenuRow(0x7cccdb572760) size=192x28 impl=96x0 y=124 kind=item text='Maximize'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 6: MenuRow(0x7cccdb5a4920) size=192x12 impl=0x0 y=152 kind=sep text='undefined'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 7: MenuRow(0x7cccd842d020) size=192x28 impl=173x0 y=164 kind=item text='Pin to Task Manager'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 8: MenuRow(0x7cccd842de20) size=192x28 impl=76x0 y=192 kind=item text='Close'
+2026-12-23 18:01:33.302 DEBUG qml: [taskbar]:menu] diag mchild 9: QQuickRepeater(0x7cccf89c1380) size=0x0 impl=0x0 y=0
+2026-12-23 18:01:34.193 DEBUG qml: [taskbar]:menu] openSubmenu tile=true
+2026-12-23 18:01:34.196 DEBUG qml: [taskbar]:menu] submenu built: 10 item(s)
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag submenuOpen: box 12x12 at (876,1000) items=10 colChildren=11 colImpl=0x0 screen=2048x1280
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 0: MenuRow(0x7cccf722f040) size=0x28 impl=203x0 vis=true y=0 kind=item text='Move To Current Desktop'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 1: MenuRow(0x7cccf722e860) size=0x28 impl=123x0 vis=true y=0 kind=item text='All Desktops'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 2: MenuRow(0x7cccd842f4e0) size=0x12 impl=0x0 vis=true y=0 kind=sep text='undefined'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 3: MenuRow(0x7cccd8430040) size=0x28 impl=102x0 vis=true y=0 kind=item text='Desktop 1'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 4: MenuRow(0x7cccd8430ba0) size=0x28 impl=128x0 vis=true y=0 kind=item text='Desktop 2'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 5: MenuRow(0x7cccd84d4b60) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 3'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 6: MenuRow(0x7cccd84d7c60) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 4'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 7: MenuRow(0x7cccd84d87c0) size=0x28 impl=105x0 vis=true y=0 kind=item text='Desktop 5'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 8: MenuRow(0x7cccd84d9400) size=0x12 impl=0x0 vis=true y=0 kind=sep text='undefined'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 9: MenuRow(0x7cccd84da040) size=0x28 impl=120x0 vis=true y=0 kind=item text='New Desktop'
+2026-12-23 18:01:34.197 DEBUG qml: [taskbar]:menu] diag child 10: QQuickRepeater(0x7cccf89c1c40) size=0x0 impl=0x0 vis=true y=0
+2026-12-23 18:01:40.375 DEBUG qml: [taskbar]:menu] close
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 1 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 2 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.kate vdc=false launcher=false startup=true
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:02:03.396 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] row 1 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] row 2 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.kate vdc=false launcher=false startup=true
+2026-12-23 18:02:03.397 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 1 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 2 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.kate.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 1 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 2 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.kate.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:03.946 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:02:06.274 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.275 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] row 5 app=org.kde.dolphin.desktop vdc=true launcher=false startup=false
+2026-12-23 18:02:06.276 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] row 3 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] row 4 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:03:06.466 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:06:24.752  INFO: Reloading configuration...
+2026-12-23 18:06:24.903 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 18:06:24.904 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 18:06:24.989 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 2 | desktop: 225d25a3-6163-4abe-87ff-834db7ffb144
+2026-12-23 18:06:24.993  INFO: Configuration Loaded
+2026-12-23 18:06:25.111 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:taskcount] launcherList count -> 3
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.165 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 0 app=vlc.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 1 app=org.kde.kate.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 2 app=kitty.desktop vdc=false launcher=true startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 3 app=chromium-browser.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] row 4 app=org.kde.konsole.desktop vdc=true launcher=false startup=false
+2026-12-23 18:06:25.166 DEBUG qml: [taskbar]:diag] DesktopService.count=5 ids=["b1355001-4c7a-450d-9ea6-4a1927f851a6","225d25a3-6163-4abe-87ff-834db7ffb144","5893829d-f7fe-482c-bfc5-eb0f1ab1a417","072e5177-3b75-4d1d-a5df-6abe7c2d02b4","724b0bf8-9dde-4bef-9670-787db7810aa0"]
+2026-12-23 18:06:25.579 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 18:06:29.248 DEBUG qml: [taskbar]:diag] auto-open menu on child 0
+2026-12-23 18:06:29.255 DEBUG qml: [taskbar]:menu] open row 3 (Chromium, 10 item(s), 2 jump-list)
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag menuOpen: box 257x260 colChildren=11 colImpl=174x248
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 0: MenuRow(0x7cccd85698e0) size=245x28 impl=87x28 y=0 kind=item text='New Window'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 1: MenuRow(0x7cccce58b940) size=245x28 impl=158x28 y=28 kind=item text='New Incognito Window'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 2: MenuRow(0x7cccce58ade0) size=245x12 impl=0x12 y=56 kind=sep text='undefined'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 3: MenuRow(0x7cccce589fe0) size=245x28 impl=166x28 y=68 kind=item text='Move to Desktop'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 4: MenuRow(0x7cccce5893a0) size=245x28 impl=114x28 y=96 kind=item text='Keep Above'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 5: MenuRow(0x7cccce58c2e0) size=245x28 impl=94x28 y=124 kind=item text='Minimize'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 6: MenuRow(0x7cccce58c580) size=245x28 impl=91x28 y=152 kind=item text='Restore'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 7: MenuRow(0x7cccce5883e0) size=245x12 impl=0x12 y=180 kind=sep text='undefined'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 8: MenuRow(0x7cccce587f80) size=245x28 impl=173x28 y=192 kind=item text='Pin to Task Manager'
+2026-12-23 18:06:29.260 DEBUG qml: [taskbar]:menu] diag mchild 9: MenuRow(0x7cccce58cba0) size=245x28 impl=76x28 y=220 kind=item text='Close'
+2026-12-23 18:06:29.261 DEBUG qml: [taskbar]:menu] diag mchild 10: QQuickRepeater(0x7cccd842fbe0) size=0x0 impl=0x0 y=0
+2026-12-23 18:06:29.864 DEBUG qml: [taskbar]:diag] auto-open submenu
+2026-12-23 18:06:29.864 DEBUG qml: [taskbar]:menu] openSubmenu tile=true
+2026-12-23 18:06:29.867 DEBUG qml: [taskbar]:menu] submenu built: 10 item(s)
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag submenuOpen: box 216x260 at (411,876) items=10 colChildren=11 colImpl=204x248 screen=2048x1280
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 0: MenuRow(0x7cccf8a69220) size=204x28 impl=203x28 vis=true y=0 kind=item text='Move To Current Desktop'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 1: MenuRow(0x7cccf8a69bc0) size=204x28 impl=123x28 vis=true y=28 kind=item text='All Desktops'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 2: MenuRow(0x7cccf8a6a640) size=204x12 impl=0x12 vis=true y=56 kind=sep text='undefined'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 3: MenuRow(0x7cccf8a6b280) size=204x28 impl=102x28 vis=true y=68 kind=item text='Desktop 1'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 4: MenuRow(0x7cccf8a6bde0) size=204x28 impl=128x28 vis=true y=96 kind=item text='Desktop 2'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 5: MenuRow(0x7cccf8a6c780) size=204x28 impl=105x28 vis=true y=124 kind=item text='Desktop 3'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 6: MenuRow(0x7cccf8a6d120) size=204x28 impl=105x28 vis=true y=152 kind=item text='Desktop 4'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 7: MenuRow(0x7cccf8a6dac0) size=204x28 impl=105x28 vis=true y=180 kind=item text='Desktop 5'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 8: MenuRow(0x7cccf89c1540) size=204x12 impl=0x12 vis=true y=208 kind=sep text='undefined'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 9: MenuRow(0x7cccf89c1ee0) size=204x28 impl=120x28 vis=true y=220 kind=item text='New Desktop'
+2026-12-23 18:06:29.868 DEBUG qml: [taskbar]:menu] diag child 10: QQuickRepeater(0x7cccd8430900) size=0x0 impl=0x0 vis=true y=0
+2026-12-23 18:06:48.332 DEBUG qml: [taskbar]:menu] openSubmenu tile=true
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] submenu built: 10 item(s)
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag submenuOpen: box 216x260 at (411,876) items=10 colChildren=11 colImpl=204x248 screen=2048x1280
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 0: MenuRow(0x7cccf8a69220) size=204x28 impl=203x28 vis=true y=0 kind=item text='Move To Current Desktop'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 1: MenuRow(0x7cccf8a69bc0) size=204x28 impl=123x28 vis=true y=28 kind=item text='All Desktops'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 2: MenuRow(0x7cccf8a6a640) size=204x12 impl=0x12 vis=true y=56 kind=sep text='undefined'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 3: MenuRow(0x7cccf8a6b280) size=204x28 impl=102x28 vis=true y=68 kind=item text='Desktop 1'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 4: MenuRow(0x7cccf8a6bde0) size=204x28 impl=128x28 vis=true y=96 kind=item text='Desktop 2'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 5: MenuRow(0x7cccf8a6c780) size=204x28 impl=105x28 vis=true y=124 kind=item text='Desktop 3'
+2026-12-23 18:06:48.333 DEBUG qml: [taskbar]:menu] diag child 6: MenuRow(0x7cccf8a6d120) size=204x28 impl=105x28 vis=true y=152 kind=item text='Desktop 4'
+2026-12-23 18:06:48.334 DEBUG qml: [taskbar]:menu] diag child 7: MenuRow(0x7cccf8a6dac0) size=204x28 impl=105x28 vis=true y=180 kind=item text='Desktop 5'
+2026-12-23 18:06:48.334 DEBUG qml: [taskbar]:menu] diag child 8: MenuRow(0x7cccf89c1540) size=204x12 impl=0x12 vis=true y=208 kind=sep text='undefined'
+2026-12-23 18:06:48.334 DEBUG qml: [taskbar]:menu] diag child 9: MenuRow(0x7cccf89c1ee0) size=204x28 impl=120x28 vis=true y=220 kind=item text='New Desktop'
+2026-12-23 18:06:48.334 DEBUG qml: [taskbar]:menu] diag child 10: QQuickRepeater(0x7cccd8430900) size=0x0 impl=0x0 vis=true y=0
