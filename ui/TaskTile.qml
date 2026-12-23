@@ -91,12 +91,23 @@ Item {
     // Full taskbar height — no top/bottom inset (user request 2026-12-22).
     height: Config.thickness
 
+    // True while this tile's context menu is open (the controller keeps the
+    // originating tile until close()).
+    readonly property bool menuOpenHere: taskbar !== null
+        && taskbar.menuController !== null
+        && taskbar.menuController.open
+        && taskbar.menuController.tile === tile
+
     // Background: active / inactive colours from config (user-set).
-    // Sharp rectangle — no border radius.
+    // Sharp rectangle — no border radius. While this tile's context menu
+    // is open the background is a brighter version of the tile colour
+    // (user request 2026-12-23); it persists until the menu closes.
     Rectangle {
         id: bg
         anchors.fill: parent
-        color: tile.isActive ? Config.activeTileColor : Config.inactiveTileColor
+        readonly property color baseColor: tile.isActive ? Config.activeTileColor
+                                                         : Config.inactiveTileColor
+        color: tile.menuOpenHere ? Qt.lighter(baseColor, 1.15) : baseColor
         // Pinned launcher tiles render with no background (user request
         // 2026-12-22): icon only, straight on the desktop.
         visible: !tile.isLauncher
@@ -280,9 +291,20 @@ Item {
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
-        // Phase 3 stopgap: right-click toggles this tile's pin state. The full
-        // context menu (Pin/Unpin + window actions) arrives in Phase 6.
-        onTapped: Actions.togglePin(index, model)
+        // Phase 6 (spec §7.6): right-click opens the context menu (stock
+        // Task.qml: right-button -> showContextMenu). The Phase 3 pin
+        // stopgap is superseded by the menu's Pin/Unpin item.
+        onTapped: {
+            const bar = tile.taskbar
+            if (bar === null || bar.menuController === null) return
+            // Stock: hideImmediately() before showing the menu. This also
+            // cancels any pending open from the hover buffer
+            // (previewWindowDelayMs): hide() stops the open timer and clears
+            // pendingTile, so the preview can never pop up afterwards while
+            // the pointer stays on this tile (user request, 2026-12-23).
+            if (bar.previewController !== null) bar.previewController.hide()
+            bar.menuController.openFor(tile)
+        }
     }
 
     // --- Drag & drop (Phase 3b; spec §7.12; stock Task.qml DragHandler) ---
@@ -323,6 +345,9 @@ Item {
             // Phase 4: never leave the popup pointing at a dead tile.
             const ctrl = tile.taskbar.previewController
             if (ctrl !== null && ctrl.activeTile === tile) ctrl.hide()
+            // Phase 6: never leave the context menu pointing at a dead tile.
+            const mc = tile.taskbar.menuController
+            if (mc !== null && mc.open && mc.tile === tile) mc.close()
         }
     }
 }

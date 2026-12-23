@@ -28,6 +28,7 @@
   "wheelReverse": false,
   "showTooltips": true,
   "previewDelayMs": 250,
+  "previewWindowDelayMs": 800,
   "previewCloseDelayMs": 200,
   "peekOnHover": true,
   "showMediaControls": true,

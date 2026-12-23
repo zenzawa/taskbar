@@ -19,6 +19,10 @@ Item {
     // through their `taskbar` reference; null until shell.qml wires it.
     property var previewController: null
 
+    // Phase 6: the per-screen context-menu controller (shell.qml). Tiles
+    // open it on right-click through their `taskbar` reference.
+    property var menuController: null
+
     readonly property string internalMime: "application/x-com-github-zenzawa-taskbar-task"
 
     // --- drag state (stock main.qml / MouseHandler.qml parity) ---

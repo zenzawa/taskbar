@@ -61,4 +61,16 @@ Singleton {
         if (e && e.name) return e.name
         return stripDesktopSuffix(appId)
     }
+
+    // Jump-list actions of the desktop entry (Phase 6; stock ContextMenu.qml
+    // loadDynamicLaunchActions -> KService::serviceByDesktopPath ->
+    // service->actions()). Returns an empty list when no entry is known
+    // (cold scan, unknown app). NOTE: stock skips actions flagged NoDisplay;
+    // Quickshell's DesktopAction exposes no such flag, so whatever filtering
+    // the scanner does is out of our hands (REPORT.md).
+    function jumpActionsFor(appId) {
+        const e = entryFor(appId)
+        if (e === null || e === undefined || e.actions === undefined) return []
+        return e.actions
+    }
 }

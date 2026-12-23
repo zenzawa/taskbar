@@ -179,6 +179,44 @@ Singleton {
         }
     }
 
+    // --- Context-menu dispatch (Phase 6; spec §7.6/§7.13) ---
+    // Every menu item carries an actionId; this is the single resolution
+    // point, so gestures, menu, keyboard and IPC all share these impls
+    // (§7.13). `payload` carries item-specific data (a desktop index for
+    // moveToDesktop, the DesktopAction itself for jump-list items).
+    function menuAction(actionId, payload, tile) {
+        if (tile === null || tile === undefined) return
+        const row = tile.rowIndex
+        switch (actionId) {
+            case "newInstance":       TaskService.newInstance(row); break
+            case "bringToCurrent":    TaskService.bringToCurrentDesktop(row); break
+            case "moveToDesktop":     TaskService.moveToDesktop(row, [DesktopService.desktopIds[payload]]); break
+            case "moveToAllDesktops": TaskService.moveToAllDesktops(row); break
+            case "newDesktop":        TaskService.newDesktop(row); break
+            case "toggleKeepAbove":   TaskService.toggleKeepAbove(row); break
+            case "toggleMinimize":    TaskService.toggleMinimized(row); break
+            case "toggleMaximize":    TaskService.toggleMaximized(row); break
+            case "pin":
+            case "unpin":             togglePin(row, tile.taskModel); break
+            case "close":             TaskService.close(row); break
+            case "desktopAction":     runDesktopAction(payload); break
+            default:
+                Log.warn("actions", "menuAction: unknown actionId '" + actionId + "'")
+        }
+    }
+
+    // Run a .desktop jump-list action (stock: KIO::ApplicationLauncherJob on
+    // the KServiceAction; Quickshell: DesktopAction::execute()).
+    function runDesktopAction(action) {
+        if (action === null || action === undefined) return
+        Log.log("actions", "jump-list action: " + action.name + " [" + action.id + "]")
+        try {
+            action.execute()
+        } catch (e) {
+            Log.warn("actions", "desktop action execute failed: " + e)
+        }
+    }
+
     // Resolve the libtaskmanager launcher url for a tile. Prefers the model's
     // LauncherUrlWithoutIcon role (spec §7.5); falls back to deriving it from
     // AppId ("applications:<id>").

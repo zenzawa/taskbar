@@ -83,6 +83,7 @@ ShellRoot {
                     id: taskbarRoot
                     anchors.fill: parent
                     previewController: screenPreview
+                    menuController: screenMenu
                 }
             }
 
@@ -97,6 +98,18 @@ ShellRoot {
             }
             PreviewPopup {
                 controller: screenPreview
+            }
+            // Phase 6 (spec §7.6): per-screen context menu. The controller
+            // holds the open state + item snapshot; the surface is a
+            // full-screen modal layer-shell window that exists only while
+            // the menu is open.
+            MenuController {
+                id: screenMenu
+                screen: modelData
+                anchorItem: taskbarRoot
+            }
+            TaskContextMenu {
+                controller: screenMenu
             }
         }
     }

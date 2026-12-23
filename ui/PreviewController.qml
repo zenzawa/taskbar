@@ -12,6 +12,11 @@ import qs.core
 //     with the platform tooltip delay; we reproduce the behaviour with
 //     explicit timers (open Config.previewDelayMs, close
 //     Config.previewCloseDelayMs) because Quickshell has no tooltip type.
+//   - divergence (user request, 2026-12-23): window-task tiles wait
+//     Config.previewWindowDelayMs before the popup appears, giving time
+//     to right-click without the card stealing the moment; a right-click
+//     cancels the pending open entirely (TaskTile hides immediately).
+//     Launcher text tooltips keep the snappy delay.
 //   - moving tile->popup must never close; tile->tile switches content
 //     without close/open flicker (the popup surface stays visible).
 QtObject {
@@ -89,6 +94,15 @@ QtObject {
                 ctrl.hide()
             }
         } else {
+            // Per-tile open delay: window tasks get the user-requested buffer
+            // (previewWindowDelayMs); launchers (text tooltip only) stay
+            // snappy. A right-click
+            // during the buffer calls hide(), which stops this timer and
+            // clears pendingTile, so the popup can never appear afterwards
+            // while the pointer stays on the tile.
+            ctrl.openTimer.interval = tile.isLauncher
+                ? Config.previewDelayMs
+                : Config.previewWindowDelayMs
             ctrl.openTimer.restart()
         }
     }

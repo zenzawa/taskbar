@@ -35,7 +35,9 @@ Singleton {
         activity: DesktopService.currentActivity
         launcherList: PinStore.launchers      // Phase 3: pins (ADR-4, §7.5)
 
-        onCountChanged: Log.log("taskcount", "count -> " + count)
+        onCountChanged: {
+            Log.log("taskcount", "count -> " + count)
+        }
         onLauncherListChanged: Log.log("taskcount", "launcherList count -> " + launcherList.length)
     }
 
@@ -88,6 +90,27 @@ Singleton {
         const i = toIndex(index)
         Log.log("action", "toggleGrouping " + describe(i))
         model.requestToggleGrouping(i)
+    }
+
+    // --- Window-state toggles + desktop creation (Phase 6 menu; §7.6) ---
+    function toggleKeepAbove(index) {
+        const i = toIndex(index)
+        Log.log("action", "toggleKeepAbove " + describe(i))
+        model.requestToggleKeepAbove(i)
+    }
+    function toggleMaximized(index) {
+        const i = toIndex(index)
+        Log.log("action", "toggleMaximized " + describe(i))
+        model.requestToggleMaximized(i)
+    }
+    // "New Desktop" (§7.6 Move-to-Desktop submenu). Stock passes the task's
+    // QModelIndex to requestNewVirtualDesktop (ContextMenu.qml); the exact
+    // semantics (create + move the window?) are verified in the Phase 6
+    // live test.
+    function newDesktop(index) {
+        const i = toIndex(index)
+        Log.log("action", "newDesktop " + describe(i))
+        model.requestNewVirtualDesktop(i)
     }
 
     // --- Virtual desktop moves (Phase 5; spec §5.2 moveToDesktop, §7.6/§7.7) ---

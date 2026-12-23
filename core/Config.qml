@@ -74,6 +74,13 @@ Singleton {
 
             property bool showTooltips: true
             property int previewDelayMs: 250
+            // User-requested hover buffer (2026-12-23): window-task previews
+            // wait this long before popping up, so there is time to perform
+            // other actions (notably right-click -> context menu) without the
+            // card appearing. A right-click cancels the pending open outright
+            // (TaskTile right-tap -> PreviewController.hide()). Launcher text
+            // tooltips keep the snappy previewDelayMs.
+            property int previewWindowDelayMs: 800
             property int previewCloseDelayMs: 200
             property bool peekOnHover: true
             property bool showMediaControls: true
@@ -133,6 +140,7 @@ Singleton {
 
     property bool showTooltips: cfg.showTooltips
     property int previewDelayMs: cfg.previewDelayMs
+    property int previewWindowDelayMs: cfg.previewWindowDelayMs
     property int previewCloseDelayMs: cfg.previewCloseDelayMs
     property bool peekOnHover: cfg.peekOnHover
     property bool showMediaControls: cfg.showMediaControls
