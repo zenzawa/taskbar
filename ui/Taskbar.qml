@@ -50,6 +50,8 @@ Item {
     property bool dragMovedLauncher: false // a launcher row moved during this drag
     property Item hoveredItem: null        // tile under the cursor (drop target)
     property Item ignoredItem: null        // anti-thrash guard (stock MouseHandler)
+    property var dragGrabResult: null      // keep QQuickItemGrabResult alive for the drag
+    property int dragSeq: 0                // drops stale async grab callbacks
 
     ListView {
         id: list
@@ -86,16 +88,22 @@ Item {
                 duration: 150; easing.type: Easing.InQuad
             }
         }
+        // displaced/move also settle animOpacity back to 1: an interrupted
+        // add fade (window opened/closed mid-reorder) would otherwise leave
+        // the tile stuck semi-transparent — Qt never completes an animation
+        // another transition interrupted.
         displaced: Transition {
             ParallelAnimation {
                 NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
                 NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "animOpacity"; to: 1; duration: 150; easing.type: Easing.OutQuad }
             }
         }
         move: Transition {
             ParallelAnimation {
                 NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
                 NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "animOpacity"; to: 1; duration: 150; easing.type: Easing.OutQuad }
             }
         }
     }
@@ -145,6 +153,9 @@ Item {
         height: 0
         Drag.dragType: Drag.Automatic
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
+        // Centre the ghost on the cursor (icon centre); the default hotSpot
+        // (0, 0) pinned the ghost's top-left corner to the pointer.
+        Drag.hotSpot: Qt.point(Config.iconSize / 2, Config.iconSize / 2)
         Drag.onDragFinished: (dropAction) => bar.finishDrag()
     }
 
@@ -159,39 +170,53 @@ Item {
 
     function beginDrag(tile) {
         dragMovedLauncher = false
+        const seq = ++dragSeq
         const mime = {}
         mime[bar.internalMime] = "1"
+        const t0 = Date.now()
         const start = (result) => {
-            // BUG 466675: grabToImage is async — the gesture may be over by
-            // the time the snapshot arrives.
-            if (!tile.dragActive) return
+            // BUG 466675: grabToImage is async — the gesture may be over or
+            // superseded by a new drag before the snapshot arrives.
+            if (seq !== dragSeq || !tile.dragActive) return
+            Log.log("drag", "grab done in " + (Date.now() - t0) +
+                     "ms url=" + !!(result && result.url))
+            dragGrabResult = result || null
             dragSource = tile
             dragHelper.Drag.mimeData = mime
-            if (result && result.url) dragHelper.Drag.imageSource = result.url
+            dragHelper.Drag.imageSource = (result && result.url) ? result.url : ""
             dragHelper.Drag.active = true
         }
         Log.log("drag", "drag start: " + (tile.isLauncher ? "launcher" : "window") +
                  " row " + tile.rowIndex)
-        if (!tile.iconItem.grabToImage(start)) {
+        // targetSize pins the snapshot to the icon's logical size — without
+        // it the grab renders at device pixels (40px @1.25) and QQuickDrag
+        // scales the ghost up, so it looked stretched.
+        if (!tile.iconItem.grabToImage(start, Qt.size(Config.iconSize, Config.iconSize))) {
+            Log.log("drag", "grabToImage returned false")
             // Snapshot unavailable (e.g. icon not rendered yet): drag without
-            // an image.
+            // an image. Clear any stale ghost first.
+            dragGrabResult = null
             dragSource = tile
             dragHelper.Drag.mimeData = mime
+            dragHelper.Drag.imageSource = ""
             dragHelper.Drag.active = true
         }
     }
 
     function endDrag(tile) {
-        // Gesture ended. If the async grab never completed, dragSource was
-        // never set (the dragActive guard drops it) — nothing to do. If a
-        // drag is running, QQuickDrag owns its lifecycle and onDragFinished
-        // calls finishDrag(); only an orphaned dragSource (set but no active
-        // drag) is cleared here.
-        if (dragSource === tile && !dragHelper.Drag.active) {
-            dragSource = null
-            dragMovedLauncher = false
+        // On Wayland, QQuickDrag cancels DragHandler once the DND grab starts
+        // (DragHandler.active flips false while the drag is running), so this
+        // fires mid-drag. Never wipe imageSource or dragGrabResult while
+        // Drag.active is true — QQuickDrag is still loading the ghost pixmap;
+        // finishDrag() owns cleanup for active drags.
+        if (!dragHelper.Drag.active) {
+            if (dragSource === tile) {
+                dragSource = null
+                dragMovedLauncher = false
+            }
+            dragHelper.Drag.imageSource = ""
+            dragGrabResult = null
         }
-        dragHelper.Drag.imageSource = ""
     }
 
     function finishDrag() {
@@ -204,6 +229,8 @@ Item {
         hoveredItem = null
         ignoredItem = null
         ignoreTimer.stop()
+        dragHelper.Drag.imageSource = ""
+        dragGrabResult = null
     }
 
     // The delegate under point (x, y) in dropArea coordinates, or null.
@@ -218,6 +245,7 @@ Item {
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (!it.width || !it.height) continue
+            if (it.rowIndex === undefined) continue   // non-delegate child hygiene
             const a = it.mapToItem(bar, 0, 0)
             const b = it.mapToItem(bar, it.width, it.height)
             const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x)
@@ -239,16 +267,15 @@ Item {
                 return
             }
 
-            // Stock anti-thrash (mixed launcher/window mode only): after
-            // moving a small launcher across a large window tile, the tile
-            // naturally shifts under the cursor — don't retarget it for
-            // 750ms. Separate-launcher mode (ours) needs no guard.
-            if (!Config.separateLaunchers
-                    && bar.dragSource && bar.dragSource.isLauncher
-                    && !above.isLauncher
-                    && above === bar.ignoredItem) {
+            // Anti-thrash guard for all drags: during the 150ms move/displaced
+            // slides (and when dragging a narrow window tile across a wider
+            // one), the displaced tile remains under the cursor after move()
+            // — retargeting it mid-slide ping-pongs the swap back and forth
+            // (the flicker reported 2026-12-23). Ignore it until the cursor
+            // moves onto a different tile or ignoreTimer expires.
+            if (bar.dragSource && above === bar.ignoredItem) {
                 return
-            } else {
+            } else if (above !== bar.ignoredItem) {
                 bar.ignoredItem = null
             }
 
