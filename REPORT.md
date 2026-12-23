@@ -4,6 +4,65 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~19:55 (Phase 7 CLOSED — drag-reorder glitch fixed & user-verified)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### The glitch report
+User confirmed Phase 7 perfect except: *"the slide on drag animation sometimes
+glitches"* — flicker/flash + wrong drag ghost (lag/stretch/stale), dragging
+**window** tiles. Brief written for lead-dev review:
+`BRIEF-drag-slide-glitch.md` (commit `abd8c25`); lead dev found the primary
+causes (my brief's H1 settle-fix was approved as a secondary measure; H2's
+pre-cache option (b) was rejected in favour of lifecycle fixes + latency logs).
+
+### Root causes (lead-dev diagnosis) & fixes (`612246f`, all in `ui/Taskbar.qml`)
+1. **Ping-pong thrash (the flicker)**: the stock anti-thrash `ignoredItem` guard
+   was disabled for `separateLaunchers` mode and window tiles. With the new
+   150 ms slides, the displaced tile is still sliding under the cursor right
+   after `move()`, and a narrow window tile dragged across a wider one leaves
+   the cursor inside the wider tile even after the slide — `tileAt()` re-hit
+   the same neighbour and swapped back and forth. **Fix**: guard now applies to
+   all drags (ignore last target until cursor lands elsewhere or the 750 ms
+   `ignoreTimer` expires). Why only window tiles: launchers are identical 48px
+   squares; window tiles have variable widths.
+2. **Ghost wiped mid-drag**: on Wayland `QQuickDrag` cancels `DragHandler` when
+   the DND grab starts, so `endDrag()` fired *while the drag ran* and cleared
+   `imageSource` as QQuickDrag was loading the pixmap. **Fix**: `endDrag` only
+   cleans up when `Drag.active` is false; `finishDrag()` owns active-drag
+   cleanup.
+3. **Ghost quality**: the `QQuickItemGrabResult` was never retained (GC could
+   destroy the backing grab mid-drag), `grabToImage` omitted `targetSize`
+   (device-pixel grabs at 1.25× made the ghost look stretched), `Drag.hotSpot`
+   defaulted to (0,0) top-left pin, and the grab-failure fallback never cleared
+   a stale `imageSource`. **Fix**: result retained in `dragGrabResult` +
+   generation tag `dragSeq` drops stale async callbacks; explicit
+   `Qt.size(Config.iconSize, …)` target; hotSpot = icon centre; fallback clears
+   the image. **No pre-cached snapshot** (lead-dev decision).
+4. **Secondary (my H1, approved)**: `displaced`/`move` transitions now also
+   settle `animOpacity → 1` — an interrupted add fade can no longer leave a
+   tile stuck semi-transparent. Plus `tileAt()` skips non-delegate children.
+
+### Verification (user + log `archive/logs/qs-dragfix.log`)
+- User: *"yes it is fixed now."*
+- Log: three drags of window rows 4/5 — each crossing produced exactly one
+  clean `move row X -> Y` (no sub-ms ping-pong bursts); wiggle test across the
+  same neighbour stayed one-move-per-crossing.
+- Grab latency: 11 ms / **380 ms** / 4 ms, all `url=true`, zero failures →
+  retry-on-failure not needed. The 380 ms is the **cold first drag after
+  startup** (icon/render warm-up); warm drags are 4–11 ms. If cold latency
+  ever bothers the user, revisit — but the lead dev rejected the cache.
+- Zero QML errors. Bar: **PID 92212**, log `/tmp/qs-dragfix.log`.
+- Lead-dev tuning note (not needed per user feedback): if the 750 ms guard
+  feels sticky when wiggling across the *same* neighbour, drop `ignoreTimer`
+  to ~250–350 ms (just above the 150 ms slide).
+
+### Phase 7 status: CLOSED
+All six features (IPC, vertical edges, animations, per-screen models, geometry
+publish, pager) plus this glitch fix are committed and verified. Remaining
+work: **Phase 8** (tile-width animation + reduced motion) and **Phase 9**
+(install/doctor + docs) — both awaiting the user's go-ahead.
+
 ## Update — 2026-12-23 ~19:25 (Phase 7 COMPLETE — IPC, vertical edges, animations, per-screen models, geometry publish, pager)
 
 > Newest section; supersedes the sections below where they conflict.
