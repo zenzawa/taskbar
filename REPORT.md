@@ -4,6 +4,52 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~02:36 (context-menu submenu vanish bug — FIXED; commit `4dda385`)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User-reported bug: "the sub menu disappears in the mid way of me selecting the action in the sub menu for like move
+desktops or more actions" — the submenu opened correctly but closed while the pointer travelled from the parent row
+to an item inside it; worst on tall panels ("Move to Desktop" ≈260 px, "More" ≈170 px). Full analysis + lead-dev
+Q&A: [BRIEF-submenu-vanish-bug.md](BRIEF-submenu-vanish-bug.md) (now marked resolved).
+
+**Root causes (lead-dev review confirmed all):**
+1. **Uncovered corridor**: the ~10 px strip between the menu and submenu rects (`menuPad` 6 + `gap` 4) belonged to
+   no hover area. Leaving the parent row armed the 300 ms hide timer; slow/diagonal traverses toward items far from
+   the parent row's y (top items of tall panels) outlasted it → submenu closed under the cursor. This hide path had
+   never been mouse-tested (Phase-6 carry-over item).
+2. **Qt 6 `MouseArea` hover is topmost-consumption, not containment**: `subBgMouse`'s hoverEnabled MouseArea fired
+   `onExited` whenever a child row MouseArea took the cursor → unconditional `hideTimer.restart()` while the pointer
+   sat on a submenu row (spurious closes crossing enabled rows, disabled rows, separators). Hover tracking there was
+   redundant anyway — `HoverHandler` (`blocking:false`, Qt ≥6.3) stays hovered across the whole rect regardless of
+   child MouseAreas.
+3. **Latent phantom-open**: `submenuEnterTimer` was never cancelled when the pointer left a parent row before the
+   250 ms fired (quick sweep → late, misplaced submenu pop).
+
+**Fix (`4dda385`, ui/TaskContextMenu.qml only):**
+- Invisible **hover corridor** (`hoverBridge`): spans menuPad+gap plus ~3 px seam overlap into both rects,
+  flip-aware; enter cancels the hide timer, exit arms only via the central policy. Z-order above shield, below
+  menuRoot/subMenu → padding clicks still swallow on menuBg, true gap clicks close (shield parity).
+- **`armHideIfOutside()`** central hide policy: every hover exit re-checks `subHover.hovered` /
+  `bridgeArea.containsMouse` before restarting — order-independent.
+- `subBgMouse` reduced to click-swallow only (hoverEnabled removed).
+- `MenuRow.inSubmenu` flag: submenu rows cancel the hide timer on enter and never arm it on exit; re-entering the
+  open parent row no longer rebuilds the submenu; settling on a sibling main-menu row still closes after 300 ms.
+- Enter timer cancelled when leaving a parent row pre-fire / moving onto non-submenu rows (phantom-open fix).
+- Diagnostic logs added during diagnosis (TEMP-DIAG hover transitions + hide-timer warn) stripped before commit;
+  MenuController.qml ended byte-identical to its pre-bug state.
+
+**Verification**: user live mouse test (just before this update) confirmed the reported repro is fixed; post-cleanup
+restart clean (0 ERROR, 0 binding loops; only the pre-existing Qt `QSettings::value: Empty key` WARN). **Caveat for
+next login**: during the user's test one diagnostic line (`mouse.x` in the parent-row-exit handler) threw a
+ReferenceError — QML aborts the rest of that handler, so hide-timer arming on *parent-row exit* was silently dead.
+The confirmed repro does not depend on that path, and stripping the diagnostics restores it as designed; re-check
+negative test #5 (settle on a sibling row → submenu closes after ~300 ms) and the quick-sweep phantom-open at next
+login.
+
+**Docs**: README gotchas gained two general Qt Quick facts (topmost-consumption hover delivery; `mouse` is not an
+identifier in hover-transition handlers).
+
 ## Update — 2026-12-24 ~02:10 (Phase 8f hover-peek REMOVED per user request; revert `df795e7`)
 
 > Newest section; supersedes the sections below where they conflict.

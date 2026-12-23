@@ -143,6 +143,16 @@ installed 0.3.0). Runtime-verified items marked ✓.
   optional"), but external D-Bus consumers proven in the wild (stock KDE)
   use the bare form — normalize when talking to them. PreviewCard /
   ScreencastingRequest handle the braces internally; don't strip there. ✓
+- **Qt 6 `MouseArea` hover delivery**: **topmost-consumption**, not containment —
+  when the cursor moves onto a nested hoverEnabled MouseArea, an ancestor's
+  `onExited` fires (`containsMouse` flips false). Don't stack hover trackers
+  assuming containment (lead-dev review + live diagnosis 2026-12-24; corroborated
+  by the submenu-vanish fix `4dda385`). **GOTCHA**: `mouse` is NOT an identifier
+  inside hover-transition handlers (`onEntered`/`onExited`) — reading `mouse.x`
+  there throws ReferenceError and aborts the rest of the handler body; coordinates
+  exist only in event-bearing handlers via the arrow-parameter form
+  (`onPositionChanged: (mouse) => ...`, see PreviewCard). ✓ (ReferenceError
+  observed live during diagnosis).
 
 ## Phase 0 carry-forward notes (still relevant)
 
