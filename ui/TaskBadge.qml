@@ -7,8 +7,8 @@ import qs.core
 // mode. Fills the tile (anchors.fill at the use site); children are purely
 // decorative — no mouse handling.
 //
-// Badge look follows the user's reference image (2026-12-23): white disc with
-// a dark digit straddling the icon corner. Progress = translucent accent fill
+// Badge look follows the user's reference image (2026-12-23): grey disc with
+// a dark regular-weight digit straddling the icon corner. Progress = translucent accent fill
 // over part of the tile background (user-confirmed same day), replacing the
 // earlier 2px bottom bar; icons-only mode keeps the ring.
 Item {
@@ -23,6 +23,10 @@ Item {
     // the mirrored anchor in (FR-23 handled at the use site).
     property real badgeCenterX: parent.width - 10
     property real badgeCenterY: 8
+    // Vertical ink compensation for the digit inside the disc (the font's
+    // line box is not optically centred on glyph ink). Tunable; sign flips
+    // with one edit if the digit reads low/high.
+    property real digitNudgeY: 1
 
     // Progress — background fill: the filled fraction of the tile width tints
     // the tile in translucent accent (sweeps left→right; RTL mirrored).
@@ -49,16 +53,17 @@ Item {
         width: d
         height: d
         radius: d / 2
-        color: "#ffffff"
+        color: "#9e9e9e"   // grey disc per reference (user-directed)
         x: root.badgeCenterX - d / 2
         y: root.badgeCenterY - d / 2
         Text {
             id: pillText
             anchors.centerIn: parent
+            verticalCenterOffset: root.digitNudgeY
             text: root.count > 99 ? "99+" : String(root.count)
             color: "#1b1b1d"
             font.family: Theme.fontFamily
-            font.bold: true
+            font.bold: false
             // Digit size inside the disc (user-tuned 2026-12-23): ~half the
             // disc diameter, minus another point for "99+".
             font.pointSize: root.count > 99 ? Math.max(6, pill.d - 8)
