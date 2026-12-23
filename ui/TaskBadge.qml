@@ -59,7 +59,7 @@ Item {
         Text {
             id: pillText
             anchors.centerIn: parent
-            verticalCenterOffset: root.digitNudgeY
+            anchors.verticalCenterOffset: root.digitNudgeY
             text: root.count > 99 ? "99+" : String(root.count)
             color: "#1b1b1d"
             font.family: Theme.fontFamily
