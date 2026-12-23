@@ -4,6 +4,18 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~13:15 (Phase 5 CLOSED; other-desktop windows hidden per user choice; Phase 6 starting)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Phase 5 — CLOSED
+- User asked why window tiles don't disappear on desktop switch → explained the §7.7 default (`showOnlyCurrentDesktop: false` = other-desktop windows stay visible). User chose **hide** → `config.json` now `"showOnlyCurrentDesktop": true` (commit `298d750`), live-reload verified: switch Desktop 2→1 dropped count 5→3 (3 launchers remained), switch back restored 3→5. Code default in `Config.qml` stays `false` (spec-compliant "stock default is show all"); the user preference lives in config.json.
+- Full Phase 5 scope re-checked against spec §10: DesktopService ✅ · filterByVirtualDesktop ✅ (live-verified) · activity filter ✅ wired (`filterByActivity: Config.showOnlyCurrentActivity` + `activity` binding + §7.9 key, default off — not exercised; needs real KDE activities; same libtaskmanager filter mechanism as desktops, proven) · move funnels ✅ (menu UI = Phase 6) · cross-desktop activation ✅ (FR-6 harness) · optional dimming ✅.
+- Exit criteria: external desktop changes (shortcut / pager / KWin's own menu) all converge on the same `VirtualDesktopManager` state verified via busctl; the bar reacts immediately through `VirtualDesktopInfo` change signals (no polling). The "by menu" path's backend (`DesktopService.switchTo` → `KWinBridge`) is built and verified; its UI is Phase 6. Stretch pager component not built (optional).
+
+### Phase 6 starting (spec §10): Context menu and jump lists
+Scope: `TaskContextMenu`, `AppInfo` with `DesktopEntries` actions, full action set per §7.6 with disabled-state logic. *Exit:* parity with the stock menu for Dolphin, Firefox and a Konsole group.
+
 ## Update — 2026-12-23 ~13:10 (Phase 5: virtual desktop + activity sync — code complete, mechanically verified, committed)
 
 > Newest section; supersedes the sections below where they conflict.
