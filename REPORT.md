@@ -4,6 +4,25 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~01:28 (Phase 8e visual sign-off + cleanup; commits `748c392`, `c155819`)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **User visual sign-off**: media card confirmed "perfect" after two follow-up fixes — title-column width bound to the
+  stable card width (`748c392`; a Row child of Column has no auto width, so the old `parent.width` binding collapsed the
+  text column to 0 and hid the title), then title un-bolded per user follow-up (`c155819`).
+- **Cleanup performed**: synthetic harnesses stopped (`mpris-emitter`, `badge-emitter`) and removed from /tmp along with
+  their binaries, the badge fifo (`be-in`), the chromium test profile log, and all stale phase logs; bar restarted in a
+  clean state with 0 load errors. No repo code referenced the fifo (verified by grep before removal).
+- **Post-cleanup media path**: with only the real MPRIS session on the bus, `mediaFor(chromium, Chromium)` matches it via
+  the identity fallback (`identity=Chromium entry=chromium-browser title="I'm Sorry for Starting This"`), so the hovered
+  chromium tile's card shows the user's actual track. The entry-key gap (`chromium-browser` vs tile AppId `chromium`)
+  remains a documented open point; the identity fallback covers this machine's case.
+- **8e status**: service layer + UI implemented and verified (glyph state/mute round-trips, media card layout, seekable
+  bar via writable `position`, probe-backed evidence); user visual sign-off obtained. Native-player coverage is
+  documented as unavailable on this machine (browser session used instead).
+- **Next gate**: 8f (peek) remains hard-gated on explicit user approval per §10 order; 8g follows after 8f.
+
 ## Update — 2026-12-24 ~01:10 (Phase 8e visual revision + seek-bar fix, commit `08798da`)
 
 > Newest section; supersedes the sections below where they conflict.
