@@ -59,10 +59,10 @@ Item {
             color: "#1b1b1d"
             font.family: Theme.fontFamily
             font.bold: true
-            // Smaller digits inside the disc (user feedback 2026-12-23):
-            // ~half the disc diameter, minus another point for "99+".
-            font.pointSize: root.count > 99 ? Math.max(6, pill.d - 9)
-                                            : Math.max(7, pill.d - 8)
+            // Digit size inside the disc (user-tuned 2026-12-23): ~half the
+            // disc diameter, minus another point for "99+".
+            font.pointSize: root.count > 99 ? Math.max(6, pill.d - 8)
+                                            : Math.max(7, pill.d - 7)
         }
     }
 
