@@ -44,10 +44,15 @@ Item {
 
         Row {
             spacing: 8
+            // Explicit width: a Row child of Column is not auto-sized, and the
+            // text column below binds against stable widths (user report
+            // 2026-12-24: title invisible after layout revision — parent.width
+            // resolved to the Row's default 0).
+            width: parent.width
 
             // Text block: bold title with the description beneath it.
             Column {
-                width: Math.max(0, parent.width - (3 * mediaCard.buttonSize
+                width: Math.max(0, mediaCard.width - (3 * mediaCard.buttonSize
                          + 2 * mediaCard.buttonSpacing) - 8)
                 spacing: 2
                 Text {
