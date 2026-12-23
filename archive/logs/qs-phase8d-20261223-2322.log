@@ -1,0 +1,87 @@
+=== bar run log (snapshot 2026-12-23 23:22:00 JST) ===
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 23:14:45.168  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 23:14:45.168  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 23:14:45.169  INFO: Saving logs to "/run/user/1000/quickshell/by-id/7z51lw4iqt/log.qslog"
+2026-12-23 23:14:45.275  WARN: QSettings::value: Empty key passed
+2026-12-23 23:14:45.354 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 23:14:45.354 DEBUG qml: [taskbar]:layout] stripes=1 grid=false tileW=40 crossH=48 fillExtra=0
+2026-12-23 23:14:45.380 DEBUG qml: [taskbar]:ipc] IPC target 'taskbar' ready
+2026-12-23 23:14:45.381 DEBUG qml: [taskbar]:ipc] bar registered (1 total)
+2026-12-23 23:14:45.381 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 23:14:45.383  INFO: Configuration Loaded
+2026-12-23 23:14:45.387 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 23:14:45.391 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 23:14:45.392 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 23:14:45.392 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 23:14:45.392 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 23:14:45.392 DEBUG qml: [taskbar]:taskcount] launcherList count -> 4
+2026-12-23 23:14:45.398 DEBUG qml: [taskbar]:badges] unity launcher monitor started
+2026-12-23 23:14:45.541 DEBUG qml: [taskbar]:kwinbridge] WindowView1 available — Present Windows enabled
+2026-12-23 23:14:45.541 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 23:14:45.541 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 23:14:45.541 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 23:14:45.848 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 23:14:46.268 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7, progress=0.00
+2026-12-23 23:14:46.571 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.00
+2026-12-23 23:14:46.874 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65
+2026-12-23 23:14:47.179 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65(vis)
+2026-12-23 23:14:47.483 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65(vis), urgent
+2026-12-23 23:14:48.117 DEBUG qml: [taskbar]:ipc-probe] badgeStatus: available=true version=5 records={"chromium-browser":{"count":7,"countVisible":true,"progress":0.65,"progressVisible":true,"urgent":true}}
+2026-12-23 23:15:41.401 DEBUG qml: [taskbar]:badges] update org.kde.spectacle: count=0, progress=0.00
+2026-12-23 23:15:42.179 DEBUG qml: [taskbar]:taskcount] count -> 7
+2026-12-23 23:15:49.709 DEBUG qml: [taskbar]:badges] update chromium-browser: count=0, progress=0.00
+2026-12-23 23:15:53.447 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 23:15:53.594 DEBUG qml: [taskbar]:taskcount] count -> 7
+2026-12-23 23:15:57.829 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 23:21:34.008 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7, progress=0.00
+2026-12-23 23:21:34.296 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.00
+2026-12-23 23:21:34.602 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65
+2026-12-23 23:21:34.907 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65(vis)
+2026-12-23 23:21:35.211 DEBUG qml: [taskbar]:badges] update chromium-browser: count=7(vis), progress=0.65(vis), urgent
+
+=== dbus-monitor wire-format validation transcript (23:08) ===
+signal time=1798034907.963814 sender=org.freedesktop.DBus -> destination=:1.741 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameAcquired
+   string ":1.741"
+signal time=1798034907.963862 sender=org.freedesktop.DBus -> destination=:1.741 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameLost
+   string ":1.741"
+signal time=1798034908.465455 sender=:1.742 -> destination=(null destination) serial=2 path=/; interface=com.canonical.Unity.LauncherEntry; member=Update
+   string "application://chromium.desktop"
+   array [
+      dict entry(
+         string "count"
+         variant             int32 7
+      )
+   ]
+signal time=1798034908.465504 sender=:1.742 -> destination=(null destination) serial=3 path=/; interface=com.canonical.Unity.LauncherEntry; member=Update
+   string "application://chromium.desktop"
+   array [
+      dict entry(
+         string "count-visible"
+         variant             boolean true
+      )
+   ]
+signal time=1798034908.465532 sender=:1.742 -> destination=(null destination) serial=4 path=/; interface=com.canonical.Unity.LauncherEntry; member=Update
+   string "application://chromium.desktop"
+   array [
+      dict entry(
+         string "progress"
+         variant             double 0.65
+      )
+   ]
+signal time=1798034908.465567 sender=:1.742 -> destination=(null destination) serial=5 path=/; interface=com.canonical.Unity.LauncherEntry; member=Update
+   string "application://chromium.desktop"
+   array [
+      dict entry(
+         string "progress-visible"
+         variant             boolean true
+      )
+   ]
+signal time=1798034908.465601 sender=:1.742 -> destination=(null destination) serial=6 path=/; interface=com.canonical.Unity.LauncherEntry; member=Update
+   string "application://chromium.desktop"
+   array [
+      dict entry(
+         string "urgent"
+         variant             boolean true
+      )
+   ]

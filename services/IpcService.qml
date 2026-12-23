@@ -181,5 +181,15 @@ Singleton {
             Log.log("ipc-probe", "iconPath(view-more-symbolic)='"
                      + Quickshell.iconPath("view-more-symbolic") + "'")
         }
+
+        // Phase 8d debug probe (spec §7.14 verification aid; read-only, no
+        // UI state change): dumps BadgeService availability, the update
+        // version and every per-app record parsed so far.
+        //   qs -p <shellDir> ipc call taskbar badgeStatus
+        function badgeStatus() {
+            const b = BadgeService
+            Log.log("ipc-probe", "badgeStatus: available=" + b.available
+                     + " version=" + b.version + " records=" + JSON.stringify(b.records))
+        }
     }
 }

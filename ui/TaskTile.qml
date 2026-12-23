@@ -22,7 +22,17 @@ Item {
     readonly property bool isMinimized: !!model.IsMinimized
     readonly property bool isStartup: !!model.IsStartup
     readonly property bool isLauncher: !!model.IsLauncher
+    // Phase 8d (spec §7.14 / FR-12): Unity LauncherEntry record for this
+    // tile's app (normalised desktop-id match). Null when the service is
+    // unavailable or neither showBadges nor showProgress is enabled; every
+    // applied D-Bus update bumps BadgeService.version, which this binding
+    // reads through recordForAppId(), so tiles re-evaluate on change.
+    readonly property var badge: (Config.showBadges || Config.showProgress)
+        ? BadgeService.recordForAppId(model.AppId) : null
+    // KWin attention ORs with Unity `urgent` (gated by showBadges) — the
+    // existing pulse below renders the demands-attention style.
     readonly property bool demandsAttention: !!model.IsDemandingAttention
+        || (Config.showBadges && badge !== null && badge.urgent === true)
     // Phase 4 (preview popup): group membership + live window ids.
     readonly property bool isGroupParent: !!model.IsGroupParent
     readonly property var winIds: model.WinIdList || []
@@ -295,6 +305,19 @@ Item {
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         elide: Text.ElideRight
         maximumLineCount: 2          // two lines max per user request
+    }
+
+    // Phase 8d (spec §7.14): badge chrome — count pill (top trailing corner)
+    // + progress (bottom-edge bar, or ring around the icon in icons-only
+    // mode). Declared after icon/caption so it renders on top; purely
+    // decorative (no mouse handling).
+    TaskBadge {
+        anchors.fill: parent
+        visible: tile.badge !== null
+        count: tile.badge !== null ? tile.badge.count : 0
+        countVisible: tile.badge !== null ? tile.badge.countVisible : false
+        progress: tile.badge !== null ? tile.badge.progress : 0
+        progressVisible: tile.badge !== null ? tile.badge.progressVisible : false
     }
 
     // Off-screen measurement probe (NoWrap → implicitWidth = one-line width).
