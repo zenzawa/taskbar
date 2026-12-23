@@ -4,6 +4,17 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~00:41 (Phase 8e harness fix + MediaService cleanup, commit `5a05ae4`; lead-dev review applied)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Root cause of "Quickshell ignores PropertiesChanged" was in our test harness**: the emitter sent the signal with the *player* interface (`org.mpris.MediaPlayer2.Player`) in the message header instead of `org.freedesktop.DBus.Properties` — per the D-Bus spec that signal lives on the Properties interface, and the changed interface goes only in the first body string argument. Quickshell's `DBusPropertiesInterface` subscription therefore never matched; the bus-monitor line showing the wrong header already contained the answer. The NameOwnerChanged/sender-resolution hypothesis was dropped (lead-dev diagnosis; full write-up in `mpris-problem-notes.md`).
+- **Fixes**: signal header → `PROPS_IFACE` plus a flush after send; and per MPRIS2, position changes are now announced with the `Seeked(x)` signal on the Player interface rather than a non-standard Position PropertiesChanged.
+- **Live verification after restart**: busctl Play/Pause flips `mediaStatus` between state=1 (Playing) and state=2 (Paused); `Received property change set` appears under `quickshell.dbus.properties.debug=true`; `qs ipc call taskbar mediaControl chromium toggle` reaches the emitter (`CALL Play`) with the state following — end-to-end proof of the QML control path the media-card buttons will use.
+- **MediaService cleanup from lead-dev review**: `_lastPlay` is keyed per player object (the previous app-level key could not distinguish browser tabs, and the compared second key was never written); `playerForApp` now consults `playersByApp` with the playing-first preference, and the identity fallback scan applies the same preference instead of first-match.
+- **New IPC probes** (committed, typed parameters per the IpcHandler rule): `mediaFor(appId, appName)` and `mediaControl(appId, action)`.
+- 8e UI work (tile speaker/mute glyph + click-to-mute, preview-card media controls) remains the next item; **8f (peek) still gated on user approval**.
+
 ## Update — 2026-12-24 ~00:13 (Phase 8e service layer: AudioService + MediaService, commit `68cfc88`; 8f gated on user approval)
 
 > Newest section; supersedes the sections below where they conflict.
