@@ -81,12 +81,57 @@ PanelWindow {
         height: controller.screen.height
     }
 
+    // Central hide policy for the submenu (fix for the "submenu disappears
+    // mid-selection" report, 2026-12-24; lead-dev review same day): every
+    // hover exit re-checks whether the pointer is still inside ANY keep-open
+    // region — the submenu rect (subHover, blocking:false → hovered across
+    // the whole rect regardless of child MouseAreas) or the hover corridor
+    // (bridgeArea). Sibling hover-area event order is not guaranteed, so a
+    // bare restart() on one area's exit could leave the timer running while
+    // another area's enter is still pending — the mutual checks make every
+    // exit path safe.
+    function armHideIfOutside() {
+        if (!subHover.hovered && !bridgeArea.containsMouse)
+            controller.submenuHideTimer.restart()
+    }
+
     // Full-screen input shield: clicks that miss the menu close it (§7.6).
     MouseArea {
         id: shield
         anchors.fill: parent
         enabled: controller.open
         onClicked: controller.close()
+    }
+
+    // Hover corridor between the menu rect and the submenu rect. The strip
+    // (menuPad + gap wide) used to belong to no hover area at all: leaving the
+    // parent row armed the 300 ms hide timer, and a slow or diagonal traverse
+    // — aiming at an item far from the parent row's y, e.g. "Move To Current
+    // Desktop" or "Move" — could outlast it, closing the submenu under the
+    // cursor mid-selection. This invisible area spans that corridor plus a few
+    // px of seam overlap into both rects; entering cancels the hide timer,
+    // exiting arms it only when nothing else keeps the submenu open. Z-order:
+    // above the shield, below menuRoot/subMenu — clicks on the menu's own
+    // padding still hit menuBg (swallow), and only true gap clicks land here
+    // (outside-click close, shield parity). Flip-aware: mirrored to the
+    // submenu's right side when the submenu opens left of the menu.
+    Item {
+        id: hoverBridge
+        visible: controller.submenuOpen && menuWin.subIdx >= 0
+        readonly property bool flipped: subMenu.x < menuRoot.x
+        x: flipped ? subMenu.x + subMenu.width - 4
+                   : menuRoot.x + menuRoot.width - menuWin.menuPad - 1
+        width: menuWin.menuPad + menuWin.gap + 5
+        y: Math.min(menuRoot.y, subMenu.y) - 2
+        height: Math.max(menuRoot.y + menuRoot.height, subMenu.y + subMenu.height) - y + 2
+        MouseArea {
+            id: bridgeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: controller.close()   // true-gap click = outside click
+            onEntered: controller.submenuHideTimer.stop()
+            onExited: armHideIfOutside()
+        }
     }
 
     // Keyboard: Esc closes (spec §7.6). The surface is focusable; this
@@ -251,14 +296,16 @@ PanelWindow {
             border.color: Qt.rgba(Theme.textColor.r, Theme.textColor.g,
                                   Theme.textColor.b, 0.3)
             border.width: 1
-            // Background swallow + hover handoff (entering cancels the hide
-            // timer; leaving it restarts — the parent row does the same).
+            // Background swallow ONLY (lead dev review 2026-12-24). Hover
+            // tracking lives in subHover: Qt 6 MouseArea hover is
+            // topmost-consumption, so a child rowMouse taking the cursor
+            // fires this area's onExited — which used to restart the hide
+            // timer while the pointer sat on a submenu row (spurious exits on
+            // enabled-row crossings, disabled rows and separators). With
+            // hoverEnabled removed, clicks are still swallowed here.
             MouseArea {
                 anchors.fill: parent
-                hoverEnabled: true
                 onClicked: { /* swallow */ }
-                onEntered: controller.submenuHideTimer.stop()
-                onExited: controller.submenuHideTimer.restart()
             }
         }
 
@@ -276,7 +323,7 @@ PanelWindow {
             spacing: 0
             Repeater {
                 model: controller.submenuItems
-                delegate: MenuRow { d: modelData; Layout.fillWidth: true }
+                delegate: MenuRow { d: modelData; inSubmenu: true; Layout.fillWidth: true }
             }
         }
 
@@ -289,7 +336,7 @@ PanelWindow {
             id: subHover
             onHoveredChanged: {
                 if (hovered) controller.submenuHideTimer.stop()
-                else if (controller.submenuOpen) controller.submenuHideTimer.restart()
+                else if (controller.submenuOpen) armHideIfOutside()
             }
         }
     }
@@ -297,6 +344,10 @@ PanelWindow {
     // --- one menu row (item or separator), shared by menu + submenu ---
     component MenuRow: Item {
         property var d
+        // True for submenu rows (lead dev review 2026-12-24): submenu rows
+        // only cancel the hide timer on enter and never arm it on exit —
+        // subHover + hoverBridge cover leaving the submenu as a whole.
+        property bool inSubmenu: false
         // Defensive default: an undefined modelData renders as a separator
         // (invisible) instead of throwing.
         readonly property var dd: d !== undefined ? d : { kind: "sep" }
@@ -395,16 +446,38 @@ PanelWindow {
                 controller.close()
             }
             onEntered: {
-                controller.submenuHideTimer.stop()
-                if (parent.dd.submenu)
-                    controller.queueSubmenu(parent.dd.submenuKind || "desktop")
+                if (parent.inSubmenu) {
+                    controller.submenuHideTimer.stop()
+                    return
+                }
+                if (parent.dd.submenu) {
+                    const kind = parent.dd.submenuKind || "desktop"
+                    controller.submenuHideTimer.stop()
+                    // Re-entering the already-open parent row must not
+                    // rebuild the submenu (lead dev review 2026-12-24).
+                    if (!controller.submenuOpen || controller.submenuKind !== kind)
+                        controller.queueSubmenu(kind)
+                } else if (!controller.submenuOpen) {
+                    // Moving onto a non-submenu item cancels any queued
+                    // submenu open (stock hover-queue parity). Without this,
+                    // a quick sweep past a parent row pops the submenu late,
+                    // far from where the pointer ended up.
+                    // NOTE: while a submenu IS open, deliberately do NOT stop
+                    // submenuHideTimer here — settling on a sibling main-menu
+                    // row must close the submenu after 300 ms (negative test
+                    // #5); fast diagonal cuts into hoverBridge/subHover still
+                    // cancel it via those areas' enters.
+                    controller.submenuEnterTimer.stop()
+                }
             }
             onExited: {
-                // Only arm the hide timer when the pointer truly left the
-                // submenu rect: moving into the padding gap (still inside
-                // subMenu, tracked by subHover) must keep it open.
-                if (parent.dd.submenu && !subHover.hovered)
-                    controller.submenuHideTimer.restart()
+                if (!parent.inSubmenu && parent.dd.submenu) {
+                    // Queue cancelled when the pointer leaves before the
+                    // 250 ms enter timer fires (phantom-open fix).
+                    if (!controller.submenuOpen)
+                        controller.submenuEnterTimer.stop()
+                    armHideIfOutside()
+                }
             }
         }
     }
