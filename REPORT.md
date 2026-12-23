@@ -4,6 +4,43 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~19:25 (Phase 7 COMPLETE — IPC, vertical edges, animations, per-screen models, geometry publish, pager)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### State
+- Bar running on Phase 7 code: **PID 84207**, log `/tmp/qs-phase7.log` — healthy, zero QML errors. Config restored to the user's settings (edge bottom, showOnlyCurrentScreen false, showPager false).
+- All Phase 7 features verified via logs + the `qs ipc call` CLI; the visual-only items are listed under "Needs the user's eyes" (Quickshell surfaces cannot be screenshotted on this host).
+- Still no autostart (offered repeatedly, user never decided — Phase 9 scope). Restart: `cd ~/Documents/clankers/workspaces/taskbar && nohup setsid bash run.sh </dev/null >/tmp/qs.log 2>&1 & disown`.
+
+### What Phase 7 added (spec §7.2/§7.7/§7.8/§7.10 + exit criteria)
+1. **IPC surface** — `services/IpcService.qml` (IpcHandler, target `taskbar`): `activate(n)` (1-based row on the shared model), `cycle(dir)` (>0 next / <=0 previous), `togglePreview()` (first screen; opens the active window's preview with no hover delay, hides when visible). Each Taskbar registers/unregisters itself (hot-plug safe). `Actions.cycleTasks` extracted as the pure cycling implementation shared with the wheel — IPC skips the `wheelAction` config gate (an IPC call is an explicit command). Verified: all three calls work. README documents the commands + the KDE custom-shortcut recipe (System Settings → Keyboard → Shortcuts → Add Command); global shortcuts are deliberately NOT registered from QML.
+2. **Vertical edges** — `Taskbar.vertical` follows `Config.edge`; left/right bars render a vertical icon-only list. TaskTile becomes a square thickness×thickness tile (width = thickness, icon centred, no caption, letter placeholder centred). The 3px indicator strip is edge-aware: bottom → tile top (stock parity, unchanged), top → tile bottom, left → tile right side, right → tile left side. PanelWindow anchoring already covered all four edges (Phase 1). **Verified live**: left→right→top→bottom config switches, zero errors.
+3. **Animations (~150 ms, §7.2)** — ListView `add`/`remove` fade a new unbound `animOpacity` multiplier (the tile root opacity stays a binding for desktop dimming: `animOpacity * (onOtherDesktop ? 0.5 : 1.0)` — a plain opacity transition would fight that binding); `displaced`/`move` slide x/y (the documented reorder-during-drag pattern).
+4. **Per-screen models (§7.8, ADR-7 update)** — `TaskService.modelForScreen(screen)` lazily creates a TasksModel per screen with `filterByScreen: true` + `screenGeometry` from the ShellScreen (logical global coords), cached by screen name; `pruneScreenModels()` runs from shell.qml on `Quickshell.screensChanged` (hot-unplug cleanup). Active only when `showOnlyCurrentScreen` is true (default false → shared model; Phase 2–6 behaviour untouched). Every funnel now takes an optional trailing `m` (owning model, default shared): TaskService funnels, Actions leftClick/middleClick/cycleTasks/groupTopTask/menuAction/commitLauncherOrder/handleUrlDrop, TaskTile tap handlers, Taskbar wheel/drag. Verified: flag on → `screen model created for eDP-2`, count 6 = shared count; flag off → shared model, IPC still works.
+5. **Delegate geometry publish (§7.8)** — `TaskService.publishDelegateGeometry(m, row, item)` → `requestPublishDelegateGeometry(makeModelIndex(row), Qt.rect(0,0,0,0), item)`. Verified against plasma-workspace 6.6 source: WaylandTasksModel IGNORES the QRect argument — it casts the delegate to QQuickItem, requires a parent item + window with a live native Wayland surface, and reads the item's position from it (hence zero rect + the tile itself as delegate; kdockw parity). TaskTile restarts a 50 ms debounced timer on x/y/width/height changes + on completion; launcher/startup rows skipped (the model rejects them). Call path proven error-free (Qt.rect→QRect conversion OK); whether KWin visibly animates minimize/restore toward the tile needs the user's eyes.
+6. **Pager (§7.7 stretch, optional)** — `Config.showPager` (default false) + `ui/DesktopPager.qml`: numbered square buttons (btnSize ≈ max(20, 55% of thickness)), current desktop highlighted with the accent colour, click → `DesktopService.switchTo` (KWinBridge). Trailing-end placement (right for horizontal bars, bottom for vertical); the ListView reserves pager extent + spacing when visible; hidden when a single desktop. **Divergence**: numbers, not thumbnails — per-desktop thumbnails would need a screencast per desktop (PreviewCard's PipeWire path is per-window).
+
+### Verified this round (logs + CLI)
+- Load: zero QML errors; `IPC target 'taskbar' ready`; `bar registered (1 total)`.
+- IPC: `cycle 1` → activate Konsole; `togglePreview` → opened the active window's preview (PipeWire card streaming), later closed via hover-exit and via direct hide; `activate 99` → warned out-of-range (count 6); `cycle -1` works after the model switch-back.
+- Edge live reloads left/right/top/bottom: clean. The preview popup closed when the bar moved out from under the pointer (tileExit → scheduleClose — correct behaviour).
+- Per-screen model: create/count/prune paths; config revert clean.
+- One syntax error caught on first load (stray `}` after the pagerReserve property) — fixed before the successful run.
+
+### Needs the user's eyes (cannot screenshot)
+- Vertical bars (edge left/right): square icon-only tiles + indicator strip on the screen-facing side.
+- Animations: fade when windows open/close; slide when tiles reorder during a drag.
+- Pager: set `"showPager": true` in config.json — numbered buttons appear at the bar's right end; clicking one switches desktop.
+- Geometry publish: minimise a window and watch whether the animation targets its tile.
+
+### Carry-overs / known small issues
+- `commitLauncherOrder` with showOnlyCurrentScreen on: launchers filtered out of this screen's model count as hidden and sink to the pin order's end (documented in Actions.qml).
+- Cached screen models are pruned only on screensChanged (bounded by distinct screen names; a config toggle-off leaves the cache in place, unused).
+- Hot-plug itself untestable on this host (single monitor); prune logic is best-effort.
+- Phase 6-and-earlier untested matrix unchanged (Keep Above effect, New Desktop busctl count, Pin/Unpin state.json, Close, launcher-tile menu, submenu click actions, right-edge submenu flip, main-menu widening, Konsole group test — see the Phase 6 section).
+- TaskIndicator.qml remains dead code (untouched).
+
 ## Update — 2026-12-23 ~18:15 (Phase 6 COMPLETE — context menu + submenu verified; ColumnLayout fix)
 
 > Newest section; supersedes the sections below where they conflict.
