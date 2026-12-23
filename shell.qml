@@ -23,6 +23,11 @@ import qs.ui
 // animations, an IPC surface (IpcService: activate/cycle/togglePreview for
 // KDE custom shortcuts), and the optional numbered desktop pager.
 //
+// Phase 8f (§7.16): hover-peek — a settled hover on a window tile highlights
+// it through KWin's HighlightWindow effect (every other window ghosts out);
+// PeekService debounces fast sweeps, watchdogs stuck highlights, and clears
+// on leave/hide/window-close/config-off (Config.peekOnHover).
+//
 // Phase 0 spike archived at archive/phase0-spike.qml (see README).
 //
 // Run from this directory:  ./run.sh

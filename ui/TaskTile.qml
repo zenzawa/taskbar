@@ -379,13 +379,21 @@ Item {
         acceptedButtons: Qt.LeftButton
         // Phase 8b: `tile` lets the group-action dispatch anchor preview /
         // textList popups (cycle + presentWindows need only the model).
-        onTapped: Actions.leftClick(index, model,
-                                    tile.taskbar ? tile.taskbar.tasksModel : undefined, tile)
+        onTapped: {
+            // Phase 8f: interacting with the tile ends peek mode (stock
+            // parity); re-hovering re-triggers.
+            PeekService.cancelPeek(tile)
+            Actions.leftClick(index, model,
+                              tile.taskbar ? tile.taskbar.tasksModel : undefined, tile)
+        }
     }
     TapHandler {
         acceptedButtons: Qt.MiddleButton
-        onTapped: Actions.middleClick(index, model,
-                                      tile.taskbar ? tile.taskbar.tasksModel : undefined)
+        onTapped: {
+            PeekService.cancelPeek(tile)   // Phase 8f: end peek mode
+            Actions.middleClick(index, model,
+                                tile.taskbar ? tile.taskbar.tasksModel : undefined)
+        }
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
@@ -393,6 +401,8 @@ Item {
         // Task.qml: right-button -> showContextMenu). The Phase 3 pin
         // stopgap is superseded by the menu's Pin/Unpin item.
         onTapped: {
+            // Phase 8f: right-click ends peek mode too.
+            PeekService.cancelPeek(tile)
             const bar = tile.taskbar
             if (bar === null || bar.menuController === null) return
             // Stock: hideImmediately() before showing the menu. This also
@@ -449,6 +459,11 @@ Item {
             // Phase 4: never leave the popup pointing at a dead tile.
             const ctrl = tile.taskbar.previewController
             if (ctrl !== null && ctrl.activeTile === tile) ctrl.hide()
+            // Phase 8f: a destroyed tile must not keep peek state — and a
+            // stale pendingTile would TypeError the open timer (latent gap,
+            // closed here).
+            if (ctrl !== null && ctrl.pendingTile === tile) ctrl.pendingTile = null
+            PeekService.cancelPeek(tile)
             // Phase 6: never leave the context menu pointing at a dead tile.
             const mc = tile.taskbar.menuController
             if (mc !== null && mc.open && mc.tile === tile) mc.close()

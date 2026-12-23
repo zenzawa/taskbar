@@ -266,5 +266,52 @@ Singleton {
             Log.log("ipc-probe", "iconResolve(" + name + ") -> "
                      + Quickshell.iconPath(String(name || ""), "audio-x-generic"))
         }
+
+        // Phase 8f debug probes (spec §7.16 verification aid): peek state,
+        // the raw WinIdList format of a row, and manual fire/clear that
+        // exercise the real PeekService -> KWinBridge path without a pointer.
+        //   qs -p <shellDir> ipc call taskbar peekStatus
+        //   qs -p <shellDir> ipc call taskbar peekIds 2
+        //   qs -p <shellDir> ipc call taskbar peekFire 2
+        //   qs -p <shellDir> ipc call taskbar peekClear
+        function peekStatus() {
+            const p = PeekService
+            Log.log("ipc-probe", "peekStatus: available=" + KWinBridge.highlightAvailable
+                     + " config=" + Config.peekOnHover
+                     + " active=" + p.highlightActive
+                     + " debounce=" + (p.debounceTimer.running ? "running" : "idle")
+                     + " tile=" + (p.peekTile !== null ? p.peekTile.appName : "-")
+                     + " ids=" + JSON.stringify(p.highlightedIds)
+                     + " watchdog=" + (p.watchdogTimer.running ? "armed" : "off"))
+        }
+
+        function peekIds(n: int) {
+            const bar = root.firstBar()
+            if (bar === null) { Log.warn("ipc", "peekIds: no bar yet"); return }
+            const tile = root.findTileByRow(bar, n - 1)
+            if (tile === null) {
+                Log.warn("ipc", "peekIds(" + n + "): no tile at row " + (n - 1))
+                return
+            }
+            Log.log("ipc-probe", "peekIds(" + (n - 1) + ") raw=" + JSON.stringify(tile.winIds)
+                     + " normalized=" + JSON.stringify(PeekService.idsOf(tile.winIds)))
+        }
+
+        function peekFire(n: int) {
+            const bar = root.firstBar()
+            if (bar === null) { Log.warn("ipc", "peekFire: no bar yet"); return }
+            const tile = root.findTileByRow(bar, n - 1)
+            if (tile === null) {
+                Log.warn("ipc", "peekFire(" + n + "): no tile at row " + (n - 1))
+                return
+            }
+            PeekService.requestPeek(tile)
+            Log.log("ipc-probe", "peekFire -> row " + (n - 1) + " (" + tile.appName + ")")
+        }
+
+        function peekClear() {
+            PeekService.cancelPeek(null)
+            Log.log("ipc-probe", "peekClear invoked")
+        }
     }
 }
