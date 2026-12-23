@@ -79,9 +79,16 @@ ShellRoot {
             color: "transparent"
 
             // Visible bar surface (ADR-3: transparent window + QML Rectangle).
+            // Phase 8a (§7.20): RTL mirroring — positioners and Layout-attached
+            // children mirror when Config.rtl resolves true. NOTE: the ListView
+            // delegate flow itself is not mirrored by LayoutMirroring; full RTL
+            // list flow would need a positioner-based layout (documented
+            // limitation in REPORT.md — grid mode mirrors correctly).
             Rectangle {
                 anchors.fill: parent
                 color: Theme.backgroundColor
+                LayoutMirroring.enabled: Config.rtl
+                LayoutMirroring.childrenInherit: true
 
                 // Phase 2: running-app tiles (spec §7.1–§7.3).
                 Taskbar {

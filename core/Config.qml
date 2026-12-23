@@ -168,4 +168,27 @@ Singleton {
     // True once the JSON file has been read (or failed); UI may rely on
     // defaults until then because JsonAdapter defaults match the spec.
     readonly property bool loaded: configFile.loaded
+
+    // --- Phase 8a resolutions (spec §7.11 displayMode, §7.20 RTL) ---
+
+    // Resolved layout direction: "auto" follows the Qt application direction
+    // (locale); "ltr"/"rtl" force it.
+    readonly property bool rtl: layoutDirection === "rtl"
+        || (layoutDirection === "auto" && Qt.application.layoutDirection === Qt.RightToLeft)
+
+    // displayMode validation (§7.13 rule: unknown values fall back with one
+    // log line). Anything that is not exactly "icons-and-text" renders as
+    // icons-only; the warning fires once per invalid value.
+    readonly property bool iconsOnlyMode: displayMode !== "icons-and-text"
+
+    property bool _displayModeWarned: false
+    function checkDisplayMode() {
+        if (displayMode !== "icons" && displayMode !== "icons-and-text" && !_displayModeWarned) {
+            _displayModeWarned = true;
+            console.warn("[taskbar:config] unknown displayMode '" + displayMode
+                         + "' — falling back to 'icons' (valid: icons, icons-and-text)");
+        }
+    }
+    Component.onCompleted: checkDisplayMode()
+    onDisplayModeChanged: checkDisplayMode()
 }

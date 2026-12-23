@@ -1,6 +1,7 @@
 import QtQuick
 import qs.core
 import qs.services
+import "../core/LayoutEngine.js" as Layout
 
 // The task list: a horizontal strip of tiles plus wheel cycling (spec §7.3),
 // plus drag-to-reorder and drop-to-pin (Phase 3b, spec §7.12). Drag/drop is
@@ -39,9 +40,113 @@ Item {
     readonly property bool vertical: Config.edge === "left" || Config.edge === "right"
 
     // The model this bar's list displays (shared, or per-screen when
-    // Config.showOnlyCurrentScreen). Tiles/Actions/drag plumbing use this so
-    // QModelIndex values stay model-consistent.
-    readonly property alias tasksModel: list.model
+    // Config.showOnlyCurrentScreen). Owned here rather than aliased to the
+    // view so grid mode (Phase 8a) can hand it to the Repeater while the
+    // ListView sits unbound — delegates are never double-created. Tiles /
+    // Actions / drag plumbing keep using this so QModelIndex values stay
+    // model-consistent.
+    readonly property var tasksModel: TaskService.modelForScreen(bar.screen)
+
+    // --- Phase 8a layout wiring (spec §7.11, core/LayoutEngine.js) ---
+
+    // User-tuned width scale (+30% then -10%, 2026-12-22 tuning rounds;
+    // 1.3 * 0.9 = 1.17). Lives here so tiles and the fill distribution agree.
+    readonly property real widthScale: 1.17
+
+    readonly property var layoutParams: ({
+        vertical: bar.vertical,
+        iconsOnly: Config.iconsOnlyMode || bar.vertical,
+        count: bar.tasksModel ? bar.tasksModel.count : 0,
+        length: bar.listLength,
+        thickness: Config.thickness,
+        minTileWidth: Config.minTileWidth,
+        maxTileWidth: Config.maxTileWidth,
+        maxStripes: Config.maxStripes,
+        forceStripes: Config.forceStripes,
+        fillFreeSpace: Config.fillFreeSpace,
+        iconSize: Config.iconSize,
+        padding: Config.padding,
+        spacing: Config.spacing,
+        widthScale: bar.widthScale,
+    })
+
+    // Available list length along the bar axis (the pager reserves its space
+    // at the trailing end when visible).
+    readonly property real listLength: bar.vertical
+        ? Math.max(0, parent.height - bar.pagerReserve)
+        : Math.max(0, parent.width - bar.pagerReserve)
+
+    readonly property int stripeCount: Layout.stripeCount(bar.layoutParams)
+    // Multi-stripe mode positions delegates manually in gridHost (row-major,
+    // stock GridLayout parity); single-stripe keeps the ListView with its
+    // Phase 7 add/remove/move animations. Vertical bars stay a single column
+    // of squares (LayoutEngine enforces stripeCount == 1 there).
+    readonly property bool gridMode: bar.stripeCount > 1 && !bar.vertical
+    readonly property real tileCrossHeight: Layout.tileCrossSize(bar.layoutParams)
+    readonly property real stripeTileWidth: Layout.stripeTileWidth(bar.layoutParams)
+
+    // fillFreeSpace extra width per tile (spec §7.11: the list stretches to
+    // fill the bar). The delegate scan is IMPERATIVE (refreshFill) and its
+    // result cached in baseTotalCache — reading child QML properties from
+    // inside a binding registers them as dependencies and caused a binding
+    // loop on fillExtra (caught 2026-12-23). The binding itself only reads
+    // the cache + layoutParams; layoutSeq (bumped by refreshFill) re-triggers
+    // it when any base width changes or a delegate appears/disappears.
+    property int layoutSeq: 0
+    property real baseTotalCache: 0
+    readonly property real fillExtra: {
+        bar.layoutSeq   // dependency marker
+        return Layout.fillExtra(bar.layoutParams, bar.baseTotalCache)
+    }
+    function refreshFill() {
+        let total = 0
+        const kids = bar.delegateKids()
+        for (let i = 0; i < kids.length; ++i) {
+            const it = kids[i]
+            if (it.rowIndex !== undefined && it.baseWidth !== undefined) total += it.baseWidth
+        }
+        bar.baseTotalCache = total
+        bar.layoutSeq++
+    }
+    function notifyLayoutChanged() { bar.refreshFill() }
+
+    // Model growth/shrink: rescan so the fill distribution stays correct
+    // (delegate-arrival notifications alone miss bulk removals).
+    Connections {
+        target: bar.tasksModel
+        function onCountChanged() { bar.refreshFill() }
+    }
+
+    // Layout-state diagnostics (Phase 8a): stripe/grid transitions are not
+    // screenshot-able on this host, so the computed geometry is logged.
+    onStripeCountChanged: Log.log("layout", "stripes=" + bar.stripeCount
+        + " grid=" + bar.gridMode
+        + " tileW=" + Math.round(bar.stripeTileWidth)
+        + " crossH=" + Math.round(bar.tileCrossHeight)
+        + " fillExtra=" + Math.round(bar.fillExtra))
+    onGridModeChanged: Log.log("layout", (bar.gridMode ? "entering" : "leaving")
+        + " grid mode (count=" + (bar.tasksModel ? bar.tasksModel.count : 0) + ")")
+
+    // Grid-mode placement (row-major like stock GridLayout: a stripe fills
+    // left-to-right, then the next row starts). Mirrored under RTL (§7.20).
+    function gridXFor(index) {
+        const cols = Layout.columnsFor(bar.layoutParams)
+        const w = bar.stripeTileWidth
+        const col = index % cols
+        return Config.rtl ? (bar.listLength - w - col * (w + Config.spacing))
+                          : col * (w + Config.spacing)
+    }
+    function gridYFor(index) {
+        const cols = Layout.columnsFor(bar.layoutParams)
+        return Math.floor(index / cols) * bar.tileCrossHeight
+    }
+
+    // The container whose children are the live delegates — either the
+    // ListView's contentItem or the grid host. tileAt / fillExtra /
+    // tileForActiveWindow all scan this.
+    function delegateKids() {
+        return bar.gridMode ? gridHost.children : list.contentItem.children
+    }
 
     readonly property string internalMime: "application/x-com-github-zenzawa-taskbar-task"
 
@@ -58,34 +163,35 @@ Item {
         // No bar padding: tiles run flush from the leading edge and take the
         // full cross-axis size of the taskbar (user request 2026-12-22).
         // Phase 7: orientation follows the edge; the pager (when visible)
-        // reserves the trailing end.
+        // reserves the trailing end. Phase 8a: unbound in grid mode so its
+        // delegates are never created alongside the Repeater's.
+        visible: !bar.gridMode
         anchors.left: parent.left
         anchors.top: parent.top
-        width: bar.vertical ? Config.thickness
-                            : Math.max(0, parent.width - bar.pagerReserve)
-        height: bar.vertical ? Math.max(0, parent.height - bar.pagerReserve)
-                             : Config.thickness
+        width: bar.vertical ? Config.thickness : bar.listLength
+        height: bar.vertical ? bar.listLength : Config.thickness
         orientation: bar.vertical ? Qt.Vertical : Qt.Horizontal
         spacing: Config.spacing
         clip: true
         interactive: false          // no drag-scrolling (stock doesn't either)
-        model: TaskService.modelForScreen(bar.screen)
+        model: bar.gridMode ? null : bar.tasksModel
         delegate: TaskTile { taskbar: bar }
 
-        // Entry/exit + reorder animations (spec §7.2, ~150 ms). The tiles'
-        // root opacity is a binding (desktop dimming), so the fade runs on
-        // the unbound `animOpacity` multiplier instead; x/y slides are the
-        // documented displaced/move pattern.
+        // Entry/exit + reorder animations (spec §7.2, ~150 ms; Phase 8a: every
+        // duration goes through Theme.dur — reduced motion scales it, 0 = off).
+        // The tiles' root opacity is a binding (desktop dimming), so the fade
+        // runs on the unbound `animOpacity` multiplier instead; x/y slides are
+        // the documented displaced/move pattern.
         add: Transition {
             NumberAnimation {
                 properties: "animOpacity"; from: 0; to: 1
-                duration: 150; easing.type: Easing.OutQuad
+                duration: Theme.dur(150); easing.type: Easing.OutQuad
             }
         }
         remove: Transition {
             NumberAnimation {
                 properties: "animOpacity"; to: 0
-                duration: 150; easing.type: Easing.InQuad
+                duration: Theme.dur(150); easing.type: Easing.InQuad
             }
         }
         // displaced/move also settle animOpacity back to 1: an interrupted
@@ -94,17 +200,35 @@ Item {
         // another transition interrupted.
         displaced: Transition {
             ParallelAnimation {
-                NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { properties: "animOpacity"; to: 1; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "x"; duration: Theme.dur(150); easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "y"; duration: Theme.dur(150); easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "animOpacity"; to: 1; duration: Theme.dur(150); easing.type: Easing.OutQuad }
             }
         }
         move: Transition {
             ParallelAnimation {
-                NumberAnimation { properties: "x"; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { properties: "y"; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { properties: "animOpacity"; to: 1; duration: 150; easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "x"; duration: Theme.dur(150); easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "y"; duration: Theme.dur(150); easing.type: Easing.OutQuad }
+                NumberAnimation { properties: "animOpacity"; to: 1; duration: Theme.dur(150); easing.type: Easing.OutQuad }
             }
+        }
+    }
+
+    // Phase 8a multi-stripe container (spec §7.11): delegates placed manually
+    // via LayoutEngine (row-major, stock GridLayout parity). Only active when
+    // stripeCount > 1; the ListView stays unbound meanwhile.
+    Item {
+        id: gridHost
+        visible: bar.gridMode
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: bar.listLength
+        height: Config.thickness
+        clip: true
+
+        Repeater {
+            model: bar.gridMode ? bar.tasksModel : null
+            delegate: TaskTile { taskbar: bar }
         }
     }
 
@@ -115,8 +239,10 @@ Item {
     DesktopPager {
         id: pager
         visible: Config.showPager && DesktopService.count > 1
+        // Trailing end (Phase 8a §7.20: mirrored under RTL — trailing becomes
+        // the left edge on horizontal bars).
         x: bar.vertical ? Math.round((parent.width - width) / 2)
-                        : parent.width - width
+                        : (Config.rtl ? 0 : parent.width - width)
         y: bar.vertical ? parent.height - height
                         : Math.round((parent.height - height) / 2)
     }
@@ -240,7 +366,7 @@ Item {
     // local coordinates with mapToItem instead. Zero-sized children (the
     // ListView displacer) are skipped.
     function tileAt(x, y) {
-        const kids = list.contentItem.children
+        const kids = bar.delegateKids()
         const pt = dropArea.mapToItem(bar, x, y)
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
@@ -324,7 +450,7 @@ Item {
     // Scans live delegates; non-tile children (the ListView displacer etc.)
     // lack the property and skip.
     function tileForActiveWindow() {
-        const kids = list.contentItem.children
+        const kids = bar.delegateKids()
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (it.isActive === true) return it

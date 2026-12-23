@@ -3,6 +3,7 @@ import Quickshell
 import qs.core
 import qs.services
 import QtQuick.Effects
+import "../core/LayoutEngine.js" as Layout
 
 // One task tile: a sharp rectangle (no radius) showing the app icon plus the
 // window caption. KWin's DisplayRole already embeds the app name ("title —
@@ -67,43 +68,60 @@ Item {
     readonly property string tileFontFamily: Theme.fontFamily
     readonly property int tileFontPointSize: Math.max(8, Theme.fontPointSize)
 
-    // Tile width scale: +30% then -10% per user requests 2026-12-22
-    // (1.3 * 0.9 = 1.17); a +5% bump was tried and reverted. The scale feeds
-    // both the tile width and the truncation threshold so they stay consistent.
-    readonly property real tileWidthScale: 1.17
+    // Phase 8a (spec §7.11): tile-width maths lives in core/LayoutEngine.js
+    // (port of the stock LayoutMetrics). The user-tuned width scale (1.17,
+    // 2026-12-22 rounds) comes from the bar so tiles and the fillFreeSpace
+    // distribution always agree.
+    readonly property real tileWidthScale: taskbar !== null ? taskbar.widthScale : 1.17
     readonly property real effectiveMaxWidth: Config.maxTileWidth * tileWidthScale
 
-    // Text column available when the tile is at its (scaled) maximum width.
-    readonly property real maxTextColumn:
-        effectiveMaxWidth - Config.iconSize - 3 * Config.padding
+    // Square tiles carry no caption and keep width == thickness: pinned
+    // launchers (stock label rule — launcher rows never show text), vertical
+    // bars (Phase 7), and icons-only display mode (§7.11).
+    readonly property bool squareTile: tile.isLauncher || tile.vertical || Config.iconsOnlyMode
 
-    // True when the window title alone needs MORE than two lines at max width:
-    // then the title is shown alone (elided with "…" across two lines) and the
-    // app name is skipped. Titles that fit in two lines wrap normally.
-    readonly property bool titleTooLong:
-        titleProbe.implicitWidth > 2 * maxTextColumn
+    // Phase 8a multi-stripe mode (§7.11): delegates are positioned by the
+    // bar's grid functions with uniform engine-computed widths.
+    readonly property bool gridMode: taskbar !== null ? taskbar.gridMode : false
+
+    // Content-preferred width WITHOUT the fillFreeSpace extra — reported to
+    // the bar (notifyLayoutChanged) so the fill distribution can be computed
+    // from base widths only (no binding loop: the extra is added at render).
+    readonly property real baseWidth:
+        (tile.squareTile || tile.gridMode || tile.taskbar === null)
+            ? Config.thickness
+            : Layout.preferredWindowWidth(tile.taskbar.layoutParams, titleProbe.implicitWidth)
 
     // The window caption already carries the app name (KWin DisplayRole is
     // "title — app name"), so it is shown as-is; appending AppName again
     // would duplicate it. Falls back to AppName for empty captions.
     readonly property string displayText: windowTitle.length > 0 ? windowTitle : appName
 
-    // --- sizing: rectangle wide enough for icon + one text line ---
-    // When the caption is too long the tile sits at max width and the text
-    // elides; otherwise the tile hugs the caption, clamped to the config.
-    // Pinned launchers with no window render as icon-only SQUARES (spec §7.11):
-    // width == taskbar thickness, icon centred, no caption.
-    // Vertical bars: square icon-only tiles (width == thickness).
-    width: tile.vertical ? Config.thickness
-         : tile.isLauncher ? Config.thickness
-         : Math.round(titleTooLong
-             ? effectiveMaxWidth
-             : Math.min(effectiveMaxWidth,
-                   Math.max(Config.minTileWidth,
-                            (Config.iconSize + 3 * Config.padding
-                             + titleProbe.implicitWidth) * tileWidthScale)))
-    // Full taskbar height — no top/bottom inset (user request 2026-12-22).
-    height: Config.thickness
+    // --- sizing (Phase 8a, spec §7.11 via core/LayoutEngine.js) ---
+    // Grid mode: uniform engine width per stripe column. Squares (launchers /
+    // vertical / icons-only): width == thickness, icon centred, no caption.
+    // Text tiles: content-preferred width + the bar's fillFreeSpace extra,
+    // capped at the scaled max (long captions cap inside the engine and elide).
+    width: tile.gridMode
+         ? (tile.taskbar !== null ? tile.taskbar.stripeTileWidth : Config.thickness)
+         : tile.squareTile
+         ? Config.thickness
+         : Math.min(tile.effectiveMaxWidth,
+                     tile.baseWidth + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0))
+    // Full taskbar height — no top/bottom inset (user request 2026-12-22);
+    // grid mode splits the thickness across the stripes.
+    height: tile.gridMode && tile.taskbar !== null ? tile.taskbar.tileCrossHeight : Config.thickness
+    // Grid-mode placement. In ListView mode these evaluate to 0 and the view's
+    // positioner takes over from there (its setPosition drops the binding).
+    x: tile.gridMode && tile.taskbar !== null ? tile.taskbar.gridXFor(index) : 0
+    y: tile.gridMode && tile.taskbar !== null ? tile.taskbar.gridYFor(index) : 0
+
+    // Tile-width animation (spec §7.11, ~150 ms) — reduced-motion scaled via
+    // Theme.dur (factor 0 = instant). Width only changes on content/config,
+    // never during drag slides (those move x/y).
+    Behavior on width {
+        NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutQuad }
+    }
 
     // True while this tile's context menu is open (the controller keeps the
     // originating tile until close()).
@@ -156,10 +174,11 @@ Item {
         color: Theme.accentColor
         opacity: 0
         SequentialAnimation on opacity {
-            running: tile.demandsAttention && !tile.isActive
+            // Reduced motion (spec §7.18): factor 0 disables the pulse.
+            running: tile.demandsAttention && !tile.isActive && Theme.animationFactor > 0
             loops: Animation.Infinite
-            NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutQuad }
-            NumberAnimation { to: 0.05; duration: 700; easing.type: Easing.InOutQuad }
+            NumberAnimation { to: 0.35; duration: Theme.dur(700); easing.type: Easing.InOutQuad }
+            NumberAnimation { to: 0.05; duration: Theme.dur(700); easing.type: Easing.InOutQuad }
         }
     }
 
@@ -168,7 +187,7 @@ Item {
         id: icon
         // Launcher squares and vertical-bar tiles centre the icon; horizontal
         // window tiles keep it left-aligned.
-        x: (tile.isLauncher || tile.vertical)
+        x: tile.squareTile
             ? Math.round((tile.width - Config.iconSize) / 2)
             : Config.padding
         anchors.verticalCenter: parent.verticalCenter
@@ -198,10 +217,10 @@ Item {
         brightness: hoverHandler.hovered ? 0.07 : 0
         colorization: hoverHandler.hovered ? 0.35 : 0
         Behavior on brightness {
-            NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
+            NumberAnimation { duration: Theme.dur(40); easing.type: Easing.OutQuad }
         }
         Behavior on colorization {
-            NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
+            NumberAnimation { duration: Theme.dur(40); easing.type: Easing.OutQuad }
         }
     }
 
@@ -209,7 +228,7 @@ Item {
     Text {
         visible: !tile.isStartup && tile.iconFailed
         anchors.verticalCenter: parent.verticalCenter
-        x: (tile.isLauncher || tile.vertical)
+        x: tile.squareTile
             ? Math.round((tile.width - Config.iconSize) / 2)
             : Config.padding
         width: Config.iconSize
@@ -263,8 +282,9 @@ Item {
     // works with wrapped text once maximumLineCount is set — Qt docs).
     Text {
         id: label
-        // Icon-only squares (launchers) and vertical-bar tiles show no caption.
-        visible: !tile.isLauncher && !tile.vertical
+        // Square tiles (launchers, vertical bars, icons-only mode §7.11) show
+        // no caption; window tiles show model.display (stock parity).
+        visible: !tile.squareTile
         anchors.verticalCenter: parent.verticalCenter
         x: Config.padding + Config.iconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
@@ -278,13 +298,14 @@ Item {
     }
 
     // Off-screen measurement probe (NoWrap → implicitWidth = one-line width).
-    // titleProbe drives both the titleTooLong decision and the tile width when
-    // the caption fits. It must not feed back into the label.
+    // Drives baseWidth (tile sizing) via the layout engine. Measures the
+    // displayText so empty window titles fall back to the app name correctly.
+    // It must not feed back into the label.
     Text {
         id: titleProbe
         x: -10000
         y: -10000
-        text: tile.windowTitle
+        text: tile.displayText
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
         wrapMode: Text.NoWrap
@@ -396,5 +417,14 @@ Item {
     onYChanged: geometryTimer.restart()
     onWidthChanged: geometryTimer.restart()
     onHeightChanged: geometryTimer.restart()
-    Component.onCompleted: geometryTimer.restart()
+
+    // Phase 8a: tell the bar this tile's content-preferred width changed (or
+    // that a new delegate arrived) so the fillFreeSpace distribution updates.
+    onBaseWidthChanged: {
+        if (tile.taskbar !== null) tile.taskbar.notifyLayoutChanged()
+    }
+    Component.onCompleted: {
+        geometryTimer.restart()
+        if (tile.taskbar !== null) tile.taskbar.notifyLayoutChanged()
+    }
 }

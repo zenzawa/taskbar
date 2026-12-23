@@ -45,6 +45,13 @@ Singleton {
         return home ? home + "/.config/kdeglobals" : "";
     }
 
+    // Phase 8a (spec §7.11/§7.18 reduced motion): every animation duration
+    // goes through this — KDE's AnimationDurationFactor scales it, and a
+    // factor of 0 yields duration 0, disabling the animation entirely.
+    function dur(ms) {
+        return Math.max(0, Math.round(ms * root.animationFactor));
+    }
+
     FileView {
         id: globals
         path: root.kdeglobalsPath

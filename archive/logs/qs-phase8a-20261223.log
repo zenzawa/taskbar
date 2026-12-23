@@ -1,0 +1,43 @@
+QML_IMPORT_PATH=/nix/store/yrpqbs9xr0jldhl0ngwb7syhyjwxwyvc-plasma-workspace-6.6.6/lib/qt-6/qml:/nix/store/l33iglafxhgw1mlzz44mjkqvvr2mdarg-kpipewire-6.6.6/lib/qt-6/qml
+2026-12-23 21:20:37.661  INFO: Launching config: "/home/zenzawa/Documents/clankers/workspaces/taskbar/shell.qml"
+2026-12-23 21:20:37.662  INFO: Shell ID: "5a4828b28bbbb94c20d1c7aefa389147" Path ID "5a4828b28bbbb94c20d1c7aefa389147"
+2026-12-23 21:20:37.662  INFO: Saving logs to "/run/user/1000/quickshell/by-id/ueddmzhqt/log.qslog"
+2026-12-23 21:20:37.774  WARN: QSettings::value: Empty key passed
+2026-12-23 21:20:37.844 DEBUG qml: [taskbar]:taskcount] count -> 0
+2026-12-23 21:20:37.844 DEBUG qml: [taskbar]:layout] stripes=1 grid=false tileW=40 crossH=48 fillExtra=0
+2026-12-23 21:20:37.870 DEBUG qml: [taskbar]:ipc] IPC target 'taskbar' ready
+2026-12-23 21:20:37.870 DEBUG qml: [taskbar]:ipc] bar registered (1 total)
+2026-12-23 21:20:37.871 DEBUG qml: [taskbar] Phase 5 shell loaded | config: /home/zenzawa/Documents/clankers/workspaces/taskbar/config.json | loaded: false | screens: 1 | tasks: 0 | desktop: 
+2026-12-23 21:20:37.872  INFO: Configuration Loaded
+2026-12-23 21:20:37.875 DEBUG qml: [taskbar:theme] parsed scheme  | font Zpix 10pt | bg #fcf0fd | accent #3daee9
+2026-12-23 21:20:37.880 DEBUG qml: [taskbar]:taskcount] count -> 1
+2026-12-23 21:20:37.880 DEBUG qml: [taskbar]:taskcount] count -> 2
+2026-12-23 21:20:37.880 DEBUG qml: [taskbar]:taskcount] count -> 3
+2026-12-23 21:20:37.880 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 21:20:37.880 DEBUG qml: [taskbar]:taskcount] launcherList count -> 4
+2026-12-23 21:20:38.036 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (?)
+2026-12-23 21:20:38.036 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:20:38.037 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 21:20:38.358 DEBUG qml: [taskbar]:appinfo] desktop entries scanned: 75
+2026-12-23 21:21:04.506 DEBUG qml: [taskbar]:desktop] current desktop -> 5893829d-f7fe-482c-bfc5-eb0f1ab1a417 (Desktop 3)
+2026-12-23 21:21:04.507 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:04.508 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 21:21:05.386 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 21:21:05.387 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:05.387 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 21:21:06.779 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 21:21:06.779 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:06.779 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 21:21:07.475 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 21:21:07.476 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:07.476 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 21:21:09.044 DEBUG qml: [taskbar]:desktop] current desktop -> b1355001-4c7a-450d-9ea6-4a1927f851a6 (Desktop 1)
+2026-12-23 21:21:09.045 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:09.046 DEBUG qml: [taskbar]:taskcount] count -> 4
+2026-12-23 21:21:09.976 DEBUG qml: [taskbar]:desktop] current desktop -> 225d25a3-6163-4abe-87ff-834db7ffb144 (Desktop 2)
+2026-12-23 21:21:09.976 DEBUG qml: [taskbar]:taskcount] count -> 5
+2026-12-23 21:21:09.976 DEBUG qml: [taskbar]:taskcount] count -> 6
+2026-12-23 21:24:06.416 DEBUG qml: [taskbar]:layout] stripes=2 grid=false tileW=220 crossH=48 fillExtra=231
+2026-12-23 21:24:06.417 DEBUG qml: [taskbar]:layout] entering grid mode (count=6)
+2026-12-23 21:24:08.931 DEBUG qml: [taskbar]:layout] stripes=1 grid=true tileW=220 crossH=24 fillExtra=291
+2026-12-23 21:24:08.931 DEBUG qml: [taskbar]:layout] leaving grid mode (count=6)
