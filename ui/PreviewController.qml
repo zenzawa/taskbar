@@ -29,7 +29,14 @@ QtObject {
     // --- state ---
     property Item activeTile: null      // tile currently shown (null when hidden)
     property bool popupVisible: false
-    property string mode: "none"        // "preview" | "text" | "none"
+    // §7.12 group-click popups: "preview" (cards), "grouplist" (window list),
+    // "text" (hover tooltip fallback), "none".
+    property string mode: "none"
+    // Sticky (§7.12): opened by a group click, stays open past hover-out until
+    // an outside click (bar MouseArea -> dismissSticky), a selection (card/row
+    // click activates + hides), or the window list empties. Hover close-delay
+    // timers are inert while sticky.
+    property bool sticky: false
 
     // Live window ids of the active tile (WinIdList role, stock Task.qml
     // binds the same). Re-evaluates on role changes, so cards update live
@@ -37,8 +44,11 @@ QtObject {
     property var windows: activeTile !== null ? activeTile.taskModel.WinIdList : []
 
     onWindowsChanged: {
-        // Spec §7.4: "closes itself when empty".
-        if (ctrl.popupVisible && ctrl.mode === "preview" && ctrl.windows.length === 0) {
+        // Spec §7.4: "closes itself when empty" (also for sticky group
+        // popups — an emptied list has nothing left to show).
+        if (ctrl.popupVisible
+            && (ctrl.mode === "preview" || ctrl.mode === "grouplist")
+            && ctrl.windows.length === 0) {
             Log.log("preview", "auto-close: no windows left")
             ctrl.hide()
         }
@@ -112,7 +122,8 @@ QtObject {
         ctrl.tileHovered = false
         // tile->popup handoff: the popup's hover handler cancels this timer
         // as soon as the pointer arrives (spec: never close on that move).
-        if (!ctrl.popupHovered) ctrl.scheduleClose()
+        // Sticky group popups ignore hover-out entirely (§7.12).
+        if (!ctrl.popupHovered && !ctrl.sticky) ctrl.scheduleClose()
     }
 
     function popupEnter() {
@@ -122,7 +133,7 @@ QtObject {
 
     function popupExit() {
         ctrl.popupHovered = false
-        if (!ctrl.tileHovered) ctrl.scheduleClose()
+        if (!ctrl.tileHovered && !ctrl.sticky) ctrl.scheduleClose()
     }
 
     function scheduleClose() {
@@ -138,12 +149,33 @@ QtObject {
                  " (" + tile.appName + ", " + ctrl.windows.length + " window(s))")
     }
 
+    // §7.12 sticky group-click popup (Actions.popupRequested). `kind`:
+    // "preview" (cards) or "grouplist" (window list). Hover timers are
+    // cancelled; the popup lives until dismissSticky / selection / empty list.
+    function stickyOpen(tile, kind) {
+        if (!ctrl.canShow(tile)) return
+        ctrl.openTimer.stop()
+        ctrl.closeTimer.stop()
+        ctrl.activeTile = tile
+        ctrl.mode = (kind === "grouplist") ? "grouplist" : "preview"
+        ctrl.sticky = true
+        ctrl.popupVisible = true
+        Log.log("preview", "sticky open (" + ctrl.mode + ") row " + tile.rowIndex +
+                 " (" + tile.appName + ", " + ctrl.windows.length + " window(s))")
+    }
+
+    // Outside-click dismissal from the bar's background MouseArea.
+    function dismissSticky() {
+        if (ctrl.sticky) ctrl.hide()
+    }
+
     function hide() {
         ctrl.openTimer.stop()
         ctrl.closeTimer.stop()
         if (ctrl.popupVisible) Log.log("preview", "close")
         ctrl.popupVisible = false
         ctrl.mode = "none"
+        ctrl.sticky = false
         ctrl.activeTile = null
         ctrl.pendingTile = null
     }

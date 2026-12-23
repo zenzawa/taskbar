@@ -71,6 +71,10 @@ Singleton {
             property bool dimOtherDesktopWindows: false
 
             property string leftClickGroupAction: "cycle"
+            // §7.13: left-click on an already-active single window —
+            // "minimize" (default, stock minimizeActiveTaskOnClick) or
+            // "keepActive" (stay as-is).
+            property string activeClickAction: "minimize"
             property string middleClickAction: "newInstance"
             property string wheelAction: "cycleTasks"
             property bool wheelSkipsMinimized: true
@@ -138,6 +142,7 @@ Singleton {
     property bool dimOtherDesktopWindows: cfg.dimOtherDesktopWindows
 
     property string leftClickGroupAction: cfg.leftClickGroupAction
+    property string activeClickAction: cfg.activeClickAction
     property string middleClickAction: cfg.middleClickAction
     property string wheelAction: cfg.wheelAction
     property bool wheelSkipsMinimized: cfg.wheelSkipsMinimized

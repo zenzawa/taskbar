@@ -15,6 +15,20 @@ import qs.services
 Singleton {
     id: root
 
+    // §7.12 group-click popups that the UI layer must own (preview/textList):
+    // Actions resolves the config option, then asks Taskbar (which holds the
+    // per-screen PreviewController) to open it sticky. `kind`: "preview" |
+    // "grouplist". Layering: services never touch ui/ directly (§5.1).
+    signal popupRequested(string kind, var tile)
+
+    // §7.13 exit criterion — unknown config action values fall back to the
+    // documented default with exactly ONE log line per value change.
+    property bool _warnedMiddleClick: false
+    property bool _warnedWheel: false
+    property bool _warnedGroupAction: false
+    property bool _warnedActiveClick: false
+    property bool _warnedPresentFallback: false
+
     readonly property int roleIsActive: TaskManager.AbstractTasksModel.IsActive
     readonly property int roleIsLauncher: TaskManager.AbstractTasksModel.IsLauncher
     readonly property int roleIsStartup: TaskManager.AbstractTasksModel.IsStartup
@@ -27,23 +41,20 @@ Singleton {
     // --- Left click (spec §7.3; stock TaskTools.activateTask) ---
     // `m` (optional) is the owning TasksModel — per-screen bars pass their
     // own so QModelIndex values stay model-consistent (Phase 7); it
-    // defaults to the shared model.
-    function leftClick(rowIndex, taskModel, m) {
+    // defaults to the shared model. `tile` (optional, Phase 8b) is the
+    // delegate item — needed by the preview/textList group actions to anchor
+    // the popup; cycle and presentWindows work from the model alone.
+    function leftClick(rowIndex, taskModel, m, tile) {
         const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
         const index = mod.makeModelIndex(rowIndex)
 
         if (taskModel.IsGroupParent) {
-            // Stock default (groupedTaskVisualization 0): cycle the group.
-            if (Config.leftClickGroupAction !== "cycle") {
-                Log.warn("actions", "leftClickGroupAction '" + Config.leftClickGroupAction +
-                         "' not implemented until Phase 8b; cycling instead")
-            }
-            cycleGroup(rowIndex, mod)
+            // §7.12 leftClickGroupAction matrix (stock default: cycle).
+            dispatchGroupAction(rowIndex, taskModel, mod, tile)
             return
         }
         if (taskModel.IsLauncher) {
             // Launchers have no windows; activating one launches it.
-            // (Phase 2 has no pinned launchers; launcherList is empty.)
             TaskService.activate(index)
             return
         }
@@ -53,9 +64,56 @@ Singleton {
             TaskService.toggleMinimized(index)
             TaskService.activate(index)
         } else if (taskModel.IsActive) {
-            TaskService.toggleMinimized(index)   // stock: minimizeActiveTaskOnClick
+            // §7.13 activeClickAction: minimize (default, stock
+            // minimizeActiveTaskOnClick) or keepActive (no request sent).
+            const act = Config.activeClickAction
+            if (act === "keepActive") {
+                // stay active — deliberately nothing happens
+            } else {
+                if (act !== "minimize" && !root._warnedActiveClick) {
+                    root._warnedActiveClick = true
+                    Log.warn("actions", "activeClickAction '" + act +
+                             "' unknown; falling back to 'minimize'")
+                }
+                TaskService.toggleMinimized(index)
+            }
         } else {
             TaskService.activate(index)
+        }
+    }
+
+    // §7.12 leftClickGroupAction: cycle | preview | presentWindows | textList.
+    // Unknown values warn once and fall back to 'cycle' (stock default).
+    // presentWindows goes through KWinBridge (WindowView1, live-verified
+    // 2026-12-23: org.kde.KWin /org/kde/KWin/Effect/WindowView1
+    // org.kde.KWin.Effect.WindowView1.activate(as)); when unavailable it
+    // degrades to the preview popup (spec-mandated fallback).
+    function dispatchGroupAction(rowIndex, taskModel, mod, tile) {
+        const action = Config.leftClickGroupAction
+        if (action !== "cycle" && action !== "preview" &&
+            action !== "presentWindows" && action !== "textList") {
+            if (!root._warnedGroupAction) {
+                root._warnedGroupAction = true
+                Log.warn("actions", "leftClickGroupAction '" + action +
+                         "' unknown; falling back to 'cycle'")
+            }
+            cycleGroup(rowIndex, mod)
+            return
+        }
+        if (action === "cycle") {
+            cycleGroup(rowIndex, mod)
+        } else if (action === "presentWindows") {
+            const ids = taskModel.WinIdList ? taskModel.WinIdList : []
+            if (ids.length > 0 && KWinBridge.presentWindows(ids)) return
+            if (!root._warnedPresentFallback) {
+                root._warnedPresentFallback = true
+                Log.warn("actions", "presentWindows unavailable — group clicks fall back to 'preview'")
+            }
+            root.popupRequested("preview", tile)
+        } else if (action === "preview") {
+            root.popupRequested("preview", tile)
+        } else if (action === "textList") {
+            root.popupRequested("grouplist", tile)
         }
     }
 
@@ -103,31 +161,45 @@ Singleton {
         return topTaskIndex
     }
 
-    // --- Middle click (spec §7.3; stock middle-click action) ---
+    // --- Middle click (spec §7.3/§7.13; stock middle-click action) ---
+    // Full matrix: none | newInstance (default) | close | toggleMinimized |
+    // toggleGrouping | bringToCurrentDesktop. Unknown values warn once and
+    // fall back to the default (newInstance), per §7.13.
     function middleClick(rowIndex, taskModel, m) {
         const mod = (m !== undefined && m !== null) ? m : TaskService.tasksModel
         const index = mod.makeModelIndex(rowIndex)
         switch (Config.middleClickAction) {
-            case "newInstance":     TaskService.newInstance(index); break
+            case "none":            break   // silent, per §7.13
             case "close":           TaskService.close(index); break
             case "toggleMinimized": TaskService.toggleMinimized(index); break
             case "toggleGrouping":  TaskService.toggleGrouping(index); break
             // Phase 5: early availability of a §7.13 option so the
-            // moveToDesktop funnel is user-testable now; Phase 8b completes
-            // the middle-click matrix.
+            // moveToDesktop funnel is user-testable now.
             case "bringToCurrentDesktop": TaskService.bringToCurrentDesktop(index); break
+            case "newInstance":     TaskService.newInstance(index); break
             default:
-                Log.warn("actions", "middleClickAction '" + Config.middleClickAction +
-                         "' unknown; doing nothing")
+                if (!root._warnedMiddleClick) {
+                    root._warnedMiddleClick = true
+                    Log.warn("actions", "middleClickAction '" + Config.middleClickAction +
+                             "' unknown; falling back to 'newInstance'")
+                }
+                TaskService.newInstance(index)
         }
     }
 
-    // --- Wheel cycling (spec §7.3; port of TaskTools.activateNextPrevTask,
+    // --- Wheel cycling (spec §7.3/§7.13; port of TaskTools.activateNextPrevTask,
     //     wheelEnabled !== 2 path). next=true -> next task, false -> previous.
+    // Gating lives here so gestures, IPC notes and any future keyboard binding
+    // share one resolution point: "none" is silent, unknown values warn once
+    // and fall back to the default (cycleTasks). wheelSkipsMinimized /
+    // wheelReverse are applied by the caller (Taskbar WheelHandler) and in
+    // cycleTasks below.
     function cycleTask(next, m) {
-        if (Config.wheelAction !== "cycleTasks") {
-            Log.warn("actions", "wheelAction '" + Config.wheelAction + "' != cycleTasks; ignoring")
-            return
+        const wa = Config.wheelAction
+        if (wa === "none") return
+        if (wa !== "cycleTasks" && !root._warnedWheel) {
+            root._warnedWheel = true
+            Log.warn("actions", "wheelAction '" + wa + "' unknown; falling back to 'cycleTasks'")
         }
         cycleTasks(next, m)
     }

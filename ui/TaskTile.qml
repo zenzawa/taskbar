@@ -326,8 +326,10 @@ Item {
     TapHandler {
         id: leftTap
         acceptedButtons: Qt.LeftButton
+        // Phase 8b: `tile` lets the group-action dispatch anchor preview /
+        // textList popups (cycle + presentWindows need only the model).
         onTapped: Actions.leftClick(index, model,
-                                    tile.taskbar ? tile.taskbar.tasksModel : undefined)
+                                    tile.taskbar ? tile.taskbar.tasksModel : undefined, tile)
     }
     TapHandler {
         acceptedButtons: Qt.MiddleButton
@@ -361,6 +363,12 @@ Item {
     readonly property var taskModel: model
     property alias iconItem: icon
     readonly property bool dragActive: dragHandler.active
+
+    // §7.12 cursor hint (forbidden cursor when drag is disabled): NOT
+    // IMPLEMENTED — no CursorHandler type ships with this Qt 6.11.3 build
+    // (verified: "is not a type" as child, "Non-existent attached object" as
+    // attached property, absent from every qtdeclarative qmldir). The drag
+    // gate itself still works silently; deviation documented in REPORT.md.
 
     DragHandler {
         id: dragHandler

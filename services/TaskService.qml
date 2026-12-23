@@ -27,19 +27,26 @@ Singleton {
         id: model
 
         // --- stock taskmanager mirrors (spec §7.1) ---
-        groupMode: Config.groupApplications
+        groupMode: (Config.groupApplications && !root.forceUngrouped)
             ? TaskManager.TasksModel.GroupMode.GroupApplications
             : TaskManager.TasksModel.GroupMode.GroupDisabled
         groupInline: false
         sortMode: root.sortModeEnum(Config.sortMode)
         separateLaunchers: Config.separateLaunchers
         hideActivatedLaunchers: true          // stock icons-only default
-        filterNotMinimized: false             // §7.1; showOnlyMinimized toggle lands in 8b
+        // §7.12 showOnlyMinimized: stock filterNotMinimized keeps ONLY
+        // minimized rows (verified 2026-12-23 against plasma-workspace
+        // taskfilterproxymodel.cpp acceptsRow). Side effect: launcher/startup
+        // rows (never "minimized") drop out too — documented.
+        filterNotMinimized: Config.showOnlyMinimized
         filterByVirtualDesktop: Config.showOnlyCurrentDesktop
         filterByActivity: Config.showOnlyCurrentActivity
         virtualDesktop: DesktopService.currentDesktop
         activity: DesktopService.currentActivity
-        launcherList: PinStore.launchers      // Phase 3: pins (ADR-4, §7.5)
+        // Phase 3 pins (ADR-4, §7.5). §7.12 hideLaunchers: the model has no
+        // launcher-visibility property, so an empty list emulates it (pins
+        // survive in PinStore; commitLauncherOrder keeps their order).
+        launcherList: Config.hideLaunchers ? [] : PinStore.launchers
 
         onCountChanged: {
             Log.log("taskcount", "count -> " + count)
@@ -48,6 +55,15 @@ Singleton {
     }
 
     property alias tasksModel: model
+
+    // §7.12 ungroupWhenFull: the bars report overflow via Taskbar's
+    // debounced evaluation; when set, grouping is suppressed even though
+    // Config.groupApplications is on (hysteresis lives in the bar — 10%
+    // margin + 500 ms debounce, so it never flaps). Multi-bar caveat: the
+    // last evaluating bar wins (single-bar setups unaffected).
+    property bool forceUngrouped: false
+    onForceUngroupedChanged: Log.log("taskcount", "ungroupWhenFull -> grouping "
+        + (forceUngrouped ? "OFF (tiles overflow the bar)" : "ON (tiles fit)"))
 
     // --- Per-screen models (Phase 7; spec §7.8, ADR-7 update) ---
     // Lazily created on first modelForScreen() request, cached by screen
@@ -63,19 +79,19 @@ Singleton {
         TaskManager.TasksModel {
             property var screen
 
-            groupMode: Config.groupApplications
+            groupMode: (Config.groupApplications && !root.forceUngrouped)
                 ? TaskManager.TasksModel.GroupMode.GroupApplications
                 : TaskManager.TasksModel.GroupMode.GroupDisabled
             groupInline: false
             sortMode: root.sortModeEnum(Config.sortMode)
             separateLaunchers: Config.separateLaunchers
             hideActivatedLaunchers: true
-            filterNotMinimized: false
+            filterNotMinimized: Config.showOnlyMinimized
             filterByVirtualDesktop: Config.showOnlyCurrentDesktop
             filterByActivity: Config.showOnlyCurrentActivity
             virtualDesktop: DesktopService.currentDesktop
             activity: DesktopService.currentActivity
-            launcherList: PinStore.launchers
+            launcherList: Config.hideLaunchers ? [] : PinStore.launchers
 
             // The screen filter itself (stock taskmanager parity).
             // ShellScreen geometry is logical global coordinates; that is
@@ -256,6 +272,32 @@ Singleton {
         const i = mod.makeModelIndex(rowIndex)
         Log.log("action", "openUrls " + describe(i, mod) + " (" + urls.length + " url(s))")
         mod.requestOpenUrls(i, urls)
+    }
+
+    // §7.12 textList group popup: plain-data view of a group parent's child
+    // windows so the UI never reads model roles directly (§5.1 service-only
+    // rule). Returns [{ index, title, isActive }] in display order; `index`
+    // is the child QModelIndex (close/activate targets). Re-evaluated by the
+    // popup whenever the tile's WinIdList changes (windows open/close).
+    function windowRows(row, m) {
+        const mod = (m !== undefined && m !== null) ? m : model
+        const parentIndex = mod.makeModelIndex(row)
+        const n = mod.rowCount(parentIndex)
+        const out = []
+        for (let i = 0; i < n; ++i) {
+            const ci = mod.makeModelIndex(row, i)
+            let title = ""
+            try {
+                const d = mod.data(ci, TaskManager.AbstractTasksModel.Display)
+                if (d !== undefined && d !== null) title = String(d)
+            } catch (e) { /* role read on a stale index — keep empty title */ }
+            out.push({
+                index: ci,
+                title: title,
+                isActive: !!mod.data(ci, TaskManager.AbstractTasksModel.IsActive),
+            })
+        }
+        return out
     }
 
     // Child window indices of a group parent (stock: rowCount + makeModelIndex).

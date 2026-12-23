@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.core
+import qs.services
 
 // The hover-preview surface (spec §7.4, ADR-2/ADR-3). Its own layer-shell
 // PanelWindow per screen, sized exactly to the popup content and positioned
@@ -37,12 +38,15 @@ PanelWindow {
     visible: controller.popupVisible
 
     // --- content sizing ---
-    implicitWidth: controller.mode === "text"
-        ? Math.min(textCol.implicitWidth + 2 * contentPad, controller.screen.width - 2 * gap)
-        : Math.min(row.implicitWidth + 2 * contentPad, controller.screen.width - 2 * gap)
-    implicitHeight: controller.mode === "text"
-        ? textCol.implicitHeight + 2 * contentPad
-        : row.implicitHeight + 2 * contentPad
+    // Text and grouplist modes size to whichever column is wider (the hidden
+    // one still reports implicit metrics).
+    implicitWidth: controller.mode === "preview"
+        ? Math.min(row.implicitWidth + 2 * contentPad, controller.screen.width - 2 * gap)
+        : Math.min(Math.max(textCol.implicitWidth, listCol.implicitWidth) + 2 * contentPad,
+                   controller.screen.width - 2 * gap)
+    implicitHeight: controller.mode === "preview"
+        ? row.implicitHeight + 2 * contentPad
+        : Math.max(textCol.implicitHeight, listCol.implicitHeight) + 2 * contentPad
 
     // --- position (centred on tile, clamped to screen) ---
     readonly property real tileCenter: controller.tileCenter(controller.activeTile, horizontal)
@@ -157,6 +161,105 @@ PanelWindow {
                 opacity: 0.75
                 font.family: Theme.fontFamily
                 font.pointSize: Theme.fontPointSize
+            }
+        }
+
+        // Group-list mode (§7.12 textList, and the presentWindows fallback):
+        // one row per window — icon, title, active marker, close button.
+        // Title-area click = selection: activate + close the popup (§7.12
+        // "keep open until … a selection"); the ✕ removes just that window
+        // (the list auto-closes when it empties). Rows re-derive whenever the
+        // tile's WinIdList changes, so windows opening/closing refresh live.
+        Column {
+            id: listCol
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.margins: contentPad
+            spacing: 2
+            visible: controller.mode === "grouplist"
+
+            Repeater {
+                model: {
+                    controller.windows   // dependency marker: refresh on window changes
+                    return (controller.mode === "grouplist" && controller.activeTile !== null
+                            && controller.activeTile.taskbar !== null)
+                        ? TaskService.windowRows(controller.activeTile.rowIndex,
+                                                 controller.activeTile.taskbar.tasksModel)
+                        : []
+                }
+                delegate: Row {
+                    id: listRow
+                    spacing: 6
+                    height: 22
+                    property var rowData: modelData
+
+                    Image {
+                        width: 16
+                        height: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        sourceSize.width: 16
+                        sourceSize.height: 16
+                        cache: false
+                        source: controller.activeTile !== null
+                            ? Quickshell.iconPath(AppInfo.iconFor(controller.activeTile.taskModel.AppId),
+                                                 "application-x-executable")
+                            : ""
+                    }
+
+                    // Title + active marker; the whole area selects the window.
+                    Item {
+                        height: parent.height
+                        width: titleText.width
+                            + (markerText.visible ? markerText.width + 4 : 0)
+
+                        Text {
+                            id: titleText
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.title
+                            color: Theme.tooltipText
+                            font.family: Theme.fontFamily
+                            font.pointSize: Theme.fontPointSize
+                            elide: Text.ElideRight
+                            width: Math.min(implicitWidth, 320)
+                        }
+                        Text {
+                            id: markerText
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: modelData.isActive
+                            text: "●"
+                            color: Theme.accentColor
+                            font.family: Theme.fontFamily
+                            font.pointSize: Theme.fontPointSize - 2
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                TaskService.activate(listRow.rowData.index,
+                                    controller.activeTile.taskbar.tasksModel)
+                                controller.hide()   // selection closes the popup
+                            }
+                        }
+                    }
+
+                    // Per-row close button (removes just this window).
+                    Item {
+                        width: 18
+                        height: parent.height
+                        Text {
+                            anchors.centerIn: parent
+                            text: "✕"
+                            color: Theme.tooltipText
+                            opacity: 0.6
+                            font.family: Theme.fontFamily
+                            font.pointSize: Theme.fontPointSize
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: TaskService.close(listRow.rowData.index,
+                                controller.activeTile.taskbar.tasksModel)
+                        }
+                    }
+                }
             }
         }
     }

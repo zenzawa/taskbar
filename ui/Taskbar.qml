@@ -148,6 +148,59 @@ Item {
         return bar.gridMode ? gridHost.children : list.contentItem.children
     }
 
+    // §7.12 group-click popups: Actions resolves leftClickGroupAction and
+    // asks for a sticky preview/textList popup on this bar's controller.
+    Connections {
+        target: Actions
+        function onPopupRequested(kind, tile) {
+            if (tile === null || tile === undefined || bar.previewController === null) return
+            bar.previewController.stickyOpen(tile, kind)
+        }
+    }
+
+    // §7.12 sticky popups close on a click outside them. This catches clicks
+    // on empty bar areas; clicks on OTHER surfaces (desktop, other panels)
+    // cannot be observed without a pointer grab — documented limitation.
+    // Declared before the ListView so tiles keep event priority above it.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton
+        onClicked: {
+            if (bar.previewController !== null) bar.previewController.dismissSticky()
+        }
+    }
+
+    // --- §7.12 ungroupWhenFull with hysteresis ---
+    // Text-mode overflow check: when the grouped tiles' content widths no
+    // longer fit the available length, grouping switches off after a 500 ms
+    // debounce; it switches back only with >10% headroom again, so it never
+    // flaps. Multi-bar caveat: the last evaluating bar wins (documented in
+    // TaskService.forceUngrouped).
+    property Timer ungroupTimer: Timer {
+        interval: 500
+        repeat: false
+        onTriggered: bar.evaluateUngroup()
+    }
+    onLayoutSeqChanged: ungroupTimer.restart()
+    // (initial evaluation rides the shell's single Component.onCompleted below)
+
+    function evaluateUngroup() {
+        const applicable = Config.groupApplications && Config.ungroupWhenFull
+            && !bar.gridMode && !bar.vertical && !Config.iconsOnlyMode
+        if (!applicable) {
+            if (TaskService.forceUngrouped) TaskService.forceUngrouped = false
+            return
+        }
+        const kids = bar.delegateKids()
+        const required = bar.baseTotalCache
+            + Config.spacing * Math.max(0, kids.length - 1)
+        if (required > bar.listLength && !TaskService.forceUngrouped) {
+            TaskService.forceUngrouped = true
+        } else if (TaskService.forceUngrouped && required < bar.listLength * 0.9) {
+            TaskService.forceUngrouped = false
+        }
+    }
+
     readonly property string internalMime: "application/x-com-github-zenzawa-taskbar-task"
 
     // --- drag state (stock main.qml / MouseHandler.qml parity) ---
@@ -253,10 +306,15 @@ Item {
         : 0
 
     WheelHandler {
-        // magic number 15 for a common "one scroll" notch
-        // (https://doc.qt.io/qt-6/qml-qtquick-wheelhandler.html#rotation-prop)
+        // §7.13: one step per ~15° of rotation. Quickshell reports wheel
+        // deltas as degrees, and one standard mouse notch (120 delta units in
+        // toolkit terms) is 15°, so a smooth-scroll swipe steps once per
+        // notch instead of skipping ten tasks; the remainder is drained
+        // (https://doc.qt.io/qt-6/qml-qtquick-wheelhandler.html#rotation-prop).
+        // "none" is silent here; unknown wheelAction values warn once and
+        // fall back inside Actions.cycleTask (§7.13).
         onWheel: {
-            if (Config.wheelAction !== "cycleTasks") return
+            if (Config.wheelAction === "none") return
             let increment = 0
             let r = rotation            // local copy: guarantees loop termination
             while (r >= 15) { r -= 15; increment++ }
@@ -443,7 +501,14 @@ Item {
     // The bar registers with IpcService so external processes (KDE custom
     // shortcuts) can drive it; hot-plug safe because Variants creates one
     // bar per screen and each registers/unregisters itself.
-    Component.onCompleted: IpcService.registerBar(bar)
+    Component.onCompleted: {
+        IpcService.registerBar(bar)
+        ungroupTimer.restart()   // §7.12 initial ungroupWhenFull evaluation
+        // §7.12: read a KWinBridge property so the singleton instantiates at
+        // startup and its WindowView1 probe runs now, not on first group
+        // click (all other references live in function bodies = lazy).
+        const kwinProbe = KWinBridge.presentWindowsAvailable
+    }
     Component.onDestruction: IpcService.unregisterBar(bar)
 
     // The tile showing the globally active window (IpcService.togglePreview).

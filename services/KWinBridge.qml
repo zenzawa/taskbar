@@ -34,6 +34,78 @@ Singleton {
     // broken busctl never spams the log on every menu action.
     property bool desktopSwitchAvailable: true
 
+    // --- Present Windows (Phase 8b; spec §7.12 leftClickGroupAction) ---
+    // Live-verified 2026-12-23 (KWin 6.6.6): the object lives at
+    // /org/kde/KWin/Effect/WindowView1 (NOT under /Effects — busctl tree
+    // nesting misleads) and exposes org.kde.KWin.Effect.WindowView1 with a
+    // single method `activate(as)` — an array of window ids as strings.
+    readonly property string viewPath: "/org/kde/KWin/Effect/WindowView1"
+    readonly property string viewIface: "org.kde.KWin.Effect.WindowView1"
+    property bool presentWindowsAvailable: true
+
+    // Startup probe: introspect once; a missing effect (or busctl) disables
+    // the feature so group clicks fall back to preview without per-click spam.
+    Process {
+        id: probeProc
+        command: []
+        running: false
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                root.presentWindowsAvailable = false
+                Log.warn("kwinbridge", "WindowView1 probe failed (exit " + exitCode +
+                         ") — Present Windows unavailable; group clicks fall back to preview")
+            } else {
+                Log.log("kwinbridge", "WindowView1 available — Present Windows enabled")
+            }
+        }
+    }
+    Component.onCompleted: {
+        probeProc.command = ["busctl", "--user", "introspect", root.svc, root.viewPath]
+        probeProc.running = true
+    }
+
+    Process {
+        id: viewProc
+        command: []
+        running: false
+        property var pendingIds: null
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                Log.warn("kwinbridge", "WindowView1 activate failed (exit " + exitCode + ")")
+            }
+            if (viewProc.pendingIds !== null) {
+                const ids = viewProc.pendingIds
+                viewProc.pendingIds = null
+                root.runPresent(ids)
+            }
+        }
+    }
+
+    // Show exactly these windows via KWin's Window View effect. Returns false
+    // when unavailable (caller falls back to the preview popup, §7.12).
+    function presentWindows(ids) {
+        if (!root.presentWindowsAvailable || ids === null || ids.length === 0) return false
+        if (viewProc.running) {
+            viewProc.pendingIds = ids   // coalesce like the desktop switch
+            return true
+        }
+        root.runPresent(ids)
+        return true
+    }
+
+    function runPresent(ids) {
+        // busctl array-argument syntax is COUNT-FIRST (verified live
+        // 2026-12-23: `activate as 1 <id>` exits 0; plain element lists give
+        // "Too few parameters for signature"). Unlike dbus-send/gdbus.
+        const cmd = ["busctl", "--user", "call", root.svc,
+                     root.viewPath, root.viewIface, "activate", "as",
+                     String(ids.length)]
+        for (let i = 0; i < ids.length; ++i) cmd.push(String(ids[i]))
+        viewProc.command = cmd
+        viewProc.running = true
+        Log.log("kwinbridge", "present windows: [" + ids.join(", ") + "]")
+    }
+
     Process {
         id: proc
         command: []
