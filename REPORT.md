@@ -4,6 +4,40 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~12:10 (✕ fixes + TypeError resolved; popup position PARKED by user; margin semantics fully mapped empirically)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User instruction ~12:00: *"stop worrying about the position of the popup just do the other stuff i said and leave the popup position for now."* Position work is parked (but see the probe findings below — they are the resume gold). Everything else from the resume list is done.
+
+### Resolved this session (committed with this section)
+- **Open 2 — ✕ hover cues (user 02:33: *"dont make my cursor pointer while hovering over cross and also dont change background of cross icon when hover"*)**: `cursorShape` binding removed (cursor stays arrow over the ✕); rounded highlight Rectangle removed (no background change). The ✕ **opacity brighten 0.7→1.0 is KEPT** as the only cue — it answers the user's original *"add some visual cue"* ask and the user rejected only cursor+background. If they want zero cue, drop the `opacity` binding on the ✕ Text (`PreviewCard.qml:170`).
+- **Open 3 — TypeError on every card hover**: `onEntered: (mouse) => …mouse.x…` → `onEntered: card.closeHovered = false` (MouseArea `entered()`/`exited()` take no arguments; `onPositionChanged` supplies coordinates on first move). Comment added at the fix site.
+- **Runtime verified**: taskbar relaunched, boot clean (PID 20614, `/tmp/qs-xfix.log`; only the pre-existing harmless `QSettings::value: Empty key passed` warning). Hover re-test by the user is pending (they should see: ✕ appears on card hover, no cursor change, no background highlight, no TypeError in log).
+
+### Open 1 — popup vertical position: PARKED, but all four old hypotheses are now EMPIRICALLY DEAD
+Probe method (reusable): throwaway Quickshell shells in `/tmp` with coloured `PanelWindow`s → `spectacle -b -n -o /tmp/x.png` (**screenshots DO capture Quickshell layer-shell surfaces — the Phase-0 note was wrong**) → `ffmpeg -f rawvideo -pix_fmt rgba` + Python pixel scans (the current model cannot read images; ffmpeg lives at `/etc/profiles/per-user/zenzawa/bin`).
+
+Verified on this system (Quickshell 0.3.0, KWin 6.6.6, eDP-2 2048×1280 logical @1.25):
+1. **Margins are logical pixels = distance from the anchored edge** (top margin: screen-top→window-top; bottom margin: screen-bottom→window-bottom). ✓
+2. **Anchor defaults are false** — unset `bottom`/`right` do NOT stretch the surface. → kills old hypothesis 1.
+3. **Dynamic margin re-commit works in every ordering tested**: hidden→visible with changed margins lands at the new margins; margins changed AFTER the visible commit re-position; margins changed WHILE visible (the tile→tile case) re-position. → kills old hypothesis 3 (stale commit).
+4. **Nesting inside a parent PanelWindow does not change semantics**: a nested window carrying the REAL popup's exact values (margins 299/1011, 268×217, `anchors {top,left}`) landed at exactly logical (299,1011). → kills old hypothesis 2 (parent-relative offsets).
+5. Margins are logical, not physical. → kills old hypothesis 4 (scale mismatch).
+
+**Remaining untested differences** between the working probe replica and the real popup (the resume list): (a) parent's `exclusiveZone: 48` + `ExclusionMode.Normal` strut (probes used `-1`/Ignore); (b) `screen: controller.screen` binding on the popup; (c) `aboveWindows: true` + `focusable: false`; (d) the `Variants`-delegate context; (e) content-driven `implicitWidth/Height` at commit time. Planned (designed, not yet run) probes: strut-parent variant, screen-binding variant, aboveWindows/focusable variant, and a real-ordering variant (ih grows before visible).
+
+**Fastest resume path**: run the real taskbar, have the user hover a tile, `spectacle` a screenshot WHILE the popup is open, pixel-scan for `Theme.popupBackground` `#ede3ee` to get the popup's actual on-screen rect, and compare with the logged margins (299/1011) — the offset falls out directly. The position debug logging in `PreviewPopup.qml` (`onVisibleChanged`/`onTileCenterChanged`) is STILL IN PLACE for this; remove once resolved.
+
+### Runtime/launch gotchas found this session
+- `setsid bash run.sh & disown` from a tool shell gets reaped when the tool call ends (empty log, no process). `nohup setsid bash run.sh </dev/null >log 2>&1 & disown` SURVIVES — verify with `ps` in a separate call. A `timeout N bash run.sh` foreground test can ALSO survive its timeout → duplicate instances → two struts/bars; kill strays by exact PID.
+- Probe/test shells must be killed by exact PID (`ps -eo pid,cmd | grep '[q]s -p /tmp/…'`); never `pkill -f` on a pattern that matches the killer's own command line (bit me twice this session).
+
+### Still open (user decisions)
+- **✕ brighten**: keep (current) or drop entirely?
+- **Contrast**: near-white text `#eff0f1` on light popup bg `#ede3ee` is very low contrast. User's call: darken the text or darken the bg. Do NOT change unilaterally (user previously reverted an unrequested text-colour change).
+- **§7.4 full user matrix + spec phases 5–9**: not started.
+
 ## Update — 2026-12-23 ~02:45 (Visual-tuning checkpoint — session paused on request; popup restyle committed, vertical-position bug open)
 
 > Newest section; supersedes the sections below where they conflict.

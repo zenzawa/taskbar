@@ -163,13 +163,6 @@ Item {
         visible: cardMouse.containsMouse
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 50 } }
-        Rectangle {
-            anchors.fill: parent
-            radius: 6
-            color: Qt.rgba(0, 0, 0, 0.14)
-            opacity: card.closeHovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 60 } }
-        }
         Text {
             anchors.centerIn: parent
             text: "✕"
@@ -189,9 +182,10 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         hoverEnabled: true
-        cursorShape: card.closeHovered ? Qt.PointingHandCursor : Qt.ArrowCursor
 
-        onEntered: (mouse) => card.closeHovered = card.isOverClose(mouse.x, mouse.y)
+        // entered()/exited() carry NO mouse argument (reading .x off it is a
+        // TypeError); the first onPositionChanged supplies coordinates.
+        onEntered: card.closeHovered = false
         onPositionChanged: (mouse) => card.closeHovered = card.isOverClose(mouse.x, mouse.y)
         onExited: card.closeHovered = false
 
