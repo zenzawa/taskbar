@@ -15,7 +15,7 @@
   "groupApplications": false,
   "ungroupWhenFull": false,
   "separateLaunchers": true,
-  "showOnlyCurrentDesktop": false,
+  "showOnlyCurrentDesktop": true,
   "showOnlyCurrentActivity": false,
   "showOnlyCurrentScreen": false,
   "showOnlyMinimized": false,
