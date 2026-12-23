@@ -44,8 +44,11 @@ PanelWindow {
         ? Math.min(row.implicitWidth + 2 * contentPad, controller.screen.width - 2 * gap)
         : Math.min(Math.max(textCol.implicitWidth, listCol.implicitWidth) + 2 * contentPad,
                    controller.screen.width - 2 * gap)
+    // Preview mode stacks the media card (spec §7.15, FR-14) under the card
+    // row when a player matches; its height joins the popup only when shown.
     implicitHeight: controller.mode === "preview"
         ? row.implicitHeight + 2 * contentPad
+            + (mediaHost.shown ? mediaHost.height + contentPad : 0)
         : Math.max(textCol.implicitHeight, listCol.implicitHeight) + 2 * contentPad
 
     // --- position (centred on tile, clamped to screen) ---
@@ -102,6 +105,7 @@ PanelWindow {
             anchors.margins: contentPad
             width: popupWin.implicitWidth - 2 * contentPad
             height: popupWin.implicitHeight - 2 * contentPad
+                - (mediaHost.shown ? mediaHost.height + contentPad : 0)
             contentWidth: row.implicitWidth
             contentHeight: row.implicitHeight
             clip: true
@@ -135,6 +139,24 @@ PanelWindow {
                     }
                 }
             }
+        }
+
+        // Phase 8e (spec §7.15, FR-14): media card for the hovered tile's app.
+        // playerForApp reads playersByApp (reassigned every recompute tick) and
+        // Mpris.players.values in its fallback scan, so the binding stays live;
+        // the returned MprisPlayer object is stable, keeping card-internal
+        // bindings (title/position) live between re-evaluations.
+        MediaCard {
+            id: mediaHost
+            anchors.top: flick.bottom
+            anchors.topMargin: contentPad
+            anchors.left: parent.left
+            anchors.leftMargin: contentPad
+            width: popupWin.implicitWidth - 2 * contentPad
+            player: (controller.mode === "preview" && controller.activeTile !== null)
+                ? MediaService.playerForApp(controller.activeTile.taskModel.AppId,
+                                            controller.activeTile.appName)
+                : null
         }
 
         // Text mode (pinned launchers, or showTooltips=false): app name +

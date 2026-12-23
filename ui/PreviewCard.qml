@@ -25,6 +25,11 @@ Item {
     required property var winId
 
     readonly property var tile: controller.activeTile
+    // Phase 8e (spec §7.15): audio glyph state for the card's app, same
+    // source as TaskTile's; re-evaluates via AudioService.streams reads.
+    readonly property var audioState: (Config.showAudioIndicator && card.tile !== null)
+        ? AudioService.stateFor(card.tile.taskModel.AppId, card.tile.taskModel.AppPid,
+                                card.tile.appName) : null
     // Group children are not individually queried yet (v1): the tile-level
     // minimize state applies to every card. Grouping is off in the user
     // config, so single-window tasks are exact.
@@ -72,30 +77,48 @@ Item {
         anchors.right: parent.right
         spacing: 4
 
-        // Header: app name + window title. The app icon was removed and
-        // the title un-bolded per user request 2026-12-23; fonts are +1pt.
-        Column {
+        // Header: app name + window title, with the Phase 8e audio glyph
+        // (spec §7.15: same glyph on that window's preview card, click to
+        // mute). The app icon was removed and the title un-bolded per user
+        // request 2026-12-23; fonts are +1pt.
+        Row {
             width: card.width - 2 * card.cardPadding - 28  // - close button zone
-            spacing: 0
-            Text {
-                width: parent.width
-                text: card.tile !== null ? card.tile.appName : ""
-                color: Theme.tooltipText
-                font.family: Theme.fontFamily
-                font.pointSize: Theme.fontPointSize + 1
-                elide: Text.ElideRight
+            spacing: 6
+
+            AudioGlyph {
+                id: headerGlyph
+                anchors.verticalCenter: parent.verticalCenter
+                visible: card.audioState !== null
+                state: card.audioState !== null ? card.audioState : ""
+                interactive: true
+                appId: card.tile !== null ? String(card.tile.taskModel.AppId || "") : ""
+                appPid: card.tile !== null ? (card.tile.taskModel.AppPid || 0) : 0
+                appName: card.tile !== null ? card.tile.appName : ""
             }
-            Text {
-                width: parent.width
-                visible: card.cardTitle !== "" && card.cardTitle !== card.tile.appName
-                text: card.cardTitle
-                color: Theme.tooltipText
-                opacity: 0.75
-                font.family: Theme.fontFamily
-                font.pointSize: Theme.fontPointSize
-                elide: Text.ElideRight
-                maximumLineCount: 2
-                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+
+            Column {
+                width: headerGlyph.visible ? parent.width - headerGlyph.width - 6 : parent.width
+                spacing: 0
+                Text {
+                    width: parent.width
+                    text: card.tile !== null ? card.tile.appName : ""
+                    color: Theme.tooltipText
+                    font.family: Theme.fontFamily
+                    font.pointSize: Theme.fontPointSize + 1
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    visible: card.cardTitle !== "" && card.cardTitle !== card.tile.appName
+                    text: card.cardTitle
+                    color: Theme.tooltipText
+                    opacity: 0.75
+                    font.family: Theme.fontFamily
+                    font.pointSize: Theme.fontPointSize
+                    elide: Text.ElideRight
+                    maximumLineCount: 2
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                }
             }
         }
 

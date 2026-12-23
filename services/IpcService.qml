@@ -245,5 +245,20 @@ Singleton {
             else { Log.log("ipc-probe", "mediaControl: unknown action " + a); return }
             Log.log("ipc-probe", "mediaControl(" + appId + "," + a + "): invoked on " + p.identity)
         }
+
+        // Phase 8e verification aids: glyph state for an app (pid step skipped,
+        // binary/name steps only), and icon resolution check for the symbolic
+        // names AudioGlyph/MediaCard use.
+        //   qs -p <shellDir> ipc call taskbar audioState chromium Chromium
+        //   qs -p <shellDir> ipc call taskbar iconResolve audio-volume-high-symbolic
+        function audioState(appId: string, appName: string) {
+            Log.log("ipc-probe", "audioState(" + appId + "," + appName + "): "
+                     + String(AudioService.stateFor(String(appId || ""), 0, String(appName || ""))))
+        }
+
+        function iconResolve(name: string) {
+            Log.log("ipc-probe", "iconResolve(" + name + ") -> "
+                     + Quickshell.iconPath(String(name || ""), "audio-x-generic"))
+        }
     }
 }

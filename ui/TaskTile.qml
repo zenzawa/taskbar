@@ -326,6 +326,28 @@ Item {
         badgeCenterY: icon.y + Math.round(Config.iconSize * 0.2)
     }
 
+    // Phase 8e (spec §7.15, FR-13): speaker/mute glyph state for this tile's
+    // app. stateFor() reads AudioService.streams inside the call, so the
+    // binding re-evaluates on every stream change (same dependency pattern as
+    // the badge record above). Gated by Config.showAudioIndicator; launcher
+    // tiles have no streams to show.
+    readonly property var audioState: (Config.showAudioIndicator && !tile.isLauncher)
+        ? AudioService.stateFor(model.AppId, model.AppPid, tile.appName) : null
+
+    // Phase 8e glyph chrome (TaskBadge below occupies the top-trailing corner;
+    // this sits bottom-trailing, mirrored per FR-23 for RTL). Child tap
+    // handler wins over the tile's left-click inside the small hit area.
+    AudioGlyph {
+        visible: tile.audioState !== null && !tile.isStartup
+        state: tile.audioState !== null ? tile.audioState : ""
+        interactive: true
+        appId: model.AppId || ""
+        appPid: model.AppPid || 0
+        appName: tile.appName
+        y: tile.height - height - 2
+        x: Config.rtl ? 2 : tile.width - width - 2
+    }
+
     // Off-screen measurement probe (NoWrap → implicitWidth = one-line width).
     // Drives baseWidth (tile sizing) via the layout engine. Measures the
     // displayText so empty window titles fall back to the app name correctly.
