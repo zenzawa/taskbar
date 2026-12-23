@@ -39,7 +39,7 @@ Independent Quickshell shell with `[p5test]` logs; switches the user's desktops 
 
 ### Phase-boundary notes
 - Desktop context-menu UI (per-window "Move to Desktop" submenu, desktop switcher in a menu) = **Phase 6**; the service funnels it will call already exist.
-- Activity filter binding is live (`activity: currentActivity`) but §7.8 activity UI is later-phase.
+- Activity filter is wired (`filterByActivity: Config.showOnlyCurrentActivity` + `activity: DesktopService.currentActivity`, key in §7.9 schema, default off) but not exercised — that needs creating/switching KDE activities; the mechanism is the same libtaskmanager filter as desktops (proven). Activity UI belongs to a later phase.
 - Dimming visual check is user-side (no window move needed: set `dimOtherDesktopWindows: true`, switch desktops, watch other-desktop tiles dim).
 
 ### Still open (user decisions, unchanged)
