@@ -4,6 +4,49 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~13:10 (Phase 5: virtual desktop + activity sync — code complete, mechanically verified, committed)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### New service layer (spec §5.1/§5.2)
+- **`services/DesktopService.qml`** (new, pragma Singleton): wraps `TaskManager.VirtualDesktopInfo` + `ActivityInfo`; exposes `currentDesktop`, `count`, `desktopIds`, `desktopNames`, `currentActivity`, `runningActivityCount`, `runningActivityNames()`, `activityName(id)`, `indexOf(id)`, `nameFor(id)`, `switchTo(id)`. Owns the §5.1 rule: only the service layer imports `org.kde.taskmanager` for model/desktop state — UI never does. (Note: `Actions.qml` also imports it, but only for the `AbstractTasksModel` role enums, not state.)
+- **`services/KWinBridge.qml`** (new, pragma Singleton): the single D-Bus home for KWin features with no QML-visible API beyond one `switchToDesktop(id)` call. Uses `Quickshell.Io Process` → `busctl --user set-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager current s "<uuid>"` (short-lived calls, coalesced via `pendingId`, logged, auto-disable `desktopSwitchAvailable` on non-zero exit). **Quickshell 0.3 `Process` does NOT expose `onErrorOccurred` as a QML handler** (it is a slot, not a signal — confirmed in quickshell-io.qmltypes); start-failure degradation is therefore best-effort via the exit-code path. Comment at the site.
+- **`services/TaskService.qml`** (refactor): removed its own `VirtualDesktopInfo`/`ActivityInfo` instances; shared `TasksModel` now binds `virtualDesktop: DesktopService.currentDesktop` / `activity: DesktopService.currentActivity`. Added the §5.2 funnels: `moveToDesktop(index, desktopIds)` (guarded by `IsVirtualDesktopsChangeable`, logged, returns bool), `moveToAllDesktops(index)` (empty list = all desktops), `bringToCurrentDesktop(index)`.
+
+### Desktop-switch mechanism — VERIFIED LIVE (2026-12-23)
+`VirtualDesktopInfo` is read-only (no `switchToDesktop` method; KWin scripting D-Bus absent on this setup). The writable `current` property on `org.kde.KWin.VirtualDesktopManager` **is** the switch — verified via busctl (Desktop 2→1→2, user saw a brief flicker) and again from inside Quickshell (harness below). 5 desktops; ids are uuid strings; `desktopIds`/`desktopNames` are position-parallel (harness-confirmed), so `nameFor` is safe.
+
+### Dimming — beyond-spec addition per §7.7 (optional flag)
+New config key `dimOtherDesktopWindows` (default **false**, `config.json` + `core/Config.qml`): when on, tiles whose window is not on the current desktop and not `IsOnAllVirtualDesktops` render at 0.5 opacity (`ui/TaskTile.qml` `onOtherDesktop` predicate). With `showOnlyCurrentDesktop` off (default), other-desktop windows stay visible — they just dim.
+
+### Middle click — early availability
+`services/Actions.qml` gained the `"bringToCurrentDesktop"` case (§7.13) ahead of Phase 8b so the move path is user-testable now. Full middle-click matrix remains 8b scope.
+
+### Verification — throwaway harness `archive/phase5-desktop-test/` (run `./run-test.sh`)
+Independent Quickshell shell with `[p5test]` logs; switches the user's desktops a few times over ~8s, then restores everything. Results (2026-12-23 12:57 run): **all PASS** —
+1. `desktopIds`/`desktopNames` parallel (Desktop 1–5 in order).
+2. `requestVirtualDesktops` really moves a window (`VirtualDesktops` role updates).
+3. busctl switch from inside a `Process` works; `VirtualDesktopInfo.currentDesktop` tracks it.
+4. **FR-6 confirmed**: `requestActivate` on a window living on another desktop makes KWin switch to that desktop — no explicit `switchTo` needed before activation.
+5. Dimming predicate inputs (`IsOnAllVirtualDesktops`, `VirtualDesktops`) behave as the TaskTile predicate expects.
+6. Cleanup restored the window's desktop list and the current desktop.
+
+### Live filter test (bar, real config)
+`showOnlyCurrentDesktop: true` → busctl switch Desktop 2→1: taskbar count 5→3 (both windows filtered out; **3 pinned launchers remained**) → switch back 3→5 → config restored. `DesktopService` logged every switch (`[taskbar:desktop] current desktop -> …`). One boot warning found and fixed: first evaluation of `currentDesktop` before KWin populates it assigned `undefined` to a string property (guarded now).
+
+### Load fixes found during verification
+`DesktopService.qml` was missing `import Quickshell` (`Singleton` type) — cascading load failure caught on first restart. Bar now runs clean: PID 35632, `/tmp/qs-phase5.log`, only the pre-existing harmless `QSettings::value: Empty key passed` warning.
+
+### Phase-boundary notes
+- Desktop context-menu UI (per-window "Move to Desktop" submenu, desktop switcher in a menu) = **Phase 6**; the service funnels it will call already exist.
+- Activity filter binding is live (`activity: currentActivity`) but §7.8 activity UI is later-phase.
+- Dimming visual check is user-side (no window move needed: set `dimOtherDesktopWindows: true`, switch desktops, watch other-desktop tiles dim).
+
+### Still open (user decisions, unchanged)
+- ✕ brighten: keep (current) or drop entirely?
+- Contrast: near-white text `#eff0f1` on light popup bg `#ede3ee` — darken text or bg? Do NOT change unilaterally.
+- §7.4 manual-matrix carry-over rows (see previous section) still untested individually.
+
 ## Update — 2026-12-23 ~12:35 (Popup position CONFIRMED by user; strut-offset root cause identified; Phase 4 closed; Phase 5 starting)
 
 > Newest section; supersedes the sections below where they conflict.

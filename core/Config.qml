@@ -60,6 +60,12 @@ Singleton {
             property bool showOnlyMinimized: false
             property bool hideLaunchers: false
 
+            // Beyond-spec §7.9 addition (Phase 5; spec §7.7 "optional dimming
+            // flag for windows not on the current desktop"): dims tiles whose
+            // window is not on the current virtual desktop. Meaningful with
+            // showOnlyCurrentDesktop off.
+            property bool dimOtherDesktopWindows: false
+
             property string leftClickGroupAction: "cycle"
             property string middleClickAction: "newInstance"
             property string wheelAction: "cycleTasks"
@@ -117,6 +123,7 @@ Singleton {
     property bool showOnlyCurrentScreen: cfg.showOnlyCurrentScreen
     property bool showOnlyMinimized: cfg.showOnlyMinimized
     property bool hideLaunchers: cfg.hideLaunchers
+    property bool dimOtherDesktopWindows: cfg.dimOtherDesktopWindows
 
     property string leftClickGroupAction: cfg.leftClickGroupAction
     property string middleClickAction: cfg.middleClickAction

@@ -1,11 +1,12 @@
 pragma Singleton
 
-// TaskService — the ONLY module importing org.kde.taskmanager (spec §5.1).
+// TaskService — the shell's logged, auditable path to KWin (spec §5.1).
 // Owns the shared TasksModel (ADR-7: shared model for Phase 2; per-screen
-// models with filterByScreen + screenGeometry arrive in Phase 7) plus the
-// VirtualDesktopInfo / ActivityInfo singletons the stock applet binds.
-// Every KWin window action funnels through the methods at the bottom so the
-// whole shell has one logged, auditable path to KWin.
+// models with filterByScreen + screenGeometry arrive in Phase 7). Virtual
+// desktop / activity state lives in DesktopService, which also imports
+// org.kde.taskmanager — the §5.1 rule is that only the SERVICE LAYER may
+// import it (UI never does). Every KWin window action funnels through the
+// methods at the bottom.
 
 import QtQuick
 import Quickshell
@@ -15,9 +16,6 @@ import qs.services
 
 Singleton {
     id: root
-
-    TaskManager.VirtualDesktopInfo { id: vdi }
-    TaskManager.ActivityInfo { id: activityInfo }
 
     TaskManager.TasksModel {
         id: model
@@ -33,8 +31,8 @@ Singleton {
         filterNotMinimized: false             // §7.1; showOnlyMinimized toggle lands in 8b
         filterByVirtualDesktop: Config.showOnlyCurrentDesktop
         filterByActivity: Config.showOnlyCurrentActivity
-        virtualDesktop: vdi.currentDesktop
-        activity: activityInfo.currentActivity
+        virtualDesktop: DesktopService.currentDesktop
+        activity: DesktopService.currentActivity
         launcherList: PinStore.launchers      // Phase 3: pins (ADR-4, §7.5)
 
         onCountChanged: Log.log("taskcount", "count -> " + count)
@@ -90,6 +88,40 @@ Singleton {
         const i = toIndex(index)
         Log.log("action", "toggleGrouping " + describe(i))
         model.requestToggleGrouping(i)
+    }
+
+    // --- Virtual desktop moves (Phase 5; spec §5.2 moveToDesktop, §7.6/§7.7) ---
+    // AbstractTasksModel::requestVirtualDesktops(index, desktops): the window
+    // enters the listed desktops and leaves all others; an EMPTY list means
+    // ALL desktops (header docs). Wayland desktop ids are uuid strings
+    // (DesktopService.desktopIds). Guarded by IsVirtualDesktopsChangeable
+    // (launcher/startup rows reject). Group parents pass through as-is;
+    // grouped-move semantics are a Phase 6/8b concern (the user runs with
+    // grouping off).
+    function moveToDesktop(index, desktopIds) {
+        const i = toIndex(index)
+        if (!model.data(i, TaskManager.AbstractTasksModel.IsVirtualDesktopsChangeable)) {
+            Log.warn("action", "moveToDesktop: row not changeable — " + describe(i))
+            return false
+        }
+        const list = []
+        for (let k = 0; k < desktopIds.length; ++k) list.push(String(desktopIds[k]))
+        Log.log("action", "moveToDesktop " + describe(i) + " -> [" +
+                 (list.length ? list.join(", ") : "ALL desktops") + "]")
+        model.requestVirtualDesktops(i, list)
+        return true
+    }
+
+    // "All Desktops" (§7.6 menu item): empty list = every desktop.
+    function moveToAllDesktops(index) {
+        return moveToDesktop(index, [])
+    }
+
+    // "Move to current desktop": joins the window to the desktop the user is
+    // on. Also exposed as middleClickAction "bringToCurrentDesktop" (§7.13;
+    // the full input-action matrix lands in Phase 8b).
+    function bringToCurrentDesktop(index) {
+        return moveToDesktop(index, [DesktopService.currentDesktop])
     }
 
     // Manual-sort row move (Phase 3b drag-reorder). TasksModel::move

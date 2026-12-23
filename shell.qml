@@ -42,9 +42,10 @@ ShellRoot {
     id: root
 
     Component.onCompleted: {
-        console.log("[taskbar] Phase 4 shell loaded | config:", Config.configPath,
+        console.log("[taskbar] Phase 5 shell loaded | config:", Config.configPath,
                     "| loaded:", Config.loaded, "| screens:", Quickshell.screens.length,
-                    "| tasks:", TaskService.tasksModel.count);
+                    "| tasks:", TaskService.tasksModel.count,
+                    "| desktop:", DesktopService.currentDesktop);
     }
 
     // One panel per screen; hot-plug creates/destroys panels automatically

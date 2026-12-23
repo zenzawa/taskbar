@@ -109,6 +109,10 @@ Singleton {
             case "close":           TaskService.close(index); break
             case "toggleMinimized": TaskService.toggleMinimized(index); break
             case "toggleGrouping":  TaskService.toggleGrouping(index); break
+            // Phase 5: early availability of a §7.13 option so the
+            // moveToDesktop funnel is user-testable now; Phase 8b completes
+            // the middle-click matrix.
+            case "bringToCurrentDesktop": TaskService.bringToCurrentDesktop(index); break
             default:
                 Log.warn("actions", "middleClickAction '" + Config.middleClickAction +
                          "' unknown; doing nothing")

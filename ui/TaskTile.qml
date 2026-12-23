@@ -28,6 +28,22 @@ Item {
     readonly property int windowCount: winIds.length
     readonly property string genericName: model.GenericName || ""
 
+    // Phase 5 (spec §7.7): dimming predicate — true when this tile's window
+    // is NOT on the current virtual desktop. Only meaningful with
+    // showOnlyCurrentDesktop off (filtered-out windows are hidden anyway);
+    // windows on ALL desktops and launcher tiles never dim.
+    readonly property bool onOtherDesktop:
+        !tile.isLauncher
+        && Config.dimOtherDesktopWindows
+        && !model.IsOnAllVirtualDesktops
+        && model.VirtualDesktops
+        && model.VirtualDesktops.indexOf(DesktopService.currentDesktop) === -1
+
+    // Dimming (spec §7.7): root opacity fades the whole tile (background,
+    // border, icon, caption) together. 0.5 matches Plasma's de-emphasis of
+    // off-desktop windows; retune freely.
+    opacity: tile.onOtherDesktop ? 0.5 : 1.0
+
     // --- text content ---
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
     readonly property string windowTitle: model.display || ""
