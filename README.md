@@ -56,7 +56,6 @@ services/IpcService.qml    # Singleton: IPC surface (target "taskbar", Phase 7)
 services/AudioService.qml  # Singleton: PipeWire stream-node volume/mute tracking (Phase 8e)
 services/MediaService.qml  # Singleton: MPRIS player discovery + per-app matching (Phase 8e)
 services/BadgeService.qml  # Singleton: urgent hint watcher → badge state (Phase 8d)
-services/PeekService.qml   # Singleton: hover-peek state machine, KWin HighlightWindow (Phase 8f)
 ui/Taskbar.qml             # Per-screen task list + drag/drop + pager (Phase 7)
 ui/TaskTile.qml            # One task tile (icon/caption, indicator strip, geometry publish)
 ui/TaskBadge.qml           # Urgency/count badge overlay on a tile (Phase 8d)
@@ -88,15 +87,7 @@ The shell exposes an IPC surface via Quickshell's `IpcHandler`
 qs -p <this dir> ipc call taskbar activate 2      # activate row 2 (1-based)
 qs -p <this dir> ipc call taskbar cycle 1         # next task (<= 0: previous)
 qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
-qs -p <this dir> ipc call taskbar peekStatus      # hover-peek state (Phase 8f)
-qs -p <this dir> ipc call taskbar peekIds 5       # window uuids of row 5 (1-based)
-qs -p <this dir> ipc call taskbar peekFire 5      # fire the peek for row 5
-qs -p <this dir> ipc call taskbar peekClear       # force-clear any active peek
 ```
-
-The `peek*` probes are log-only diagnostics: they drive the same PeekService
-path a real hover uses and print state to the bar log (`/tmp` log or
-`~/.local/state/quickshell`), so peek behaviour can be verified headlessly.
 
 - CLI arguments arrive as strings and are converted to the declared
   parameter types (`activate(n: int)`, `cycle(dir: int)`).

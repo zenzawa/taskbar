@@ -4,6 +4,25 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~02:10 (Phase 8f hover-peek REMOVED per user request; revert `df795e7`)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User rejected the feature after the first live run ("i dont like this remove this hover peek thing") — before any
+visual sign-off. Removal performed:
+
+- **Code reverted**: `git revert 414b356` → **`df795e7`** (PeekService.qml deleted; KWinBridge/IpcService/
+  PreviewController/TaskTile/shell.qml restored to their pre-8f state — the 8e signed-off behavior).
+- **Docs cleaned**: README file list and IPC examples no longer mention peek. The two API facts learned during 8f
+  verification (WinIdList braced uuids; singleton files need `import Quickshell`) are kept in the gotchas section —
+  they are general Quickshell knowledge, independent of the removed feature.
+- **`peekOnHover` stays as an inert schema key**: it dates from the Phase 1 §7.9 schema commit (`8627dfe`), and
+  nothing reads it now. Left in place to avoid deviating from the committed spec schema; strip on request.
+- **Post-revert verification**: bar restarted, clean boot (0 ERROR, 0 binding loops), no HighlightWindow probe line,
+  WindowView1 "Present Windows" (an earlier-phase feature) unaffected; hover now shows only the preview popup.
+- **Phase 8 status**: 8a–8e done + signed off; **8f implemented then removed per user request**; 8g
+  (keyboard/accessibility/touch) remains hard-gated on explicit user approval.
+
 ## Update — 2026-12-24 ~02:05 (Phase 8f hover-peek implemented; commit `414b356`; user visual sign-off pending)
 
 > Newest section; supersedes the sections below where they conflict.
