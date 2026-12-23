@@ -216,5 +216,34 @@ Singleton {
         function audioMute(appId: string) {
             AudioService.toggleMute(String(appId || ""), 0, "")
         }
+
+        // Phase 8e verification aid: show which MPRIS player MediaService
+        // matches for a task (desktopEntry first, then identity).
+        //   qs -p <shellDir> ipc call taskbar mediaFor chromium Chromium
+        function mediaFor(appId: string, appName: string) {
+            const p = MediaService.playerForApp(String(appId || ""), String(appName || ""))
+            Log.log("ipc-probe", "mediaFor(" + appId + "," + appName + "): "
+                     + (p ? "matched identity=" + p.identity + " entry=" + p.desktopEntry
+                             + " state=" + p.playbackState + " title=" + p.trackTitle
+                          : "no match"))
+        }
+
+        // Phase 8e verification aid: invoke a control method on the matched
+        // player exactly like the media-card buttons will.
+        //   qs -p <shellDir> ipc call taskbar mediaControl chromium playPause
+        function mediaControl(appId: string, action: string) {
+            const p = MediaService.playerForApp(String(appId || ""), "")
+            if (!p) { Log.log("ipc-probe", "mediaControl: no player for " + appId); return }
+            const a = String(action || "")
+            if (a === "play") p.play()
+            else if (a === "pause") p.pause()
+            else if (a === "toggle" || a === "playPause") p.togglePlaying()
+            else if (a === "stop") p.stop()
+            else if (a === "next") p.next()
+            else if (a === "previous") p.previous()
+            else if (a === "seek") p.seek(5.0)
+            else { Log.log("ipc-probe", "mediaControl: unknown action " + a); return }
+            Log.log("ipc-probe", "mediaControl(" + appId + "," + a + "): invoked on " + p.identity)
+        }
     }
 }

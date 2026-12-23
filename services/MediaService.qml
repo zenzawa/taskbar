@@ -48,7 +48,10 @@ Singleton {
 
     readonly property int playerCount: (Mpris.players.values || []).length
 
-    // Last-play wall clock per app key (for "most recently playing").
+    // Last-play wall clock per player object (stable key for the object's
+    // lifetime), used for "most recently playing" among several players of one
+    // app. Keyed by String(p), NOT per app: an app-level key cannot distinguish
+    // two browser tabs (fixed 2026-12-24, lead-dev review).
     property var _lastPlay: ({})
 
     // Re-evaluates on every player add/remove (valuesChanged notify).
@@ -76,9 +79,10 @@ Singleton {
         const byApp = {}
         for (const p of list) {
             if (!p) continue
+            const pk = String(p)
+            if (p.isPlaying) _lastPlay[pk] = Date.now()
             const key = normalizeDesktopEntry(p.desktopEntry) || String(p.identity || "").toLowerCase()
             if (!key) continue
-            if (p.isPlaying) _lastPlay[key] = Date.now()
             const cur = byApp[key]
             if (!cur) {
                 byApp[key] = p
@@ -90,9 +94,9 @@ Singleton {
             if (nextPlaying && !curPlaying) {
                 byApp[key] = p
             } else if (nextPlaying === curPlaying && nextPlaying) {
-                const a = _lastPlay[key] || 0
-                const b = _lastPlay[key + "#" + (p.identity || "")] || 0
-                if (a >= b) byApp[key] = p
+                const a = _lastPlay[String(cur)] || 0
+                const b = _lastPlay[pk] || 0
+                if (b > a) byApp[key] = p
             }
         }
         const changed = JSON.stringify(Object.keys(byApp).sort()) !== JSON.stringify(Object.keys(playersByApp).sort())
@@ -100,20 +104,26 @@ Singleton {
         if (changed) version++
     }
 
-    // Spec order: desktopEntry, then identity name. Returns the player or null.
+    // Spec order: desktopEntry, then identity name. Uses the precomputed
+    // playersByApp table (same playing-first preference as recompute) and an
+    // identity scan with the same preference for the fallback path.
     function playerForApp(appId, appName) {
         const want = normalizeDesktopEntry(appId)
-        const list = Mpris.players.values || []
-        for (const p of list) {
-            if (p && want && normalizeDesktopEntry(p.desktopEntry) === want) return p
-        }
+        if (want && playersByApp[want]) return playersByApp[want]
         const wantName = String(appName || "").toLowerCase()
-        if (wantName) {
-            for (const p of list) {
-                if (p && String(p.identity || "").toLowerCase() === wantName) return p
-            }
+        if (!wantName) return null
+        let best = null
+        let bestPlaying = false
+        let bestTs = -1
+        for (const p of (Mpris.players.values || [])) {
+            if (!p || String(p.identity || "").toLowerCase() !== wantName) continue
+            const playing = !!p.isPlaying
+            const ts = _lastPlay[String(p)] || 0
+            if (!best) { best = p; bestPlaying = playing; bestTs = playing ? ts : -1; continue }
+            if (playing && !bestPlaying) { best = p; bestPlaying = playing; bestTs = ts; continue }
+            if (playing === bestPlaying && playing && ts > bestTs) { best = p; bestTs = ts }
         }
-        return null
+        return best
     }
 
     // Probe support (qs ipc call taskbar mediaStatus).
