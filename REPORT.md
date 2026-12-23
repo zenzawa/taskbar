@@ -4,6 +4,27 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~12:35 (Popup position CONFIRMED by user; strut-offset root cause identified; Phase 4 closed; Phase 5 starting)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Popup vertical position — RESOLVED via user-confirmed compensation; root cause identified
+- User iterated `verticalNudge` in `PreviewPopup.qml`: 50 (computed margins.top 961) → 47 (964) → **45 (966)**, then confirmed ~12:25: *"yes it is perfect now."*
+- **Root-cause insight (high confidence)**: the popup lands ~48px LOWER than its computed margin — 48 = the bar's `exclusiveZone`/thickness (the strut). Evidence: (a) at nudge 0 (computed 1011, design gap 4px) the popup visibly overlapped the tiles → actual landing ≈ 1059..1276, i.e. +48; (b) the user's fine-tune sequence was tuning the popup-to-bar gap in small steps: nudge 50 → gap ≈ 6px, 47 → ≈ 3px, 45 → ≈ 1px → "perfect" — consistent with a constant +48 displacement; (c) every probe replica had `exclusiveZone: -1` (no strut) and landed EXACTLY at the computed margin, while the real bar reserves 48. Probe variant M (strut parent) was designed to confirm but never ran (position was parked by user instruction).
+- Position debug logging (`onVisibleChanged`/`onTileCenterChanged` in `PreviewPopup.qml`) **removed** — purpose served; the insight is recorded here.
+- Proper-fix options for later (user is satisfied with the nudge for now): **(a)** keep `verticalNudge: 45` as documented compensation (current); **(b)** run probe M to confirm the strut mechanism, then compensate exactly (nudge 48 would restore the original 4px design gap); **(c)** restructure `PreviewPopup` as a top-level sibling surface instead of nesting inside the bar's `Variants` delegate — probes A–D showed top-level windows land exactly at computed margins (cleanest, but changes the nesting design).
+
+### Phase 4 (hover preview + closing) — CLOSED
+Functionally complete per user confirmation: popup restyle, live video thumbnails (log-verified + user-confirmed), ✕ behaviour per user spec (no cursor/bg change, brighten-only cue), hover TypeError fixed, position confirmed. Stream-leak check verified in the `9cb2bde` run (no PipeWire nodes while hidden).
+**§7.4 manual-matrix rows not yet individually exercised (carry-over, test anytime):** gesture/timing (250/200ms), tile→popup handoff, tile→tile instant switch, card left/middle click, live card update while open, auto-close on last-window-close, launcher text tooltip, vertical-edge placement.
+
+### Still open (user decisions, unchanged)
+- ✕ brighten: keep (current) or drop entirely?
+- Contrast: near-white text `#eff0f1` on light popup bg `#ede3ee` is very low contrast — darken text or bg? Do NOT change unilaterally.
+
+### Phase 5 starting (spec §10): Virtual desktop and activity sync
+Scope: `DesktopService`, `filterByVirtualDesktop`, activity filter, "Move to Desktop" + "All Desktops", cross-desktop activation, optional dimming. Exit: change desktops by shortcut/pager/menu; bar updates immediately; window-on-other-desktop activation switches correctly.
+
 ## Update — 2026-12-23 ~12:10 (✕ fixes + TypeError resolved; popup position PARKED by user; margin semantics fully mapped empirically)
 
 > Newest section; supersedes the sections below where they conflict.

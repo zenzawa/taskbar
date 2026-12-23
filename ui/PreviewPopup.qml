@@ -62,19 +62,6 @@ PanelWindow {
                                      tileCenter - popupWin.implicitHeight / 2))
     }
 
-    // Position debug (2026-12-23): the user reports the popup is not
-    // landing above the hovered tile. Log the computed geometry each time
-    // the surface is shown / the centring changes, so the offset can be
-    // measured against reality. Remove once resolved.
-    onVisibleChanged: if (visible) Log.log("preview", "popup shown: tileCenter "
-        + Math.round(tileCenter)
-        + " margins " + Math.round(margins.left) + "/" + Math.round(margins.top)
-        + " size " + implicitWidth + "x" + implicitHeight
-        + " screen " + controller.screen.width + "x" + controller.screen.height
-        + " anchorItem " + (controller.anchorItem === null ? "NULL" : "ok"))
-    onTileCenterChanged: Log.log("preview", "popup tileCenter -> "
-        + Math.round(tileCenter))
-
     // --- surface content ---
     Item {
         id: surface
