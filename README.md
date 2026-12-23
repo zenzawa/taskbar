@@ -45,13 +45,52 @@ config.json                # user config — full spec §7.9 schema, live-reload
 core/Config.qml            # Singleton: FileView+JsonAdapter over config.json
 core/Theme.qml             # Singleton: kdeglobals parser (colors/font/scheme), watched
 core/Log.qml               # Singleton: tagged console logging helper
+services/TaskService.qml   # Singleton: shared + per-screen TasksModel, KWin action funnel
+services/Actions.qml       # Click/wheel/menu/drop action implementations (stock parity)
+services/DesktopService.qml# Singleton: virtual-desktop state + switching (KWinBridge)
+services/KWinBridge.qml    # Singleton: busctl D-Bus calls to KWin
+services/PinStore.qml      # Singleton: pinned-launcher order persistence
+services/AppInfo.qml       # Singleton: app name/icon resolution
+services/IpcService.qml    # Singleton: IPC surface (target "taskbar", Phase 7)
+ui/Taskbar.qml             # Per-screen task list + drag/drop + pager (Phase 7)
+ui/TaskTile.qml            # One task tile (icon/caption, indicator strip, geometry publish)
+ui/PreviewController.qml   # Per-screen hover-preview state machine
+ui/PreviewPopup.qml        # Preview popup layer-shell surface
+ui/PreviewCard.qml         # Live window thumbnail (PipeWire ScreencastingRequest)
+ui/MenuController.qml      # Per-screen context-menu state + snapshot
+ui/TaskContextMenu.qml     # Context-menu surface (stock-parity layout)
+ui/DesktopPager.qml        # Optional numbered desktop pager (Phase 7)
+ui/TaskIndicator.qml       # (dead code — superseded; see REPORT.md)
 run.sh                     # dev runner (QML path discovery + env)
 archive/phase0-spike.qml   # Phase 0 feasibility spike (historical)
 archive/phase0-report.md   # Phase 0 evidence/report rev. 5 (historical)
 REPORT.md                  # living status/handoff report
 ```
 
-Later phases add `services/`, `ui/`, `install/`, `docs/` per spec §9.
+Phase 9 adds `install/` + `docs/` per spec §9.
+
+## IPC (Phase 7)
+
+The shell exposes an IPC surface via Quickshell's `IpcHandler`
+(`services/IpcService.qml`, target `taskbar`). Any local process can call:
+
+```sh
+qs -p <this dir> ipc call taskbar activate 2      # activate row 2 (1-based)
+qs -p <this dir> ipc call taskbar cycle 1         # next task (<= 0: previous)
+qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
+```
+
+- CLI arguments arrive as strings and are converted to the declared
+  parameter types (`activate(n: int)`, `cycle(dir: int)`).
+- With several quickshell instances running, `-p <shellDir>` selects this
+  one; `-i <substr>` / `--pid <pid>` also work.
+- Screen routing: `activate`/`cycle` operate on the shared model (row =
+  first screen's list row when `showOnlyCurrentScreen` is on);
+  `togglePreview` acts on the first screen. Unambiguous with one screen.
+- Recommended use: bind KDE custom shortcuts (System Settings → Keyboard →
+  Shortcuts → Add Command) to these calls. The taskbar deliberately does
+  NOT register global shortcuts from QML — keyboard ownership stays with
+  the desktop (spec §7.10).
 
 ## Verified Quickshell 0.3.0 APIs and gotchas
 
