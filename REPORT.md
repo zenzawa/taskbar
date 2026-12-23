@@ -4,6 +4,45 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~13:35 (Phase 6 investigation — all APIs mapped; PAUSED before writing code)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User asked to pause mid-Phase-6. **No code was changed this session** — pure reconnaissance. Everything needed to start implementation is below.
+
+### Scope fixed (re-read spec §10 phase plan)
+- Phase 6 = **§7.6 only**: app jump-list actions → *New Window/Instance* → separator → per-window actions when invoked on a window (*Move to Desktop ▸* incl. "All Desktops" + "New Desktop", *Keep Above*, *Minimize/Restore*, *Maximize/Restore*) → separator → *Pin/Unpin* → *Close* (group invocation closes all windows, label accordingly). Disabled states from role flags. Closes on outside click, `Esc`, or action. Exit: parity with the stock menu for Dolphin, Firefox and a Konsole group.
+- §7.17 (Move to Activity ▸, Show launcher on ▸, More ▸, No Titlebar, window rules, activity pinning, in-menu arrow-key nav) = **Phase 8c — do NOT build now**. Phase 6 needs only Esc + outside-click close (§7.6).
+
+### API reconnaissance (all verified against local sources, 2026-12-23)
+1. **Roles** — `taskmanager.qmltypes` (plasma-workspace 6.6.6, store `yrpqbs9x…`) `AdditionalRoles` enum: AppId, AppName, GenericName, LauncherUrl, LauncherUrlWithoutIcon, WinIdList, MimeType, MimeData, IsWindow, IsStartup, IsLauncher, HasLauncher, IsGroupParent, ChildCount, IsGroupable, IsActive, **IsClosable, IsMovable, IsResizable, IsMaximizable, IsMaximized, IsMinimizable, IsMinimized, IsKeepAbove, IsKeepBelow, IsFullScreenable**, IsHidden (+ earlier phases: IsVirtualDesktopsChangeable, VirtualDesktops, IsOnAllVirtualDesktops, IsDemandingAttention, LastActivated, StackingOrder, display). All §7.6 disabled-state roles exist. Grep gotcha: roles are bare strings in a `values: [` list — `grep 'name: "IsClosable"'` finds nothing.
+2. **TasksModel methods** (qmltypes lines 1326–1467): requestActivate, requestNewInstance, requestOpenUrls, requestClose, requestMove, requestResize, requestToggleMinimized, **requestToggleMaximized**, **requestToggleKeepAbove**, requestToggleKeepBelow, requestToggleFullScreen, requestToggleShaded, requestToggleNoBorder, requestToggleExcludeFromCapture, requestVirtualDesktops, **requestNewVirtualDesktop(index)**, requestActivities, requestPublishDelegateGeometry, requestToggleGrouping, requestAddLauncher(ToActivity)/requestRemoveLauncher(FromActivity). Every §7.6 action has a QML method; TaskService just needs funnels for toggleKeepAbove / toggleMaximized / newDesktop.
+3. **D-Bus "New Desktop"**: `org.kde.KWin.VirtualDesktopManager` exposes **`createDesktop(uint position, string name)`**, `removeDesktop(string)`, `setDesktopName(string)` + `desktopCreated` signal — fallback path if the model method's semantics don't fit (untested, see open questions).
+4. **Jump-list API** (quickshell-core.qmltypes): `DesktopEntry.actions` = `QList<DesktopAction*>` (readonly, constant); **`DesktopAction`** (desktopentry.hpp:176): properties `id`, `name`, `icon`, `execString`, `command` (QStringList) + const **`execute()`** (no params). `DesktopEntry.execute()` also exists. Menu items: label = `name`, icon = `icon` via `Quickshell.iconPath`, run = `action.execute()`.
+5. **Window types** (`_Window/quickshell-window.qmltypes`): FloatingWindow = OS toplevel (wrong — would appear in the taskbar); PanelWindow = layer-shell (anchors/margins/exclusiveZone/exclusionMode/aboveWindows/focusable) — the proven PreviewPopup pattern; PopupWindow = ProxyPopupWindow (parentWindow/relativeX/relativeY/anchor/grabFocus/onClosed over ProxyWindowBase/_backingWindow — semantics not fully mapped, unused in this codebase).
+6. **Stock reference**: workspace `kde-ref/applet/` holds main.qml (572), Task.qml (693), TaskList.qml (62), ToolTipDelegate/Instance, MouseHandler, ToolTipWindowMouseArea, PipeWireThumbnail. **Key finding: the stock 6.6 menu is a C++ `ContextMenu` object** — Task.qml:294 `contextMenu = tasksRoot.createContextMenu(task, modelIndex(), args) as ContextMenu; contextMenu.show()` — so the item list is NOT in the QML files. Task.qml does show invocation patterns: `showContextMenu(args)` (:292), menuTapHandler + long-press (:384–409), `Keys.onMenuPressed` (:265), a `showAllPlaces: true` variant (:392), `PlasmaExtras.Menu.Open` status checks (:77/:80). The C++ item-list source is not local; invent.kde.org is proxy-blocked and the GitHub mirror API 404'd on `applet/taskmanager` (repo/branch/path need re-thinking). Parity details may need knowledge-based best effort + empirical check (user could temporarily re-enable the stock panel for comparison).
+
+### Design sketch (not final — decide on resume)
+- **Surface**: per-screen PanelWindow per the PreviewPopup pattern. Outside-click close candidates: (a) full-screen transparent surface while open — menu-modal, click anywhere closes, `Esc` via `focusable: true` + Keys handler (leaning this); (b) content-sized surface + separate full-screen input shield (stacking-order risk: shield must stay under the menu).
+- **Cursor position**: `TapHandler.onTapped` carries no position; candidates: HoverHandler point (Qt 6.11 API unverified) or tile-relative placement as fallback.
+- **Dispatch** (§7.13): menu item descriptors carry action ids resolved through Actions.qml; jump-list items are dynamic DesktopAction objects — descriptor carries the object; one dispatcher handles both.
+- **Open questions**: (i) `requestNewVirtualDesktop(index)` semantics — create-only vs create+move? Harness-test it, else D-Bus `createDesktop` + `moveToDesktop`; (ii) group-tile menu — §7.6 scopes per-window actions to windows, and TaskService's comment defers "grouped-move semantics" to Phase 6/8b: probably groups get jump-list + New Window + Close-all + Pin/Unpin, grouped moves → 8b, but the "Konsole group" exit criterion needs a stock comparison; (iii) launcher-tile menu — jump-list + New Window? + Pin/Unpin, no Close/per-window items.
+
+### Files read this session (current state known)
+`services/TaskService.qml` (164 lines, full), `ui/TaskTile.qml` (328, full — right-click stopgap at :281–286 → `Actions.togglePin`, to be replaced), `ui/Taskbar.qml` (212, full — delegate `TaskTile { taskbar: bar }`, `previewController` injected from shell.qml), `ui/PreviewPopup.qml` (163, full — surface pattern reference), `kde-ref/applet/Task.qml` (grep only). **Not yet read this phase**: `shell.qml` (where per-screen PreviewPopup instances are created — read before wiring the menu), `services/Actions.qml` + `services/AppInfo.qml` (read in earlier sessions; both need Phase 6 additions).
+
+### System state at pause
+- Bar running: **PID 35632**, log `/tmp/qs-phase5.log` (Phase 5 code — untouched this session). Restart pattern per earlier sections: kill exact PID → `nohup setsid bash run.sh </dev/null >/tmp/qs-XXX.log 2>&1 & disown` → verify in a separate call after `sleep 7`.
+- Git: tree clean at `1e612f3` (this REPORT checkpoint committed with the pause). `config.json` unchanged (`showOnlyCurrentDesktop: true` etc.).
+- Todo list: item 1 (scope/API recon) effectively done except the stock item-list source; items 2–8 pending.
+
+### Resume checklist (in order)
+1. Read `shell.qml` + Task.qml menu regions (~260–410) + main.qml around `createContextMenu`.
+2. Decide surface approach + cursor-position source; harness-test `requestNewVirtualDesktop` semantics.
+3. Implement: TaskService funnels → AppInfo jump-list exposure → Actions descriptors/dispatcher → `ui/TaskContextMenu.qml` → TaskTile right-click rewiring (drop the `togglePin` stopgap; Pin/Unpin becomes a menu item via PinStore).
+4. Test right-click on window/launcher/group tiles (parity targets: whatever of Dolphin/Firefox/Konsole is installed; the Konsole-group case may need `groupApplications` temporarily on — ask the user first).
+5. REPORT.md section + commit.
+
 ## Update — 2026-12-23 ~13:15 (Phase 5 CLOSED; other-desktop windows hidden per user choice; Phase 6 starting)
 
 > Newest section; supersedes the sections below where they conflict.
