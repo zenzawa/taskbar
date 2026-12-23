@@ -4,6 +4,44 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~23:25 (Phase 8d DONE, commit `6747ec1` — Unity badges & progress; STOPPING for approval before 8e)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### Delivered (§7.14 / FR-12)
+- **BadgeService** (new): long-lived `dbus-monitor --session` filtered to `com.canonical.Unity.LauncherEntry`, parsed line-by-line via Quickshell.Io SplitParser. Partial updates MERGED per app id; count clamped ≥0, progress 0..1; unknown keys/types ignored (reference dock semantics). Auto-disable + log-once on monitor exit.
+- **TaskBadge** (new): count pill in the top trailing corner (LTR top-right / RTL top-left, "99+" cap), bottom-edge progress bar (RTL grows from the right), icons-only ring variant around the icon. Renders above icon/caption; purely decorative (no mouse handling).
+- **TaskTile**: `badge` binding gated by showBadges/showProgress; Unity `urgent` ORed into demandsAttention → reuses the existing accent pulse (only when the tile is not active).
+- **badgeStatus IPC probe**: `qs -p <ws> ipc call taskbar badgeStatus` dumps availability/version/all records.
+- **tools/badge-emitter.c** (test aid, NOT product code — veto-able): persistent Unity emitter over libdbus for synthetic validation (stdin commands: count / count-visible / progress / progress-visible / urgent / clear / quit). Nothing on this system emits LauncherEntry natively, so this is the only validation route.
+- Config needed no work: showBadges/showProgress already existed in config.json + Config defaults.
+
+### Key findings
+1. **Plasma 6.6 dropped Unity support** — no taskmanager private plugin in plasma-workspace 6.6.6, no Unity strings in plasma-desktop/workspace, org.kde.notificationmanager not running → the spec's preferred source is unavailable; the dbus-monitor fallback is the only route (the spec's own "verify" clause for the notification source is satisfied by omission-with-reason).
+2. **Wire format validated against real dbus-monitor output** (transcript archived): header `member=Update`, `string "application://<id>.desktop"`, `array [` of `dict entry(string key, variant type value)` with int32/boolean/double — parser regexes match exactly; the monitor's own NameAcquired/NameLost lines are safely ignored.
+3. **AppId ≠ desktop-file id**: chromium's `Exec=chromium` vs `chromium-browser.desktop` → recordForAppId falls back to DesktopEntry.id via AppInfo.entryFor (entry resolution is proven by icon/name already working on tiles).
+4. **quickshell 0.3.0 Process has no start-failure signal** (onErrorOccurred rejected at load — added in a later release); auto-disable wired on exit only; a start failure degrades gracefully (no records → no badges).
+
+### Bugs caught during verification
+- `normalizeId` sliced 12 chars for "application://" (actually 14) → record keys prefixed "//" — caught by the live test, fixed with a regex replace.
+- libdbus `append_basic` STRING needs a char** not &array → emitter segfault, fixed (test aid only).
+
+### Verification evidence (archived: archive/logs/qs-phase8d-20261223-2322.log)
+- Clean load: 0 ERROR lines, "unity launcher monitor started".
+- Live partial updates merged correctly: count=7 preserved across progress updates; urgent set; badgeStatus dump matches records exactly.
+- `clear` → all fields reset (spec exit criterion "clears correctly" met).
+- showBadges toggle off/on via config hot-reload: no errors, bar survives.
+- **Pending user eyeball**: tile-side rendering can't be screenshotted (Quickshell surfaces); a live state is left on the Chromium tile for approval — expect count pill "7" top-right, 65% bottom bar, urgent pulse (pulse only if the tile is not the active window). The emitter + fifo holder are left running for this; cleanup next round or on request.
+
+### Deviations / limitations (documented)
+- State keyed by app id only — no per-sender NameDied cleanup (dock-reference model noted as a possible future addition); the spec exit criterion is met via app-sent clears.
+- §7.4's popup mention of "progress and badge state" interpreted as tile-level rendering per the dedicated §7.14; no separate card badge in 8d.
+- Badge colors are a first pass (the spec fixes no palette) — retunable on request.
+- RTL mirroring implemented per FR-23 but NOT live-tested (locale is ja_JP LTR).
+
+### Next
+8e audio/media (§7.15) — NOT started; awaiting approval of the 8d visuals.
+
 ## Update — 2026-12-23 ~22:35 (Phase 8c DONE, commit `733d82c` — activity menus + More submenu; STOPPING for approval before 8d)
 
 > Newest section; supersedes the sections below where they conflict.
