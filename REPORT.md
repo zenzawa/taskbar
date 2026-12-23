@@ -4,6 +4,40 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-23 ~18:15 (Phase 6 COMPLETE — context menu + submenu verified; ColumnLayout fix)
+
+> Newest section; supersedes the sections below where they conflict.
+
+### State
+- Bar running on the cleaned Phase 6 code: **PID 68265**, log `/tmp/qs-phase6-clean.log` — healthy, zero errors/warnings (besides the harmless `QSettings::value: Empty key`). All TEMP diagnostics/auto-repro timers stripped before committing.
+- Committed this round: `feat(phase6)` (all menu code + wiring + hover buffer), `chore(logs)` archive, this docs update. Investigation logs archived to `archive/logs/` (now 10 files): `qs-menu-notitle` (original bug report), `qs-autodiag3` (definitive submenu evidence), `qs-submenu-fix` (fix verification), `qs-phase6-clean` (post-clean health).
+- **Still no autostart** (offered repeatedly, user never decided — Phase 9 scope). Restart: `cd ~/Documents/clankers/workspaces/taskbar && nohup setsid bash run.sh </dev/null >/tmp/qs.log 2>&1 & disown`.
+
+### What Phase 6 added
+- **`ui/TaskContextMenu.qml`** — per-screen full-span PanelWindow (permanently mapped + Subtract-mask gating when closed + focus gated on open; lead dev's Wayland fresh-surface-mapping diagnosis, see fade note below). Menu rect aligned to the clicked tile, clamped, 50px bottom-edge nudge; submenu rect beside it with right-edge flip; one shared `MenuRow` component (item/separator, icon, label, check ▸/✓ marks).
+- **`ui/MenuController.qml`** — stock-label item builder (jumps → New Window/Tab → Move to Desktop ▸ → Keep Above → Min/Max → Pin/Unpin → Close), submenu descriptor builder (Move To Current Desktop / All Desktops / Desktop 1–N / New Desktop), open/close/toggle + enter/hide timers.
+- Wiring: `shell.qml` Variants delegate, `Taskbar.qml` controller injection, `TaskTile.qml` right-click-on-release + tile brightening while its menu is open. `services/Actions.qml` single `menuAction` dispatch; `TaskService` funnels for toggleKeepAbove/toggleMaximized/newDesktop.
+- **Hover buffer**: config `previewWindowDelayMs` (default 800) — window tiles wait 800ms before the preview opens (launchers keep `previewDelayMs` 250); right-click during the buffer cancels it permanently. User-confirmed.
+
+### The empty-submenu bug — diagnosis & fix (key learning)
+- **Symptom**: "Move to Desktop" submenu rendered as an empty 12×12 box; data layer proven fine (10 correct descriptors).
+- **Root cause**: a binding tautology — `subMenu.width ← subCol.implicitWidth ← child widths ← subCol.width ← subMenu.width`. Qt's Column positioner **skips zero-width children** (`qquickpositioners.cpp` L323: `!child->width() || !child->height()` → not positioned, not counted), so every row stayed width 0 / y 0, `contentSize` stayed (0,0), implicit size 0×0, box = padding only. The main menu survived only because `Math.max(tileW, …)` broke its identical tautology — latent ceiling: menu width could never exceed the tile width.
+- **Fix (lead-dev reviewed, user-confirmed)**: both `contentCol` and `subCol` → **`ColumnLayout`** (`QtQuick.Layouts`) — implicit sizing from children's `implicitWidth` (cycle-free), `Layout.fillWidth: true` stretches rows, `spacing: 0`. `MenuRow`: `height:` → `implicitHeight:` (ColumnLayout reads implicit sizes). Plus a `HoverHandler` on `subMenu` with a `rowMouse.onExited` guard so moving into the 6px padding gap doesn't arm the hide timer.
+- **Verification**: submenu 216×260 with all 10 rows stacked (y 0…220), main menu unchanged (257×260), zero binding-loop warnings; user: "works perfectly". Handoff brief: `BRIEF-submenu-empty-bug.md` (committed).
+
+### Visual overhaul (user-specified, all confirmed)
+Menu bg = live `Theme.backgroundColor` token (`[Colors:Window] BackgroundNormal`; renders #fcf0fd on the current scheme), radius 8, 40ms fade-in, row hover = `Qt.lighter(bg, 1.15)`, 6px `menuPad`, tile brightens while its menu is open, 50px bottom nudge, 800ms window-tile preview buffer. Group titles were added then **removed same day at user request — separators are settled; do not re-propose titles**.
+
+### Divergences from stock (decided)
+1. Top-level Keep Above / Minimize / Maximize per spec §7.6 (stock hides these); 2. no separator before Close; 3. Min/Max label toggles with state; 4. group tiles get the same items; 5. launcher-tile menu = jumps + new instance + unpin only; 6. no menu when a startup item has nothing to show; 7. Places/Recent/MPRIS skipped (out of §7.6 scope); 8. menu opens on release, not press; 9. menu content is a snapshot at open time, not live-bound; 10. no `noDisplay` filtering. Stock labels verbatim otherwise.
+
+### Test matrix
+**Confirmed**: fade-in, click-through when closed, Esc + outside-click close, hover buffer, right-click-during-buffer cancel, row hover highlight, tile brightening, main-menu content/order, submenu rendering (this round).
+**Carry-over (needs mouse/busctl/user)**: Keep Above effect; New Desktop (`busctl` numberOfDesktops 5→6, then cleanup); Pin/Unpin → `state.json` + launcher tile; Close; launcher-tile menu; submenu click actions + ~300ms hover-exit hide; right-edge submenu flip; main-menu widening on a narrow tile; Konsole group test (needs `groupApplications` — ask first); Phase 4 §7.4 carry-overs (gestures/timing/handoff/card clicks/auto-close/tooltip/vertical edge).
+
+### Oddity worth remembering
+`ListView.itemAt(i)` takes **pixel coordinates** (x, y), not an index — `itemAt(i)` throws `Error: Insufficient arguments`. Use `itemAtIndex(i)` for index lookup (lead dev, 2026-12-23).
+
 ## Update — 2026-12-23 ~14:12 (PAUSED for second reboot; Phase 6 step 1 partially done)
 
 > Newest section; supersedes the sections below where they conflict.
