@@ -11,7 +11,7 @@
 ### Changes (user-directed, after the 8d feature commit)
 - **Count badge**: white disc with a dark digit straddling the icon's trailing-top corner (`9e75f74`) — replaces the accent pill at the tile corner. Disc diameter = iconSize/2 (min 13); anchor mirrored per FR-23 at the TaskTile use site (it owns icon geometry).
 - **Progress**: translucent accent fill over the filled fraction of the tile width — the user confirmed this reading of the reference image ("progress fill on tile background"); replaces the 2px bottom-edge bar, RTL mirrored; icons-only mode keeps the ring (`acdf85c`).
-- **Badge digit**: point size reduced to ~half the disc diameter (user feedback, `acdf85c`), then +1px on top of that value (user feedback, `2de9115`) — final tuned sizes at iconSize 32: 9pt single digit, 8pt for "99+".
+- **Badge digit**: point size reduced to ~half the disc diameter (user feedback, `acdf85c`), then +1px (`2de9115`) and +2px (`a25bb30`) — final tuned sizes at iconSize 32: 11pt single digit, 10pt for "99+".
 - **Disc appearance**: grey background (#9e9e9e) and regular-weight digit per user direction; vertical ink-centring nudge (`digitNudgeY`, tunable) so the digit centres optically in the disc rather than on the font line box (`560c802`). Load-check caught that a bare `verticalCenterOffset` is not an Item property — fixed to `anchors.verticalCenterOffset` (`b76e028`).
 - Opacity 0.3 and the disc/anchor proportions are first-pass values read off a 323×55 reference — retunable on request.
 
