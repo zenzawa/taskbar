@@ -4,6 +4,31 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:05 (uniform window-tile look per reference image)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User supplied a reference tile image and answered two questions: **all open
+window tiles identical** (no active/inactive background difference) and the
+**3px active-indicator strip removed**. Changes:
+
+- New user-tunable config keys (Config.qml + config.json): `windowTileColor`
+  `#f6e1fa`, `windowTileOutlineColor` `#a388bd`, `windowTileTextColor`
+  `#502b95` — sampled from the reference image (bg region average; outline and
+  glyph-stroke core medians).
+- `ui/TaskTile.qml`: background = `windowTileColor` for every window tile
+  (menu-open brightening kept); a new 2px transparent-filled outline rectangle
+  replaces the removed 3px inner-edge strip; caption color →
+  `windowTileTextColor`. Pinned launchers unchanged: no bg, no outline, real
+  app icons.
+- Now-inert config keys (kept for easy revert): `activeTileColor`,
+  `inactiveTileColor`, `activeBorderColor`, `inactiveBorderColor`.
+- Kept as functional chrome (not part of the static look): hover/press wash,
+  attention pulse, keyboard focus ring.
+
+Bar restarted: clean boot, 0 errors, single stable import path, IPC probe OK.
+User visual confirmation pending.
+
 ## Update — 2026-12-24 ~22:56 (open-window tiles use the bundled windowbase icon)
 
 > Newest section; supersedes the sections below where they conflict.

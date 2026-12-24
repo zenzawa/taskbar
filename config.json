@@ -42,5 +42,8 @@
   "activeTileColor": "#a2a0a8",
   "inactiveTileColor": "#e1d1f5",
   "activeBorderColor": "#4a5054",
-  "inactiveBorderColor": "#c3aded"
+  "inactiveBorderColor": "#c3aded",
+  "windowTileColor": "#f6e1fa",
+  "windowTileOutlineColor": "#a388bd",
+  "windowTileTextColor": "#502b95"
 }

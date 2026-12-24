@@ -105,6 +105,14 @@ Singleton {
             property string activeBorderColor: "#4a5054"
             property string inactiveBorderColor: "#c3aded"
 
+            // Uniform window-tile look (user request 2026-12-24): every open
+            // window tile renders this background / outline / caption trio
+            // regardless of active state; pinned launchers are untouched.
+            // Values sampled from the user's reference image.
+            property string windowTileColor: "#f6e1fa"
+            property string windowTileOutlineColor: "#a388bd"
+            property string windowTileTextColor: "#502b95"
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -164,6 +172,10 @@ Singleton {
 
     property string activeBorderColor: cfg.activeBorderColor
     property string inactiveBorderColor: cfg.inactiveBorderColor
+
+    property string windowTileColor: cfg.windowTileColor
+    property string windowTileOutlineColor: cfg.windowTileOutlineColor
+    property string windowTileTextColor: cfg.windowTileTextColor
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs

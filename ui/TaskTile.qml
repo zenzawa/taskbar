@@ -145,33 +145,31 @@ Item {
         && taskbar.menuController.open
         && taskbar.menuController.tile === tile
 
-    // Background: active / inactive colours from config (user-set).
+    // Background: uniform window-tile colour from config (user request
+    // 2026-12-24 — every open-window tile renders the same look regardless
+    // of active state; the old active/inactive pair is inert now).
     // Sharp rectangle — no border radius. While this tile's context menu
     // is open the background is a brighter version of the tile colour
     // (user request 2026-12-23); it persists until the menu closes.
     Rectangle {
         id: bg
         anchors.fill: parent
-        readonly property color baseColor: tile.isActive ? Config.activeTileColor
-                                                         : Config.inactiveTileColor
+        readonly property color baseColor: Config.windowTileColor
         color: tile.menuOpenHere ? Qt.lighter(baseColor, 1.15) : baseColor
         // Pinned launcher tiles render with no background (user request
         // 2026-12-22): icon only, straight on the desktop.
         visible: !tile.isLauncher
     }
-    // Active-indicator strip (3px, user-set colours from config — active
-    // #4a5054, inactive #c3aded per request 2026-12-22). Phase 7: it sits on
-    // the edge facing the screen interior — bottom bar: tile top (stock
-    // parity), top bar: tile bottom, left bar: tile right, right bar: tile
-    // left. Hidden on pinned launcher tiles.
+    // Uniform outline (user request 2026-12-24, reference image): a 2px
+    // muted-purple border on all edges of every open-window tile. It
+    // replaces the old 3px active-indicator strip (removed per user choice);
+    // pinned launcher tiles stay outline-less.
     Rectangle {
-        x: tile.vertical ? (Config.edge === "right" ? 0 : parent.width - 3) : 0
-        y: Config.edge === "top" ? parent.height - 3 : 0
-        width: tile.vertical ? 3 : parent.width
-        height: tile.vertical ? parent.height : 3
-        color: tile.isActive ? Config.activeBorderColor
-                             : Config.inactiveBorderColor
-        visible: !tile.isLauncher     // no border on pinned tiles
+        anchors.fill: parent
+        color: "transparent"
+        border.width: 2
+        border.color: Config.windowTileOutlineColor
+        visible: !tile.isLauncher
     }
     // Subtle hover / pressed feedback overlay.
     Rectangle {
@@ -310,7 +308,9 @@ Item {
         x: Config.padding + Config.iconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
         text: tile.displayText
-        color: Theme.textColor
+        // Window captions use the reference violet (user request 2026-12-24);
+        // only horizontal window tiles ever show this label.
+        color: Config.windowTileTextColor
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
