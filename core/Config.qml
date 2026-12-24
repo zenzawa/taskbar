@@ -134,9 +134,10 @@ Singleton {
             property int separatorGap: 4
 
             // Internal left/right padding (px) kept around a pinned launcher's
-            // icon inside its slot (user request 2026-12-25, chose 2). The slot
-            // stride = iconSize + 2×pad, so neighbours keep 2×pad of clear space.
-            property int pinnedTilePad: 2
+            // icon inside its slot (user request 2026-12-25, chose 2 then raised
+            // to 4 the same evening). The slot stride = iconSize + 2×pad, so
+            // neighbours keep 2×pad of clear space.
+            property int pinnedTilePad: 4
 
             property string touchMode: "auto"
             property int longPressMs: 500
