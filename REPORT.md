@@ -4,6 +4,17 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:38 (active-tile border inversion)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User spec for ACTIVE window tiles: **top 3px #ffeeff, left 3px #ffeeff, bottom
+3px #4c23c9, right 3px #4c23c9** — the mirror of the idle bevel (idle keeps
+dark top/left, light bottom/right). The four edge strips in `ui/TaskTile.qml`
+now bind width and colour to `tile.isActive`; corners stay owned by left/right
+(declared last). Bar restarted: clean boot, 0 errors, IPC probe OK. User
+visual confirmation pending.
+
 ## Update — 2026-12-24 ~23:35 (per-kind icon size: window tiles only)
 
 > Newest section; supersedes the sections below where they conflict.

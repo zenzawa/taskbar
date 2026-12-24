@@ -174,8 +174,10 @@ Item {
         visible: !tile.isLauncher
     }
     // Per-side window-tile borders (user request 2026-12-24; top tuned to
-    // 1.5px same evening — fractional width antialiases at 1x scale): left
-    // 3px #4c23c9, top 1.5px #4c23c9, bottom 3px #ffeeff, right 3px #ffeeff.
+    // 1.5px same evening — fractional width antialiases at 1x scale). Idle:
+    // left 3px #4c23c9, top 1.5px #4c23c9, bottom 3px #ffeeff, right 3px
+    // #ffeeff. ACTIVE tiles invert to the opposite bevel (user request later
+    // the same evening): top/left 3px #ffeeff, bottom/right 3px #4c23c9.
     // Qt Rectangle borders are uniform (one width + colour), so the edges are
     // drawn as explicit strips; left/right come last and own their corners.
     // Hidden on pinned launcher tiles. (The uniform-outline config key
@@ -183,21 +185,22 @@ Item {
     Item {
         anchors.fill: parent
         visible: !tile.isLauncher
-        Rectangle {   // top: 1.5px #4c23c9
-            x: 0; y: 0; width: parent.width; height: 1.5
-            color: "#4c23c9"
+        Rectangle {   // top: idle 1.5px #4c23c9 / active 3px #ffeeff
+            x: 0; y: 0; width: parent.width
+            height: tile.isActive ? 3 : 1.5
+            color: tile.isActive ? "#ffeeff" : "#4c23c9"
         }
-        Rectangle {   // bottom: 3px #ffeeff
+        Rectangle {   // bottom: idle 3px #ffeeff / active 3px #4c23c9
             x: 0; y: parent.height - 3; width: parent.width; height: 3
-            color: "#ffeeff"
+            color: tile.isActive ? "#4c23c9" : "#ffeeff"
         }
-        Rectangle {   // left: 3px #4c23c9
+        Rectangle {   // left: idle 3px #4c23c9 / active 3px #ffeeff
             x: 0; y: 0; width: 3; height: parent.height
-            color: "#4c23c9"
+            color: tile.isActive ? "#ffeeff" : "#4c23c9"
         }
-        Rectangle {   // right: 3px #ffeeff
+        Rectangle {   // right: idle 3px #ffeeff / active 3px #4c23c9
             x: parent.width - 3; y: 0; width: 3; height: parent.height
-            color: "#ffeeff"
+            color: tile.isActive ? "#4c23c9" : "#ffeeff"
         }
     }
     // Subtle hover / pressed feedback overlay.
