@@ -4,6 +4,24 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~00:11 (group separator between pinned and window tiles)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User supplied `separator.svg` (tall thin glyph, canvas 91×214, ink ≈29×180 of
+white/purple/lavender stripes) and asked for it **after the pinned tiles,
+before the window tiles**. Copied verbatim to `assets/group_separator.svg`.
+KWin's `TaskManager.TasksModel` cannot carry synthetic rows, so the divider is
+an **overlay** in `ui/Taskbar.qml`: `refreshFill()`'s live delegate scan now
+also counts launcher/window rows and computes `sepCenterX` = midpoint of the
+inter-group gap (offset + Σ launcher widths + L·spacing − spacing/2 — launchers
+are constant-width squares, so no per-window maths). The Image scales to the
+tile band (height = tileCrossHeightView, width from the canvas aspect → 16px
+box whose ~5px ink lands inside the 5px gap), centred on `sepCenterX`. Hidden
+in grid/vertical mode and when either group is empty; overlay-only — no drag,
+menu or layout involvement. Bar restarted: clean boot, 0 errors, IPC probe OK.
+User visual confirmation pending.
+
 ## Update — 2026-12-24 ~23:48 (menu labels: Task Manager → Taskbar)
 
 > Newest section; supersedes the sections below where they conflict.

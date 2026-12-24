@@ -112,18 +112,40 @@ Item {
     // it when any base width changes or a delegate appears/disappears.
     property int layoutSeq: 0
     property real baseTotalCache: 0
+    // Group-separator geometry (user request 2026-12-25): live delegate-scan
+    // results used to place the divider between pinned launchers and window
+    // tiles; refreshed by refreshFill alongside baseTotalCache.
+    property int launcherRowCount: 0
+    property int windowRowCount: 0
+    property real sepCenterX: 0
     readonly property real fillExtra: {
         bar.layoutSeq   // dependency marker
         return Layout.fillExtra(bar.layoutParams, bar.baseTotalCache)
     }
     function refreshFill() {
         let total = 0
+        let launchers = 0
+        let windows = 0
+        let launcherWidths = 0
         const kids = bar.delegateKids()
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
-            if (it.rowIndex !== undefined && it.baseWidth !== undefined) total += it.baseWidth
+            if (it.rowIndex !== undefined && it.baseWidth !== undefined) {
+                total += it.baseWidth
+                if (it.isLauncher) { launchers++; launcherWidths += it.baseWidth }
+                else windows++
+            }
         }
         bar.baseTotalCache = total
+        bar.launcherRowCount = launchers
+        bar.windowRowCount = windows
+        // Separator centre = midpoint of the gap between the last launcher and
+        // the first window tile: offset + Σ(launcher widths) + L·spacing −
+        // spacing/2 (positioner maths, launchers are square tiles of constant
+        // baseWidth so no per-window maths is needed). contentOffsetX already
+        // carries the RTL mirror for the (non-mirrored) list flow.
+        bar.sepCenterX = bar.contentOffsetX + launcherWidths
+                         + launchers * Config.spacing - Config.spacing / 2
         bar.layoutSeq++
         FocusService.clampSelection()   // §7.18: keep the keyboard selection valid
     }
@@ -340,6 +362,25 @@ Item {
                 NumberAnimation { properties: "animOpacity"; to: 1; duration: Theme.dur(150); easing.type: Easing.OutQuad }
             }
         }
+    }
+
+    // Group separator between pinned launchers and window tiles (user request
+    // 2026-12-25). The KWin TasksModel cannot carry synthetic rows, so the
+    // divider is an overlay placed at the group boundary instead; the asset is
+    // a tall thin glyph whose ink lands inside the inter-group gap when scaled
+    // to the tile band. Overlay-only: no drag, menu or layout involvement.
+    // Hidden in grid/vertical mode and when either group is empty.
+    Image {
+        id: groupSeparator
+        visible: !bar.gridMode && !bar.vertical
+                 && bar.launcherRowCount > 0 && bar.windowRowCount > 0
+        source: Qt.resolvedUrl("../assets/group_separator.svg")
+        fillMode: Image.PreserveAspectFit
+        cache: false
+        height: bar.tileCrossHeightView
+        width: Math.round(height * 91 / 214)   // asset canvas aspect ratio
+        x: bar.sepCenterX - width / 2
+        y: Math.round((parent.height - height) / 2)
     }
 
     // Phase 8a multi-stripe container (spec §7.11): delegates placed manually
