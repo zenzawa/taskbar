@@ -4,6 +4,18 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~22:10 (kpipewire in system profile; runtime import path is /nix/store-free)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User added kpipewire to the system and rebuilt (generation 127 active since ~21:59):
+`org.kde.pipewire` QML now resolves under `/run/current-system/sw/lib/qt-6/qml` ✓.
+run.sh change (committed together with this section): when both module dirs resolve
+to the same path — now the normal case — export it once instead of duplicating; the
+store-scan fallback stays as dormant robustness (fires only if a module is ever
+missing from the profile). Bar restarted: QML_IMPORT_PATH is a single stable profile
+path with **zero /nix/store references at runtime**; boot clean, IPC probe OK.
+
 ## Update — 2026-12-24 ~21:52 (resumed; run.sh store-discovery fix; bar running again)
 
 > Newest section; supersedes the sections below where they conflict.

@@ -12,9 +12,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Prefer the system profile (stable across rebuilds); scan /nix/store only for
-# modules not propagated into it (kpipewire's org.kde.pipewire — verified
-# absent from sw on 2026-12-24). Discovered store paths are exported per
-# launch and never pinned in the repo.
+# modules not propagated into it (dormant as of 2026-12-24 — kpipewire was
+# added to the system; both KDE module dirs now resolve under sw). Discovered
+# store paths are exported per launch and never pinned in the repo.
 sw_qml=/run/current-system/sw/lib/qt-6/qml
 
 tm_qml=""
@@ -39,7 +39,12 @@ fi
 if [[ -z "$tm_qml" || -z "$pw_qml" ]]; then
     echo "WARN: could not locate plasma-workspace/kpipewire QML dirs (system profile or /nix/store scan)" >&2
 else
-    export QML_IMPORT_PATH="${tm_qml}:${pw_qml}${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    if [[ "$tm_qml" == "$pw_qml" ]]; then
+        # Same dir for both (normal case: both under the system profile) — list once.
+        export QML_IMPORT_PATH="${tm_qml}${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    else
+        export QML_IMPORT_PATH="${tm_qml}:${pw_qml}${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    fi
 fi
 
 export QT_QPA_PLATFORMTHEME=kde
