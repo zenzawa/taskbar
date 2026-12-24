@@ -4,6 +4,15 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~00:41 (pinnedTilePad settled at 5)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User decreased the pinned tile internal padding 6px → **5px** per side
+(neighbouring icons keep 10px of clear space; slot stride = 32 + 2×5 = 42px).
+`config.json` and the Config.qml default updated; bar restarted clean
+(0 errors, 0 binding loops, IPC probe OK). Tuning history: 2 → 4 → 6 → 5.
+
 ## Update — 2026-12-25 ~00:38 (pinnedTilePad raised to 6)
 
 > Newest section; supersedes the sections below where they conflict.
