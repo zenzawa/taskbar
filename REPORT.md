@@ -61,7 +61,8 @@ are untested — the user check-list at the bottom of this section is pending si
 **User check-list (pending sign-off):**
 
 1. Bind a KDE custom shortcut (System Settings → Shortcuts → Custom Shortcuts) to
-   `/nix/store/40wwmljicv8avxm2hrbf8zaimjjw1i9s-quickshell-0.3.0/bin/quickshell -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar focus`.
+   `/run/current-system/sw/bin/quickshell -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar focus`
+   (rebuild-stable system symlink — never a hashed `/nix/store/...` path, which changes on every rebuild).
 2. Bar: arrows / Up-Down (vertical bars) / Home / End / Enter / Space / Menu / Shift+F10 / Esc / Tab;
    confirm the accent ring is visible and acceptable as the focus colour.
 3. Menu: arrows incl. submenu open/close, Enter triggers, Esc hierarchy.

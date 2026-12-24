@@ -89,6 +89,13 @@ qs -p <this dir> ipc call taskbar cycle 1         # next task (<= 0: previous)
 qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
 ```
 
+- **Stable binary path**: `qs`/`quickshell` are system packages; use bare `qs`
+  when PATH is available, or the rebuild-stable symlink
+  `/run/current-system/sw/bin/quickshell` (retargeted on every rebuild) when it
+  isn't — e.g. inside KDE custom-shortcut commands. Never embed a hashed
+  `/nix/store/...-quickshell-*/bin/...` path in anything the user runs later;
+  it breaks on the next `nixos-rebuild`. (`run.sh` already resolves the system
+  `qs` via `command -v`.)
 - CLI arguments arrive as strings and are converted to the declared
   parameter types (`activate(n: int)`, `cycle(dir: int)`).
 - With several quickshell instances running, `-p <shellDir>` selects this
