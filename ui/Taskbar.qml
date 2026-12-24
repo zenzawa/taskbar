@@ -65,6 +65,7 @@ Item {
         forceStripes: Config.forceStripes,
         fillFreeSpace: Config.fillFreeSpace,
         iconSize: Config.iconSize,
+        windowIconSize: Config.windowIconSize,
         padding: Config.padding,
         spacing: Config.spacing,
         widthScale: bar.widthScale,
@@ -440,6 +441,10 @@ Item {
                      "ms url=" + !!(result && result.url))
             dragGrabResult = result || null
             dragSource = tile
+            // Ghost centres on the dragged tile's own icon size (window tiles
+            // render smaller icons — user request 2026-12-24).
+            dragHelper.Drag.hotSpot = Qt.point(tile.effectiveIconSize / 2,
+                                               tile.effectiveIconSize / 2)
             dragHelper.Drag.mimeData = mime
             dragHelper.Drag.imageSource = (result && result.url) ? result.url : ""
             dragHelper.Drag.active = true
@@ -449,7 +454,8 @@ Item {
         // targetSize pins the snapshot to the icon's logical size — without
         // it the grab renders at device pixels (40px @1.25) and QQuickDrag
         // scales the ghost up, so it looked stretched.
-        if (!tile.iconItem.grabToImage(start, Qt.size(Config.iconSize, Config.iconSize))) {
+        if (!tile.iconItem.grabToImage(start,
+                Qt.size(tile.effectiveIconSize, tile.effectiveIconSize))) {
             Log.log("drag", "grabToImage returned false")
             // Snapshot unavailable (e.g. icon not rendered yet): drag without
             // an image. Clear any stale ghost first.

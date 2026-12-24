@@ -95,6 +95,14 @@ Item {
     // bars (Phase 7), and icons-only display mode (§7.11).
     readonly property bool squareTile: tile.isLauncher || tile.vertical || Config.iconsOnlyMode
 
+    // Icon size per tile kind (user request 2026-12-24): pinned launcher tiles
+    // keep the global Config.iconSize; every open-window tile uses the smaller
+    // Config.windowIconSize. All icon-shaped geometry below — the icon image,
+    // letter placeholder, startup spinner, caption offset and badge anchors —
+    // reads this one property.
+    readonly property int effectiveIconSize: tile.isLauncher ? Config.iconSize
+                                                              : Config.windowIconSize
+
     // Phase 8a multi-stripe mode (§7.11): delegates are positioned by the
     // bar's grid functions with uniform engine-computed widths.
     readonly property bool gridMode: taskbar !== null ? taskbar.gridMode : false
@@ -222,12 +230,12 @@ Item {
         // Launcher squares and vertical-bar tiles centre the icon; horizontal
         // window tiles keep it left-aligned.
         x: tile.squareTile
-            ? Math.round((tile.width - Config.iconSize) / 2)
+            ? Math.round((tile.width - tile.effectiveIconSize) / 2)
             : Config.padding
         anchors.verticalCenter: parent.verticalCenter
-        width: Config.iconSize
-        height: Config.iconSize
-        sourceSize: Qt.size(Config.iconSize, Config.iconSize)
+        width: tile.effectiveIconSize
+        height: tile.effectiveIconSize
+        sourceSize: Qt.size(tile.effectiveIconSize, tile.effectiveIconSize)
         // Pinned launchers keep the system-resolved app icon; every open
         // window tile uses the bundled windowbase icon (user request above).
         source: tile.isLauncher
@@ -267,15 +275,15 @@ Item {
         visible: !tile.isStartup && tile.iconFailed
         anchors.verticalCenter: parent.verticalCenter
         x: tile.squareTile
-            ? Math.round((tile.width - Config.iconSize) / 2)
+            ? Math.round((tile.width - tile.effectiveIconSize) / 2)
             : Config.padding
-        width: Config.iconSize
+        width: tile.effectiveIconSize
         horizontalAlignment: Text.AlignHCenter
         text: (tile.appName || "?").charAt(0).toUpperCase()
         color: Theme.textColor
         opacity: 0.85
         font.family: Theme.fontFamily
-        font.pointSize: Math.round(Config.iconSize * 0.5)
+        font.pointSize: Math.round(tile.effectiveIconSize * 0.5)
         font.bold: true
     }
 
@@ -285,8 +293,8 @@ Item {
         id: busy
         visible: tile.isStartup
         anchors.centerIn: parent
-        width: Config.iconSize
-        height: Config.iconSize
+        width: tile.effectiveIconSize
+        height: tile.effectiveIconSize
 
         readonly property int dotCount: 8
         readonly property real dotSize: width * 0.16
@@ -326,7 +334,7 @@ Item {
         // no caption; window tiles show model.display (stock parity).
         visible: !tile.squareTile
         anchors.verticalCenter: parent.verticalCenter
-        x: Config.padding + Config.iconSize + Config.padding
+        x: Config.padding + tile.effectiveIconSize + Config.padding
         width: Math.max(0, tile.width - x - Config.padding)
         text: tile.displayText
         // Window captions use the reference violet (user request 2026-12-24);
@@ -350,12 +358,14 @@ Item {
         countVisible: tile.badge !== null ? tile.badge.countVisible : false
         progress: tile.badge !== null ? tile.badge.progress : 0
         progressVisible: tile.badge !== null ? tile.badge.progressVisible : false
+        // Disc/ring follow the owning tile's icon size (per-kind, above).
+        hostIconSize: tile.effectiveIconSize
         // Disc anchor = icon's trailing-top corner straddle (reference image);
         // mirrored per FR-23 here, since this file owns the icon geometry.
         badgeCenterX: Config.rtl
-            ? icon.x + Math.round(Config.iconSize * 0.15)
-            : icon.x + Config.iconSize - Math.round(Config.iconSize * 0.15)
-        badgeCenterY: icon.y + Math.round(Config.iconSize * 0.2)
+            ? icon.x + Math.round(tile.effectiveIconSize * 0.15)
+            : icon.x + tile.effectiveIconSize - Math.round(tile.effectiveIconSize * 0.15)
+        badgeCenterY: icon.y + Math.round(tile.effectiveIconSize * 0.2)
         // §7.18: pressing the accessible badge activates the owning tile.
         onActivateRequested: tile.pressActivate()
     }

@@ -37,6 +37,9 @@ Singleton {
             property string edge: "bottom"
             property int thickness: 48
             property int iconSize: 32
+            // Window-tile icon size (user request 2026-12-24: the ~20% shrink
+            // applies to open-window tiles only; pinned launchers keep iconSize).
+            property int windowIconSize: 26
             property int padding: 6
             property int spacing: 4
             // End-margin padding insets the tile row from both ends of the
@@ -134,6 +137,7 @@ Singleton {
     property string edge: cfg.edge
     property int thickness: cfg.thickness
     property int iconSize: cfg.iconSize
+    property int windowIconSize: cfg.windowIconSize
     property int padding: cfg.padding
     property int spacing: cfg.spacing
     property int barPadding: cfg.barPadding

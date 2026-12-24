@@ -46,6 +46,11 @@ Item {
     // with one edit if the digit reads low/high.
     property real digitNudgeY: 1
 
+    // Icon size of the owning tile (pinned launchers keep Config.iconSize,
+    // window tiles the smaller windowIconSize — user request 2026-12-24); the
+    // count disc diameter and the icons-only progress ring follow it.
+    property int hostIconSize: Config.iconSize
+
     // Progress — background fill: the filled fraction of the tile width tints
     // the tile in translucent accent (sweeps left→right; RTL mirrored).
     // Declared before the disc so the disc stays untinted. Hidden in
@@ -68,7 +73,7 @@ Item {
     Rectangle {
         id: pill
         visible: root.countVisible && Config.showBadges && root.count > 0
-        readonly property real d: Math.max(13, Math.round(Config.iconSize / 2))
+        readonly property real d: Math.max(13, Math.round(root.hostIconSize / 2))
         width: d
         height: d
         radius: d / 2
@@ -97,8 +102,8 @@ Item {
         property real p: Math.min(1, Math.max(0, root.progress))
         visible: root.progressVisible && Config.showProgress && Config.iconsOnlyMode && root.p > 0
         readonly property real margin: 3
-        width: Config.iconSize + margin * 2
-        height: Config.iconSize + margin * 2
+        width: root.hostIconSize + margin * 2
+        height: root.hostIconSize + margin * 2
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
         onPChanged: ring.requestPaint()

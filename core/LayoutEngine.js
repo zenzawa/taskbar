@@ -26,6 +26,7 @@
 //   forceStripes   bool   Config.forceStripes
 //   fillFreeSpace  bool   Config.fillFreeSpace
 //   iconSize       int    Config.iconSize
+//   windowIconSize int    Config.windowIconSize (window-tile widths only)
 //   padding        int    Config.padding
 //   spacing        int    Config.spacing (between tiles)
 //   widthScale     real   user tuning factor applied to content-preferred
@@ -91,7 +92,10 @@ function tileCrossSize(p) {
 // `textWidth` = the delegate's NoWrap probe implicitWidth.
 function preferredWindowWidth(p, textWidth) {
     const scale = p.widthScale > 0 ? p.widthScale : 1;
-    const content = (p.iconSize + 3 * p.padding + textWidth) * scale;
+    // Window-tile widths hug the window icon size; pinned launchers are square
+    // (width == thickness) and never consult this function.
+    const icon = p.windowIconSize ?? p.iconSize;
+    const content = (icon + 3 * p.padding + textWidth) * scale;
     return Math.round(Math.min(p.maxTileWidth * scale,
                                Math.max(p.minTileWidth, content)));
 }

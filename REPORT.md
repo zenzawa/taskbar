@@ -4,6 +4,23 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:35 (per-kind icon size: window tiles only)
+
+> Newest section; supersedes the sections below where they conflict.
+
+The user's ~20% icon shrink had been applied globally (`iconSize` 32 → 26);
+the follow-up request was to apply it **to window tiles only**, leaving pinned
+launchers untouched. New config key `windowIconSize: 26`; `iconSize` reverted
+to 32. `TaskTile` exposes `effectiveIconSize` (launcher → `iconSize`, window →
+`windowIconSize`) and every icon-shaped geometry reads it: icon image, letter
+placeholder, startup spinner, caption offset, badge anchors. `TaskBadge` takes
+a `hostIconSize` for the disc diameter / icons-only ring;
+`LayoutEngine.preferredWindowWidth` hugs `windowIconSize` (launcher tiles are
+square, width == thickness, and never consult that function); the drag ghost
+hotSpot and the `grabToImage` snapshot follow the dragged tile's own size.
+Bar restarted: clean boot, 0 errors, IPC probe OK. User visual confirmation
+pending.
+
 ## Update — 2026-12-24 ~23:24 (per-side window-tile borders)
 
 > Newest section; supersedes the sections below where they conflict.
