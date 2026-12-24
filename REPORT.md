@@ -4,6 +4,34 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~21:52 (resumed; run.sh store-discovery fix; bar running again)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User returned ~21:44 JST and asked to continue. Two items:
+
+1. **Goal resume is user-side**: `update_goal action=resume` from the model was
+   rejected ("the model cannot resume a paused goal; the user must resume it") —
+   the user needs to press **Resume** on the goal in the DSH Web GUI
+   (http://127.0.0.1:3080). Until then the goal stays paused/disarmed: no automatic
+   rounds fire, but work continues on request.
+2. **run.sh fix — commit `6ebcc27`**: on restart, run.sh died silently before its
+   first log line (exit 1, empty log). Cause: the `/nix/store` discovery
+   `find ... | head -1` under `set -euo pipefail` — a full store scan now exits **1**
+   because of permission-denied `/nix/store/tmp-*` build dirs (stderr was suppressed
+   by `2>/dev/null`), and piping to `head` adds SIGPIPE risk; pipefail turns either
+   into script death. It worked at 13:20 because the scan exited 0 then — store state
+   changed in between (build activity). Fix: `find ... -print -quit ... || true` for
+   both module lookups (verified under `set -euo pipefail`); README gotchas updated.
+3. **Bar running again**: managed background job, PID 12705, log `/tmp/qs-resume.log`;
+   boot clean (0 ERROR, 0 binding loops/ReferenceError/TypeError; only the pre-existing
+   `QSettings::value: Empty key passed` WARN), IPC probe OK. QML_IMPORT_PATH resolves
+   to the sw profile first + kpipewire store fallback ✓.
+4. **Pending on the user**: the 8g check-list — bind the KDE custom shortcut, test
+   bar/menu/popup keyboard nav, approve (or change) the accent-colour focus ring,
+   Orca check, optional `AnimationDurationFactor=0` test. Phase 8 completes only
+   after user sign-off.
+
 ## Update — 2026-12-24 ~13:21 (session paused by user request — handoff state)
 
 > Newest section; supersedes the sections below where they conflict.
