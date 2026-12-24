@@ -8,8 +8,8 @@
 
 > Newest section; supersedes the sections below where they conflict.
 
-User spec for window-tile edges: **left 3px #4c23c9, top 2px #4c23c9 (raised
-from 1px same evening), bottom 3px #ffeeff, right 3px #ffeeff**. Qt Rectangle
+User spec for window-tile edges: **left 3px #4c23c9, top 1.5px #4c23c9 (tuned
+1 → 2 → 1.5 same evening), bottom 3px #ffeeff, right 3px #ffeeff**. Qt Rectangle
 borders are uniform (one width +
 colour), so the uniform 2px outline was replaced by four explicit edge strips
 in `ui/TaskTile.qml` — left/right declared last so they own their corners;
