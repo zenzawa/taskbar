@@ -103,6 +103,14 @@ Item {
     readonly property int effectiveIconSize: tile.isLauncher ? Config.iconSize
                                                               : Config.windowIconSize
 
+    // Blank lead-in inset on the first window tile so the group separator has
+    // breathing room before it (user request 2026-12-25). PUSHED imperatively
+    // by the bar's refreshFill scan — a binding here would feed baseWidth into
+    // that very scan (binding loop, caught 2026-12-25). The tile background
+    // matches the bar surface (#f6e1fa vs #f7e0fa), so the inset reads as empty
+    // space; border strips and content start after it.
+    property real leadInset: 0
+
     // Phase 8a multi-stripe mode (§7.11): delegates are positioned by the
     // bar's grid functions with uniform engine-computed widths.
     readonly property bool gridMode: taskbar !== null ? taskbar.gridMode : false
@@ -128,9 +136,14 @@ Item {
     width: tile.gridMode
          ? (tile.taskbar !== null ? tile.taskbar.stripeTileWidth : Config.thickness)
          : tile.squareTile
-         ? Config.thickness
+         // Launcher boxes shrink by the pushed negative lead-in (−spacing) so
+         // the positioner stride equals thickness: pinned icons touch as a
+         // solid block while window gaps keep `spacing` (user request
+         // 2026-12-25). Launchers carry no bg/border, so only the stride moves.
+         ? Config.thickness + tile.leadInset
          : Math.min(tile.effectiveMaxWidth,
-                     tile.baseWidth + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0))
+                     tile.baseWidth + tile.leadInset
+                     + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0))
     // Tile cross-axis size comes from the bar: horizontal bars render tiles at
     // tileHeightPercent of the thickness inside a shrunk+centred ListView (user
     // request 2026-12-24 — centring lives on the view, never on the delegate,
@@ -186,16 +199,17 @@ Item {
         anchors.fill: parent
         visible: !tile.isLauncher
         Rectangle {   // top: idle 1.5px #4c23c9 / active 3px #ffeeff
-            x: 0; y: 0; width: parent.width
+            x: tile.leadInset; y: 0; width: parent.width - tile.leadInset
             height: tile.isActive ? 3 : 1.5
             color: tile.isActive ? "#ffeeff" : "#4c23c9"
         }
         Rectangle {   // bottom: idle 3px #ffeeff / active 3px #4c23c9
-            x: 0; y: parent.height - 3; width: parent.width; height: 3
+            x: tile.leadInset; y: parent.height - 3
+            width: parent.width - tile.leadInset; height: 3
             color: tile.isActive ? "#4c23c9" : "#ffeeff"
         }
         Rectangle {   // left: idle 3px #4c23c9 / active 3px #ffeeff
-            x: 0; y: 0; width: 3; height: parent.height
+            x: tile.leadInset; y: 0; width: 3; height: parent.height
             color: tile.isActive ? "#ffeeff" : "#4c23c9"
         }
         Rectangle {   // right: idle 3px #ffeeff / active 3px #4c23c9
@@ -234,7 +248,7 @@ Item {
         // window tiles keep it left-aligned.
         x: tile.squareTile
             ? Math.round((tile.width - tile.effectiveIconSize) / 2)
-            : Config.padding
+            : Config.padding + tile.leadInset
         anchors.verticalCenter: parent.verticalCenter
         width: tile.effectiveIconSize
         height: tile.effectiveIconSize
@@ -279,7 +293,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         x: tile.squareTile
             ? Math.round((tile.width - tile.effectiveIconSize) / 2)
-            : Config.padding
+            : Config.padding + tile.leadInset
         width: tile.effectiveIconSize
         horizontalAlignment: Text.AlignHCenter
         text: (tile.appName || "?").charAt(0).toUpperCase()
@@ -337,7 +351,7 @@ Item {
         // no caption; window tiles show model.display (stock parity).
         visible: !tile.squareTile
         anchors.verticalCenter: parent.verticalCenter
-        x: Config.padding + tile.effectiveIconSize + Config.padding
+        x: Config.padding + tile.effectiveIconSize + Config.padding + tile.leadInset
         width: Math.max(0, tile.width - x - Config.padding)
         text: tile.displayText
         // Window captions use the reference violet (user request 2026-12-24);

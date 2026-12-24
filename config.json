@@ -49,5 +49,6 @@
   "windowTileColor": "#f6e1fa",
   "windowTileOutlineColor": "#a388bd",
   "windowTileTextColor": "#502b95",
-  "barBackgroundColor": "#f7e0fa"
+  "barBackgroundColor": "#f7e0fa",
+  "separatorGap": 10
 }

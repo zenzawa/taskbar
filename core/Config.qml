@@ -126,6 +126,13 @@ Singleton {
             // reference image); replaces Theme.backgroundColor for the panel.
             property string barBackgroundColor: "#f7e0fa"
 
+            // Clearance (px) between the group separator glyph and the tiles on
+            // either side of it (user request 2026-12-25). Implemented as a
+            // blank lead-in inset inside the first window tile — the tile
+            // background matches the bar surface, so the inset reads as empty
+            // space. Pinned tiles form a touching block while this is set.
+            property int separatorGap: 4
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -193,6 +200,7 @@ Singleton {
     property string windowTileOutlineColor: cfg.windowTileOutlineColor
     property string windowTileTextColor: cfg.windowTileTextColor
     property string barBackgroundColor: cfg.barBackgroundColor
+    property int separatorGap: cfg.separatorGap
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs

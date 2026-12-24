@@ -118,6 +118,10 @@ Item {
     property int launcherRowCount: 0
     property int windowRowCount: 0
     property real sepCenterX: 0
+    // Gate shared by the separator overlay and the first window tile's lead-in
+    // inset (ui/TaskTile.qml reads this).
+    readonly property bool separatorVisible: !bar.gridMode && !bar.vertical
+        && bar.launcherRowCount > 0 && bar.windowRowCount > 0
     readonly property real fillExtra: {
         bar.layoutSeq   // dependency marker
         return Layout.fillExtra(bar.layoutParams, bar.baseTotalCache)
@@ -126,26 +130,46 @@ Item {
         let total = 0
         let launchers = 0
         let windows = 0
-        let launcherWidths = 0
         const kids = bar.delegateKids()
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (it.rowIndex !== undefined && it.baseWidth !== undefined) {
-                total += it.baseWidth
-                if (it.isLauncher) { launchers++; launcherWidths += it.baseWidth }
+                if (it.isLauncher) launchers++
                 else windows++
             }
         }
+        if (bar.launcherRowCount !== launchers) bar.launcherRowCount = launchers
+        if (bar.windowRowCount !== windows) bar.windowRowCount = windows
+        // Pinned block geometry (user request 2026-12-25): every launcher box
+        // is thickness−spacing wide with stride = thickness, so the L-th icon
+        // glyph's right edge sits at offset + L·thickness − tailGap and the
+        // first window delegate starts exactly at offset + L·thickness.
+        const inkW = bar.tileCrossHeightView * 29.12 / 180   // separator glyph width
+        const tailGap = Config.thickness - ((Config.thickness - Config.spacing) / 2
+                                            + Config.iconSize / 2)
+        // Separator centre: `separatorGap` clear of the last icon glyph and of
+        // the first window tile's left border (symmetric around the glyph).
+        bar.sepCenterX = bar.contentOffsetX + launchers * Config.thickness - tailGap
+                         + Config.separatorGap + inkW / 2
+        // Lead-in inset pushed imperatively: a binding on the tile side would
+        // feed baseWidth into this very scan (binding loop, caught 2026-12-25).
+        // Guarded writes so unchanged values don't re-trigger dependents.
+        // Launcher boxes take −spacing (stride = thickness → icons touch);
+        // the first window tile takes the boundary region so the glyph keeps
+        // separatorGap clearance on both sides.
+        for (let i = 0; i < kids.length; ++i) {
+            const it = kids[i]
+            if (it.rowIndex === undefined || it.baseWidth === undefined) continue
+            let inset = 0
+            if (bar.separatorVisible) {
+                if (it.isLauncher) inset = -Config.spacing
+                else if (it.rowIndex === bar.launcherRowCount)
+                    inset = 2 * Config.separatorGap + inkW - tailGap
+            }
+            if (it.leadInset !== inset) it.leadInset = inset
+            total += it.baseWidth + it.leadInset
+        }
         bar.baseTotalCache = total
-        bar.launcherRowCount = launchers
-        bar.windowRowCount = windows
-        // Separator centre = midpoint of the gap between the last launcher and
-        // the first window tile: offset + Σ(launcher widths) + L·spacing −
-        // spacing/2 (positioner maths, launchers are square tiles of constant
-        // baseWidth so no per-window maths is needed). contentOffsetX already
-        // carries the RTL mirror for the (non-mirrored) list flow.
-        bar.sepCenterX = bar.contentOffsetX + launcherWidths
-                         + launchers * Config.spacing - Config.spacing / 2
         bar.layoutSeq++
         FocusService.clampSelection()   // §7.18: keep the keyboard selection valid
     }
@@ -370,17 +394,27 @@ Item {
     // a tall thin glyph whose ink lands inside the inter-group gap when scaled
     // to the tile band. Overlay-only: no drag, menu or layout involvement.
     // Hidden in grid/vertical mode and when either group is empty.
-    Image {
-        id: groupSeparator
-        visible: !bar.gridMode && !bar.vertical
-                 && bar.launcherRowCount > 0 && bar.windowRowCount > 0
-        source: Qt.resolvedUrl("../assets/group_separator.svg")
-        fillMode: Image.PreserveAspectFit
-        cache: false
-        height: bar.tileCrossHeightView
-        width: Math.round(height * 91 / 214)   // asset canvas aspect ratio
+    // Cropping wrapper: this Qt build's Image has no sourceRect/sourceClip, so
+    // the full canvas is scaled (ink is 180 units tall → scale = band/180) and
+    // offset inside a clipped box so only the glyph's ink shows. Result: the
+    // divider spans exactly the tile band height — same vertical extent as a
+    // window tile incl. its border strips (user request 2026-12-25).
+    Item {
+        id: groupSeparatorBox
+        visible: bar.separatorVisible
+        width: bar.tileCrossHeightView * 29.12 / 180   // ink bbox width at scale
+        height: bar.tileCrossHeightView                // ink bbox height = band
         x: bar.sepCenterX - width / 2
         y: Math.round((parent.height - height) / 2)
+        clip: true
+        Image {
+            x: -bar.tileCrossHeightView * 26.88 / 180   // ink bbox origin, scaled
+            y: -bar.tileCrossHeightView * 18 / 180
+            width: bar.tileCrossHeightView * 91 / 180   // full canvas, scaled
+            height: bar.tileCrossHeightView * 214 / 180
+            source: Qt.resolvedUrl("../assets/group_separator.svg")
+            cache: false
+        }
     }
 
     // Phase 8a multi-stripe container (spec §7.11): delegates placed manually

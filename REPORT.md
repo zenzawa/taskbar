@@ -4,6 +4,51 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~00:30 (pinned tiles touch; symmetric separator clearance)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User asked to reduce the gap between pinned tiles by 5px; clarified via question →
+pinned tiles should **touch** while window gaps stay 5px and separator margins keep
+their sizes. Launchers carry no bg/border (icon only), so this is purely stride:
+
+- Every launcher box shrinks by `spacing` (48→43) via a pushed **negative**
+  `leadInset` (−Config.spacing), making the positioner stride exactly
+  `thickness` → icon glyphs sit 48px apart instead of 53 (gap 21→16px). Gated on
+  `separatorVisible`, so with no window tiles the pinned gaps revert to normal.
+- Separator re-anchored to the last icon glyph's right edge
+  (`offset + L·thickness − tailGap`), with `separatorGap` clearance on **both**
+  sides; the first window tile's lead-in inset becomes
+  `2·separatorGap + inkWidth − tailGap` so the glyph stays centred in the region.
+- `sepCenterX` no longer sums launcher widths (stride is uniform now).
+
+Bar restarted: clean boot, 0 errors, 0 binding loops, IPC probe OK. User visual
+confirmation pending.
+
+## Update — 2026-12-25 ~00:22 (separator breathing room + full-band height; loop fix)
+
+> Newest section; supersedes the sections below where they conflict.
+
+Follow-ups to the ~00:11 separator: user asked for **10px of space between the
+separator and the window tiles**, and separator height equal to a window tile
+incl. its borders.
+
+- `separatorGap` config key (set to **10**): implemented as a blank lead-in
+  inset on the first window tile — the tile background (#f6e1fa) is near-
+  identical to the bar surface (#f7e0fa), so the inset reads as empty space;
+  border strips, icon, letter placeholder and caption start after it; tile
+  width and the fill total include the inset.
+- Separator height: SVG cropped to its ink bbox (26.88, 18 → 29.12 × 180) via a
+  clipped wrapper holding a scaled/offset Image — this Qt build's Image has **no
+  sourceRect/sourceClip** (boot ERROR caught and replaced). The glyph now spans
+  the full tile band (38px = tile height incl. border strips).
+- GOTCHA: first attempt bound `leadInset` on the tile side → binding loop with
+  `baseWidth` ↔ the refreshFill scan (WARN caught at boot). Fixed by pushing the
+  inset imperatively from refreshFill with guarded writes; baseWidth stays pure.
+
+Bar restarted: clean boot, 0 errors, 0 binding loops, IPC probe OK. User visual
+confirmation pending.
+
 ## Update — 2026-12-25 ~00:11 (group separator between pinned and window tiles)
 
 > Newest section; supersedes the sections below where they conflict.
