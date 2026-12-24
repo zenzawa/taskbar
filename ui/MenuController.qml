@@ -41,6 +41,12 @@ QtObject {
     property string submenuKind: ""
     property string pendingSubmenuKind: ""
 
+    // §7.17/§7.18 keyboard selection (Phase 8g): indices into items /
+    // submenuItems, -1 = nothing selected yet. Navigation skips separators
+    // and disabled rows and clamps at the ends (KDE menus do not wrap).
+    property int selIdx: -1
+    property int subSelIdx: -1
+
     property Timer submenuEnterTimer: Timer {
         interval: 250
         repeat: false
@@ -67,6 +73,8 @@ QtObject {
         ctrl.submenuItems = []
         ctrl.submenuKind = ""
         ctrl.pendingSubmenuKind = ""
+        ctrl.selIdx = firstSelectable(built)
+        ctrl.subSelIdx = -1
         ctrl.open = true
         Log.log("menu", "open row " + t.rowIndex + " (" + t.appName + ", " +
                  built.length + " item(s), " + ctrl.jumpActions.length +
@@ -77,6 +85,8 @@ QtObject {
         if (!ctrl.open) return
         Log.log("menu", "close")
         ctrl.open = false
+        ctrl.selIdx = -1
+        ctrl.subSelIdx = -1
         ctrl.submenuOpen = false
         ctrl.submenuEnterTimer.stop()
         ctrl.submenuHideTimer.stop()
@@ -92,6 +102,7 @@ QtObject {
     function toggleSubmenu(kind) {
         if (ctrl.submenuOpen && ctrl.submenuKind === kind) {
             ctrl.submenuOpen = false
+            ctrl.subSelIdx = -1
         } else {
             ctrl.pendingSubmenuKind = kind
             ctrl.openSubmenu()
@@ -112,6 +123,76 @@ QtObject {
         ctrl.submenuKind = kind
         ctrl.submenuOpen = true
         Log.log("menu", "submenu '" + kind + "' built: " + describeItems(ctrl.submenuItems))
+        ctrl.subSelIdx = firstSelectable(ctrl.submenuItems)
+    }
+
+    // --- keyboard navigation (§7.17/§7.18, Phase 8g) ---
+    // First selectable (non-separator, enabled) index of a descriptor list,
+    // or -1 when the list has none.
+    function firstSelectable(list) {
+        for (let i = 0; i < list.length; ++i) {
+            const d = list[i]
+            if (d.kind !== "sep" && d.enabled) return i
+        }
+        return -1
+    }
+
+    // Scan from `current + delta` toward the list end, skipping separators
+    // and disabled rows; -1 when the end is reached (menus do not wrap).
+    function scanSelectable(list, current, delta) {
+        let i = current + delta
+        while (i >= 0 && i < list.length) {
+            const d = list[i]
+            if (d.kind !== "sep" && d.enabled) return i
+            i += delta
+        }
+        return -1
+    }
+
+    function moveMain(delta) {
+        if (!ctrl.open) return
+        const next = scanSelectable(ctrl.items, ctrl.selIdx, delta)
+        if (next >= 0) ctrl.selIdx = next
+    }
+
+    function moveSub(delta) {
+        if (!ctrl.submenuOpen) return
+        const next = scanSelectable(ctrl.submenuItems, ctrl.subSelIdx, delta)
+        if (next >= 0) ctrl.subSelIdx = next
+    }
+
+    // Trigger the selected row exactly like its click (MenuRow.triggerRow).
+    function triggerSelected() {
+        if (!ctrl.open) return
+        const list = ctrl.submenuOpen ? ctrl.submenuItems : ctrl.items
+        const idx = ctrl.submenuOpen ? ctrl.subSelIdx : ctrl.selIdx
+        const d = (idx >= 0 && idx < list.length) ? list[idx] : null
+        if (d === null || d.kind === "sep" || !d.enabled) return
+        if (d.submenu) {
+            ctrl.toggleSubmenu(d.submenuKind || "desktop")
+            return
+        }
+        Actions.menuAction(d.actionId, d.payload, ctrl.tile)
+        ctrl.close()
+    }
+
+    // Open the selected row's submenu immediately (keyboard Right — no hover
+    // timer). No-op unless the row is an enabled submenu parent.
+    function openSubmenuForSelected() {
+        if (!ctrl.open || ctrl.submenuOpen) return
+        const d = ctrl.selIdx >= 0 ? ctrl.items[ctrl.selIdx] : null
+        if (d === null || !d.submenu || !d.enabled) return
+        ctrl.pendingSubmenuKind = d.submenuKind || "desktop"
+        ctrl.openSubmenu()
+    }
+
+    // Close only the open submenu (keyboard Left, or Esc with a submenu open);
+    // the main-list selection stays on the parent row.
+    function closeSubmenu() {
+        if (!ctrl.submenuOpen) return
+        Log.log("menu", "submenu closed (keyboard)")
+        ctrl.submenuOpen = false
+        ctrl.subSelIdx = -1
     }
 
     // --- geometry helpers ---

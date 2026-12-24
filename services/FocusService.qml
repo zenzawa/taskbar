@@ -35,6 +35,19 @@ Singleton {
     property var activeBar: null       // the Taskbar holding keyboard focus
     property int focusedRow: -1        // selected task row (view-row order)
 
+    // Re-grant helper for enter() on an already-engaged bar: drop then
+    // restore activeBar with a real gap so KWin observes the change.
+    property var pendingBar: null
+    property Timer regrantTimer: Timer {
+        interval: 80
+        repeat: false
+        onTriggered: {
+            const b = root.pendingBar
+            root.pendingBar = null
+            if (b !== null && b !== undefined) root._activate(b)
+        }
+    }
+
     readonly property bool active: activeBar !== null
 
     function isActiveScreen(screen) {
@@ -48,11 +61,14 @@ Singleton {
         if (activeBar === bar) {
             // Re-entry on an already-engaged bar: KWin activates only when
             // the interactivity property CHANGES (handleAcceptsFocusChanged),
-            // so toggle off then on to re-grant focus after a silent loss
-            // (e.g. the user clicked into another window while focused).
+            // so drop focus mode and restore it after a short gap to re-grant
+            // focus after a silent loss (e.g. the user clicked into another
+            // window while focused). The gap matters: a same-frame off→on
+            // could coalesce into one commit KWin never sees as a change.
             activeBar = null
             focusedRow = -1
-            Qt.callLater(() => { _activate(bar) })
+            pendingBar = bar
+            regrantTimer.restart()
             return
         }
         _activate(bar)

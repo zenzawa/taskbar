@@ -156,6 +156,14 @@ Singleton {
             bar.menuController.openFor(tile)
         }
 
+        // Verification aid (§7.18): close the open menu — the same path Esc
+        // and the outside-click shield take, exercisable without a keyboard.
+        function closeMenu() {
+            const bar = root.firstBar()
+            if (bar === null || bar.menuController === null) return
+            bar.menuController.close()
+        }
+
         // Diagnostic (Phase 8c verification): build the top-level item list and
         // one submenu kind for row n and log their contents plus the runtime
         // activity facts. No UI state is touched — the menu stays closed.

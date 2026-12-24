@@ -134,13 +134,30 @@ PanelWindow {
         }
     }
 
-    // Keyboard: Esc closes (spec §7.6). The surface is focusable; this
-    // catcher takes focus so key events reach the handler.
+    // Keyboard (§7.6/§7.17/§7.18): Esc closes — submenu first when one is
+    // open; Up/Down move within the main list or the open submenu; Enter
+    // triggers the selected row; Right opens its submenu; Left backs out of
+    // a submenu. The surface is focusable; this catcher takes focus so key
+    // events reach the handler.
     Item {
         id: keyCatcher
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: controller.close()
+        Keys.onEscapePressed: {
+            if (controller.submenuOpen) controller.closeSubmenu()
+            else controller.close()
+        }
+        Keys.onUpPressed:     moveSelection(-1)
+        Keys.onDownPressed:   moveSelection(+1)
+        Keys.onReturnPressed: controller.triggerSelected()
+        Keys.onEnterPressed:  controller.triggerSelected()
+        Keys.onRightPressed:  controller.openSubmenuForSelected()
+        Keys.onLeftPressed:   controller.closeSubmenu()
+    }
+
+    function moveSelection(delta) {
+        if (controller.submenuOpen) controller.moveSub(delta)
+        else controller.moveMain(delta)
     }
 
     // --- menu rect geometry (aligned to the tile, clamped to screen) ---
@@ -206,7 +223,7 @@ PanelWindow {
             spacing: 0
             Repeater {
                 model: controller.items
-                delegate: MenuRow { d: modelData; Layout.fillWidth: true }
+                delegate: MenuRow { d: modelData; selected: controller.selIdx === index; Layout.fillWidth: true }
             }
         }
     }
@@ -235,6 +252,10 @@ PanelWindow {
             } else {
                 openFade.stop()
                 menuRoot.opacity = 0
+                // §7.18: when the menu was opened from the bar's keyboard
+                // focus mode, hand keyboard focus back to the bar on close
+                // (FocusService.enter re-grants via the focusable change).
+                if (FocusService.active) FocusService.enter(FocusService.activeBar)
             }
         }
     }
@@ -323,7 +344,7 @@ PanelWindow {
             spacing: 0
             Repeater {
                 model: controller.submenuItems
-                delegate: MenuRow { d: modelData; inSubmenu: true; Layout.fillWidth: true }
+                delegate: MenuRow { d: modelData; inSubmenu: true; selected: controller.subSelIdx === index; Layout.fillWidth: true }
             }
         }
 
@@ -348,6 +369,9 @@ PanelWindow {
         // only cancel the hide timer on enter and never arm it on exit —
         // subHover + hoverBridge cover leaving the submenu as a whole.
         property bool inSubmenu: false
+        // §7.18 keyboard selection (Phase 8g): set by the Repeater delegate
+        // from the controller's selIdx / subSelIdx (delegates expose index).
+        property bool selected: false
         // Defensive default: an undefined modelData renders as a separator
         // (invisible) instead of throwing.
         readonly property var dd: d !== undefined ? d : { kind: "sep" }
@@ -404,6 +428,17 @@ PanelWindow {
             anchors.fill: parent
             radius: menuWin.menuRadius
             color: menuWin.rowHoverColor
+        }
+
+        // §7.18 selection ring: same accent-border language as the bar focus
+        // ring, so keyboard selection reads consistently across surfaces.
+        Rectangle {
+            visible: parent.selected && !parent.isSep
+            anchors.fill: parent
+            radius: menuWin.menuRadius
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accentColor
         }
 
         // Separator line.
