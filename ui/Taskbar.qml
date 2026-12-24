@@ -71,10 +71,27 @@ Item {
     })
 
     // Available list length along the bar axis (the pager reserves its space
-    // at the trailing end when visible).
-    readonly property real listLength: bar.vertical
-        ? Math.max(0, parent.height - bar.pagerReserve)
-        : Math.max(0, parent.width - bar.pagerReserve)
+    // at the trailing end when visible). End-margin padding insets both ends
+    // of the row (user request 2026-12-24), so it comes off the usable
+    // length too — LayoutEngine's stripe/fill maths works on the inner span.
+    readonly property real listLength: Math.max(0,
+        (bar.vertical ? parent.height : parent.width)
+        - bar.pagerReserve - 2 * Config.barPadding)
+
+    // Leading-edge offset of the tile row: symmetric end padding on horizontal
+    // bars, mirrored under RTL (§7.20); vertical bars inset from the top.
+    readonly property real contentOffsetX: bar.vertical ? 0 : (Config.rtl
+        ? Math.max(0, parent.width - Config.barPadding - bar.listLength)
+        : Config.barPadding)
+    readonly property real contentOffsetY: bar.vertical ? Config.barPadding : 0
+
+    // Tile cross-axis size: horizontal bars render tiles at tileHeightPercent
+    // of the thickness (user request 2026-12-24); vertical bars keep full
+    // thickness. The ListView is shrunk and centred to this band so the
+    // centring lives on the view — a delegate y-binding would be dropped by
+    // the view's setPosition.
+    readonly property real tileCrossHeightView: bar.vertical ? Config.thickness
+        : Math.round(Config.thickness * Config.tileHeightPercent / 100)
 
     readonly property int stripeCount: Layout.stripeCount(bar.layoutParams)
     // Multi-stripe mode positions delegates manually in gridHost (row-major,
@@ -266,16 +283,20 @@ Item {
 
     ListView {
         id: list
-        // No bar padding: tiles run flush from the leading edge and take the
-        // full cross-axis size of the taskbar (user request 2026-12-22).
+        // End-margin padding insets the row from both ends of the bar axis
+        // (user request 2026-12-24); tiles keep the full cross-axis thickness.
         // Phase 7: orientation follows the edge; the pager (when visible)
         // reserves the trailing end. Phase 8a: unbound in grid mode so its
         // delegates are never created alongside the Repeater's.
         visible: !bar.gridMode
-        anchors.left: parent.left
-        anchors.top: parent.top
+        x: bar.contentOffsetX
+        // Horizontal bars: the strip is centred on the cross axis after the
+        // height shrink (user request 2026-12-24); vertical bars inset from
+        // the leading edge by the end padding.
+        y: bar.vertical ? bar.contentOffsetY
+                        : Math.round((parent.height - height) / 2)
         width: bar.vertical ? Config.thickness : bar.listLength
-        height: bar.vertical ? bar.listLength : Config.thickness
+        height: bar.vertical ? bar.listLength : bar.tileCrossHeightView
         orientation: bar.vertical ? Qt.Vertical : Qt.Horizontal
         spacing: Config.spacing
         clip: true
@@ -326,8 +347,8 @@ Item {
     Item {
         id: gridHost
         visible: bar.gridMode
-        anchors.left: parent.left
-        anchors.top: parent.top
+        x: bar.contentOffsetX
+        y: bar.contentOffsetY
         width: bar.listLength
         height: Config.thickness
         clip: true

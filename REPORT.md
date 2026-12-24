@@ -4,6 +4,36 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:10 (bar end padding + 80% tile height)
+
+> Newest section; supersedes the sections below where they conflict.
+
+Two user requests in sequence: "add proper padding in the bar" (clarified to
+**end margins inside the bar surface**, tiles keep full cross-axis size) and a
+follow-up: tiles should take **~80% of the height**, not the whole thickness.
+
+- New config keys (Config.qml + config.json, user-tunable): `barPadding` 6 and
+  `tileHeightPercent` 80.
+- `ui/Taskbar.qml`: `listLength` now subtracts `2 * barPadding`, so the
+  LayoutEngine stripe/fill maths works on the inner span; new `contentOffsetX`
+  / `contentOffsetY` place the ListView and gridHost inset from both ends of
+  the bar axis (RTL mirrors the horizontal offset). `gridXFor`/`gridYFor`
+  unchanged — the hosts carry the offset. Pager placement untouched.
+- `ui/Taskbar.qml`: new `tileCrossHeightView` = thickness ×
+  tileHeightPercent; the ListView is shrunk to that band and vertically
+  centred through its OWN y-binding (a plain child of the bar).
+- `ui/TaskTile.qml`: non-grid tile height reads `taskbar.tileCrossHeightView`;
+  vertical bars and grid mode keep full-thickness sizing. Icon/caption/outline/
+  badge all follow the shortened tile (anchors + icon geometry bindings).
+- GOTCHA confirmed live: a first attempt centred tiles via a delegate `y`
+  binding; the user saw tiles uncentred because the ListView's setPosition
+  drops delegate x/y bindings when it lays them out. Centring therefore lives
+  on the view, never on delegates (same class of gotcha as the grid-mode x/y
+  comment in TaskTile).
+
+Bar restarted: clean boot, 0 errors, IPC probe OK. User visual confirmation
+pending.
+
 ## Update — 2026-12-24 ~23:05 (uniform window-tile look per reference image)
 
 > Newest section; supersedes the sections below where they conflict.

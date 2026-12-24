@@ -39,6 +39,12 @@ Singleton {
             property int iconSize: 32
             property int padding: 6
             property int spacing: 4
+            // End-margin padding insets the tile row from both ends of the
+            // bar axis (user request 2026-12-24); tiles keep full thickness.
+            property int barPadding: 6
+            // Tile height as a percentage of the bar thickness, vertically
+            // centred (user request 2026-12-24); horizontal bars only.
+            property int tileHeightPercent: 80
 
             property string displayMode: "icons"
             property int minTileWidth: 40
@@ -126,6 +132,8 @@ Singleton {
     property int iconSize: cfg.iconSize
     property int padding: cfg.padding
     property int spacing: cfg.spacing
+    property int barPadding: cfg.barPadding
+    property int tileHeightPercent: cfg.tileHeightPercent
 
     property string displayMode: cfg.displayMode
     property int minTileWidth: cfg.minTileWidth

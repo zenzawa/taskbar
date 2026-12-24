@@ -4,6 +4,8 @@
   "iconSize": 32,
   "padding": 6,
   "spacing": 2,
+  "barPadding": 6,
+  "tileHeightPercent": 80,
   "displayMode": "icons-and-text",
   "minTileWidth": 40,
   "maxTileWidth": 220,

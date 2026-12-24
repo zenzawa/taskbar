@@ -123,9 +123,14 @@ Item {
          ? Config.thickness
          : Math.min(tile.effectiveMaxWidth,
                      tile.baseWidth + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0))
-    // Full taskbar height — no top/bottom inset (user request 2026-12-22);
-    // grid mode splits the thickness across the stripes.
-    height: tile.gridMode && tile.taskbar !== null ? tile.taskbar.tileCrossHeight : Config.thickness
+    // Tile cross-axis size comes from the bar: horizontal bars render tiles at
+    // tileHeightPercent of the thickness inside a shrunk+centred ListView (user
+    // request 2026-12-24 — centring lives on the view, never on the delegate,
+    // because the ListView's setPosition drops delegate x/y bindings); vertical
+    // bars and grid mode keep full-thickness sizing.
+    height: tile.gridMode && tile.taskbar !== null ? tile.taskbar.tileCrossHeight
+          : (tile.taskbar !== null ? tile.taskbar.tileCrossHeightView
+                                   : Config.thickness)
     // Grid-mode placement. In ListView mode these evaluate to 0 and the view's
     // positioner takes over from there (its setPosition drops the binding).
     x: tile.gridMode && tile.taskbar !== null ? tile.taskbar.gridXFor(index) : 0
