@@ -176,6 +176,14 @@ Runtime-verified items marked ✓.
   into a single commit and never activate, so re-granting focus after a toggle must cross a real time gap
   (FocusService uses an 80 ms timer). ✓ (Phase 8g.)
 
+- **`find` under `set -e` + `pipefail`**: a full `/nix/store` scan exits **1**
+  once any directory is unreadable (and `2>/dev/null` hides why); piping the
+  scanner to `head -1` adds SIGPIPE risk when it keeps writing after head exits.
+  Either silently kills a script running under `set -euo pipefail`. Use
+  `find ... -print -quit` (GNU findutils — stops at the first match) and `|| true`
+  inside command substitutions. ✓ (Hit on the 2026-12-24 session resume — run.sh
+  died before its first log line; store state had changed since the last good run.)
+
 ## Phase 0 carry-forward notes (still relevant)
 
 - KWin lacks wlr/ext foreign-toplevel → window data must come from

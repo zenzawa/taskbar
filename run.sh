@@ -22,7 +22,10 @@ if [[ -d "$sw_qml/org/kde/taskmanager" ]]; then
     tm_qml="$sw_qml"
 fi
 if [[ -z "$tm_qml" ]]; then
-    tm_qml=$(find /nix/store -maxdepth 5 -type d -path '*-plasma-workspace-*/lib/qt-6/qml' 2>/dev/null | head -1)
+    # -print -quit + || true: a full /nix/store scan exits 1 on unreadable dirs
+    # (stderr suppressed hides why), and piping to head adds SIGPIPE risk — under
+    # set -e + pipefail either silently kills the script (hit on 2026-12-24 resume).
+    tm_qml=$(find /nix/store -maxdepth 5 -type d -path '*-plasma-workspace-*/lib/qt-6/qml' -print -quit 2>/dev/null || true)
 fi
 
 pw_qml=""
@@ -30,7 +33,7 @@ if [[ -d "$sw_qml/org/kde/pipewire" ]]; then
     pw_qml="$sw_qml"
 fi
 if [[ -z "$pw_qml" ]]; then
-    pw_qml=$(find /nix/store -maxdepth 5 -type d -path '*-kpipewire-*/lib/qt-6/qml' 2>/dev/null | head -1)
+    pw_qml=$(find /nix/store -maxdepth 5 -type d -path '*-kpipewire-*/lib/qt-6/qml' -print -quit 2>/dev/null || true)
 fi
 
 if [[ -z "$tm_qml" || -z "$pw_qml" ]]; then
