@@ -264,6 +264,19 @@ Item {
         Log.log("preview", "activate window " + card.winIndex)
     }
 
+    // §7.18 focus ring on the keyboard-selected card (same accent-border
+    // language as the bar/menu selection rings). The cards have no own
+    // background, so the border draws over the popup background.
+    Rectangle {
+        visible: controller.focusedIdx === card.winIndex && FocusService.active
+        anchors.fill: parent
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accentColor
+        radius: 6
+        z: 40
+    }
+
     Accessible.role: Accessible.Button
     Accessible.name: card.cardTitle !== "" ? card.cardTitle
                    : (card.tile !== null ? card.tile.appName : "")

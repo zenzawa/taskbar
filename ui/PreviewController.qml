@@ -1,5 +1,6 @@
 import QtQuick
 import qs.core
+import qs.services
 
 // Per-screen hover-preview state machine (spec §7.4, ADR-2). One instance
 // per screen, created in shell.qml's Variants delegate. Tiles report hover
@@ -29,6 +30,10 @@ QtObject {
     // --- state ---
     property Item activeTile: null      // tile currently shown (null when hidden)
     property bool popupVisible: false
+
+    // §7.18 keyboard card selection (Phase 8g): index into windows while the
+    // popup is the keyboard surface; -1 = none. Arrows move, Delete closes.
+    property int focusedIdx: -1
     // §7.12 group-click popups: "preview" (cards), "grouplist" (window list),
     // "text" (hover tooltip fallback), "none".
     property string mode: "none"
@@ -145,6 +150,7 @@ QtObject {
         ctrl.activeTile = tile
         ctrl.mode = ctrl.previewMode(tile)
         ctrl.popupVisible = true
+        ctrl.focusedIdx = ctrl.windows.length > 0 ? 0 : -1
         Log.log("preview", "open " + ctrl.mode + " row " + tile.rowIndex +
                  " (" + tile.appName + ", " + ctrl.windows.length + " window(s))")
     }
@@ -160,6 +166,7 @@ QtObject {
         ctrl.mode = (kind === "grouplist") ? "grouplist" : "preview"
         ctrl.sticky = true
         ctrl.popupVisible = true
+        ctrl.focusedIdx = ctrl.windows.length > 0 ? 0 : -1
         Log.log("preview", "sticky open (" + ctrl.mode + ") row " + tile.rowIndex +
                  " (" + tile.appName + ", " + ctrl.windows.length + " window(s))")
     }
@@ -178,8 +185,33 @@ QtObject {
         ctrl.sticky = false
         ctrl.activeTile = null
         ctrl.pendingTile = null
+        ctrl.focusedIdx = -1
     }
 
+    // §7.18 keyboard navigation (Phase 8g): move the card selection with
+    // wrap-around (parity with bar focus traversal).
+    function moveCard(delta) {
+        const n = ctrl.windows.length
+        if (n === 0) return
+        let i = ctrl.focusedIdx + delta
+        if (i < 0) i = n - 1
+        if (i >= n) i = 0
+        ctrl.focusedIdx = i
+    }
+
+    // Close the focused card's window (Delete key) — the same path as the
+    // card's ✕ button / middle click (PreviewCard.windowIndex parity: group
+    // parent -> child model index, plain task -> the row itself).
+    function closeFocusedCard() {
+        if (ctrl.activeTile === null) return
+        const idx = ctrl.focusedIdx
+        if (idx < 0 || idx >= ctrl.windows.length) return
+        const mi = ctrl.activeTile.isGroupParent
+            ? TaskService.tasksModel.makeModelIndex(ctrl.activeTile.rowIndex, idx)
+            : TaskService.tasksModel.makeModelIndex(ctrl.activeTile.rowIndex)
+        TaskService.close(mi)
+        Log.log("preview", "keyboard close window " + idx)
+    }
     // Tile centre along the bar axis, in screen coordinates. Scene coords
     // of a full-span edge-anchored panel equal screen coords along that
     // axis; subtracting the anchor item's scene origin keeps this correct

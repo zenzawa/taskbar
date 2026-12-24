@@ -146,6 +146,12 @@ Singleton {
         if (tile === null) return
         Log.log("focus", "activate row " + focusedRow + " (" + tile.appName + ")")
         tile.pressActivate()
+        // §7.18: activating a window hands the keyboard to it, so leave
+        // focus mode — unless the activation opened a preview popup (group
+        // action), which becomes the keyboard surface next (arrows/Delete).
+        if (activeBar !== null && activeBar.previewController !== null
+            && !activeBar.previewController.popupVisible)
+            exit("activated")
     }
 
     // Open the context menu for the selected tile (§7.18: Menu / Shift+F10;

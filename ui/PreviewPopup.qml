@@ -33,7 +33,11 @@ PanelWindow {
     exclusiveZone: -1
     exclusionMode: ExclusionMode.Ignore
     aboveWindows: true
-    focusable: false
+    // §7.18: on-demand keyboard interactivity — the popup takes the keyboard
+    // only while the bar is in focus mode AND a card preview is showing, so
+    // it never steals typing otherwise. KWin auto-activates Top-layer
+    // surfaces (aboveWindows above) when this flips true.
+    focusable: FocusService.active && controller.popupVisible && controller.mode === "preview"
     color: "transparent"
     visible: controller.popupVisible
 
@@ -283,6 +287,40 @@ PanelWindow {
                     }
                 }
             }
+        }
+    }
+
+    // --- §7.18 keyboard surface (Phase 8g) ---
+    // Active only while the bar is in focus mode and a card preview shows
+    // (see focusable above). Arrows move between cards, Delete closes the
+    // focused window, Esc hands the keyboard back to the bar. Same catcher
+    // mechanism as the menu and bar surfaces.
+    Item {
+        id: popupKeys
+        anchors.fill: parent
+        focus: FocusService.active && controller.popupVisible
+
+        // The card row is never RTL-mirrored (window order, not tile order),
+        // so Left/Right map to the visual direction directly.
+        Keys.onLeftPressed:   controller.moveCard(-1)
+        Keys.onRightPressed:  controller.moveCard(+1)
+        Keys.onDeletePressed: controller.closeFocusedCard()
+        Keys.onEscapePressed: {
+            controller.hide()
+            // Hand the keyboard back to the bar when it was in focus mode
+            // (FocusService.enter re-grants via the focusable change). The
+            // popup has no input shield, so other hide paths (click-away)
+            // deliberately do NOT reclaim focus — pressing the KDE shortcut
+            // again re-enters via FocusService's re-grant path.
+            if (FocusService.active) FocusService.enter(FocusService.activeBar)
+        }
+    }
+
+    Connections {
+        target: controller
+        function onPopupVisibleChanged() {
+            if (controller.popupVisible && popupKeys.focus)
+                Qt.callLater(() => popupKeys.forceActiveFocus())
         }
     }
 }
