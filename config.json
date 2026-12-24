@@ -50,5 +50,6 @@
   "windowTileOutlineColor": "#a388bd",
   "windowTileTextColor": "#502b95",
   "barBackgroundColor": "#f7e0fa",
-  "separatorGap": 10
+  "separatorGap": 10,
+  "pinnedTilePad": 2
 }

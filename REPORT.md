@@ -4,6 +4,26 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~00:40 (pinned tile internal padding → 2px per side)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User asked to reduce the pinned tiles' internal left/right padding; clarified via
+question → **2px per side** (4px of clear space between neighbouring icons).
+
+- New config key `pinnedTilePad` (2): launcher slot stride =
+  `iconSize + 2·pinnedTilePad` (36px) instead of `thickness`; delegate box =
+  stride − spacing (31px), pushed as the negative lead-in inset. Icons keep
+  2px clear inside their slots and 4px between neighbours.
+- `refreshFill` now derives stride / boxWidth / tailGap from the config instead
+  of thickness; `sepCenterX` anchors to `L·stride − tailGap`, so the separator's
+  symmetric clearance follows the tighter block automatically.
+- Gated on `separatorVisible` as before: with no window tiles the pinned slots
+  revert to full-thickness spacing.
+
+Bar restarted: clean boot, 0 errors, 0 binding loops, IPC probe OK. User visual
+confirmation pending.
+
 ## Update — 2026-12-25 ~00:30 (pinned tiles touch; symmetric separator clearance)
 
 > Newest section; supersedes the sections below where they conflict.

@@ -140,29 +140,30 @@ Item {
         }
         if (bar.launcherRowCount !== launchers) bar.launcherRowCount = launchers
         if (bar.windowRowCount !== windows) bar.windowRowCount = windows
-        // Pinned block geometry (user request 2026-12-25): every launcher box
-        // is thickness−spacing wide with stride = thickness, so the L-th icon
-        // glyph's right edge sits at offset + L·thickness − tailGap and the
-        // first window delegate starts exactly at offset + L·thickness.
+        // Pinned block geometry (user request 2026-12-25): every launcher slot
+        // is iconSize + 2·pinnedTilePad wide in stride, so the L-th icon glyph's
+        // right edge sits at offset + L·stride − tailGap and the first window
+        // delegate starts exactly at offset + L·stride.
         const inkW = bar.tileCrossHeightView * 29.12 / 180   // separator glyph width
-        const tailGap = Config.thickness - ((Config.thickness - Config.spacing) / 2
-                                            + Config.iconSize / 2)
+        const stride = Config.iconSize + 2 * Config.pinnedTilePad
+        const boxWidth = stride - Config.spacing             // delegate box width
+        const tailGap = (stride + Config.spacing - Config.iconSize) / 2
         // Separator centre: `separatorGap` clear of the last icon glyph and of
         // the first window tile's left border (symmetric around the glyph).
-        bar.sepCenterX = bar.contentOffsetX + launchers * Config.thickness - tailGap
+        bar.sepCenterX = bar.contentOffsetX + launchers * stride - tailGap
                          + Config.separatorGap + inkW / 2
         // Lead-in inset pushed imperatively: a binding on the tile side would
         // feed baseWidth into this very scan (binding loop, caught 2026-12-25).
         // Guarded writes so unchanged values don't re-trigger dependents.
-        // Launcher boxes take −spacing (stride = thickness → icons touch);
-        // the first window tile takes the boundary region so the glyph keeps
-        // separatorGap clearance on both sides.
+        // Launcher boxes take boxWidth−thickness (negative → slots pack to the
+        // pinned stride); the first window tile takes the boundary region so the
+        // glyph keeps separatorGap clearance on both sides.
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (it.rowIndex === undefined || it.baseWidth === undefined) continue
             let inset = 0
             if (bar.separatorVisible) {
-                if (it.isLauncher) inset = -Config.spacing
+                if (it.isLauncher) inset = boxWidth - Config.thickness
                 else if (it.rowIndex === bar.launcherRowCount)
                     inset = 2 * Config.separatorGap + inkW - tailGap
             }

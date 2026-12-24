@@ -136,9 +136,9 @@ Item {
     width: tile.gridMode
          ? (tile.taskbar !== null ? tile.taskbar.stripeTileWidth : Config.thickness)
          : tile.squareTile
-         // Launcher boxes shrink by the pushed negative lead-in (−spacing) so
-         // the positioner stride equals thickness: pinned icons touch as a
-         // solid block while window gaps keep `spacing` (user request
+         // Launcher boxes shrink by the pushed negative lead-in so the
+         // positioner stride equals iconSize + 2·pinnedTilePad: pinned icons
+         // pack to their padding while window gaps keep `spacing` (user request
          // 2026-12-25). Launchers carry no bg/border, so only the stride moves.
          ? Config.thickness + tile.leadInset
          : Math.min(tile.effectiveMaxWidth,

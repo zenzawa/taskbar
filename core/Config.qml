@@ -133,6 +133,11 @@ Singleton {
             // space. Pinned tiles form a touching block while this is set.
             property int separatorGap: 4
 
+            // Internal left/right padding (px) kept around a pinned launcher's
+            // icon inside its slot (user request 2026-12-25, chose 2). The slot
+            // stride = iconSize + 2×pad, so neighbours keep 2×pad of clear space.
+            property int pinnedTilePad: 2
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -201,6 +206,7 @@ Singleton {
     property string windowTileTextColor: cfg.windowTileTextColor
     property string barBackgroundColor: cfg.barBackgroundColor
     property int separatorGap: cfg.separatorGap
+    property int pinnedTilePad: cfg.pinnedTilePad
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs
