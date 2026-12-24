@@ -298,7 +298,10 @@ PanelWindow {
     Item {
         id: popupKeys
         anchors.fill: parent
-        focus: FocusService.active && controller.popupVisible
+        // Same condition as the surface's focusable binding — when the mode
+        // is not "preview" the surface holds no keyboard, so the catcher must
+        // not claim active focus inside it.
+        focus: FocusService.active && controller.popupVisible && controller.mode === "preview"
 
         // The card row is never RTL-mirrored (window order, not tile order),
         // so Left/Right map to the visual direction directly.
