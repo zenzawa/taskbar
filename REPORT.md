@@ -4,6 +4,24 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:18 (bar surface colour + tile spacing tuning)
+
+> Newest section; supersedes the sections below where they conflict.
+
+Two user requests in sequence:
+
+1. **Bar background** = the attached reference image's colour: sampled solid
+   `#f7e0fa` (95% of pixels). New config key `barBackgroundColor` (Config.qml +
+   config.json); shell.qml's panel Rectangle now uses it instead of
+   `Theme.backgroundColor`. Note: effectively the same lavender family as
+   `windowTileColor` (#f6e1fa) — tiles stay distinguishable by their outline.
+2. **Spacing**: "increase by 8px" (2 → 10), then "decrease by 3px" → final
+   **7** in config.json. Layout log at both steps: stripes=1, grid=false,
+   fillExtra=0 — no unintended grid-mode switch from the wider gaps.
+
+Bar restarted: clean boot, 0 errors, IPC probe OK. User visual confirmation
+pending.
+
 ## Update — 2026-12-24 ~23:10 (bar end padding + 80% tile height)
 
 > Newest section; supersedes the sections below where they conflict.

@@ -86,6 +86,8 @@ ShellRoot {
             color: "transparent"
 
             // Visible bar surface (ADR-3: transparent window + QML Rectangle).
+            // Surface colour from config (user request 2026-12-24, sampled
+            // from the reference image) instead of the theme background.
             // Phase 8a (§7.20): RTL mirroring — positioners and Layout-attached
             // children mirror when Config.rtl resolves true. NOTE: the ListView
             // delegate flow itself is not mirrored by LayoutMirroring; full RTL
@@ -93,7 +95,7 @@ ShellRoot {
             // limitation in REPORT.md — grid mode mirrors correctly).
             Rectangle {
                 anchors.fill: parent
-                color: Theme.backgroundColor
+                color: Config.barBackgroundColor
                 LayoutMirroring.enabled: Config.rtl
                 LayoutMirroring.childrenInherit: true
 

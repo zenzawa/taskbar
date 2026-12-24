@@ -119,6 +119,10 @@ Singleton {
             property string windowTileOutlineColor: "#a388bd"
             property string windowTileTextColor: "#502b95"
 
+            // Bar surface colour (user request 2026-12-24, sampled from the
+            // reference image); replaces Theme.backgroundColor for the panel.
+            property string barBackgroundColor: "#f7e0fa"
+
             property string touchMode: "auto"
             property int longPressMs: 500
 
@@ -184,6 +188,7 @@ Singleton {
     property string windowTileColor: cfg.windowTileColor
     property string windowTileOutlineColor: cfg.windowTileOutlineColor
     property string windowTileTextColor: cfg.windowTileTextColor
+    property string barBackgroundColor: cfg.barBackgroundColor
 
     property string touchMode: cfg.touchMode
     property int longPressMs: cfg.longPressMs
