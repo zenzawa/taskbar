@@ -12,12 +12,13 @@
  * a CALL line to stdout and emit PropertiesChanged, so UI button clicks are
  * verifiable from the emitter's log.
  *
- * Build (same nix dbus 1.16.2 paths as badge-emitter):
+ * Build (same re-derived dbus paths as badge-emitter — never pin store hashes;
+ * see the note in tools/badge-emitter.c):
  *   gcc -O2 -o /tmp/mpris-emitter tools/mpris-emitter.c \
- *       -I/nix/store/l7viwvf7s8b34widh59qlibbb5fv6irz-dbus-1.16.2-dev/include/dbus-1.0 \
- *       -I/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib/dbus-1.0/include \
- *       -L/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib \
- *       -Wl,-rpath,/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib \
+ *       -I<dbus-dev>/include/dbus-1.0 \
+ *       -I<dbus-lib>/lib/dbus-1.0/include \
+ *       -L<dbus-lib>/lib \
+ *       -Wl,-rpath,<dbus-lib>/lib \
  *       -ldbus-1
  *
  * Run:  /tmp/mpris-emitter &        (kill by pid, or D-Bus Quit)

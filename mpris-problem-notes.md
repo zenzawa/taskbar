@@ -146,8 +146,8 @@ Workspace (`/home/zenzawa/Documents/clankers/workspaces/taskbar`):
 
 System / external:
 
-- Quickshell 0.3.0 Mpris qmltypes (enum values, property notifies):
-  `/nix/store/40wwmljicv8avxm2hrbf8zaimjjw1i9s-quickshell-0.3.0/lib/qt-6/qml/Quickshell/Services/Mpris/quickshell-service-mpris.qmltypes`
+- Quickshell 0.3.0 Mpris qmltypes (enum values, property notifies) — rebuild-stable system path:
+  `/run/current-system/sw/lib/qt-6/qml/Quickshell/Services/Mpris/quickshell-service-mpris.qmltypes`
 - dbus 1.16.2 dev/lib nix store paths used to build the emitter (in `tools/mpris-emitter.c` header).
 - Quickshell mirror sources read this session: `src/services/mpris/player.cpp`, `src/dbus/properties.cpp`,
   `src/services/mpris/watcher.cpp` (github.com/quickshell-mirror/quickshell, master); related forgejo commit

@@ -110,8 +110,11 @@ qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
 
 ## Verified Quickshell 0.3.0 APIs and gotchas
 
-Source: `/nix/store/zcr5219wvflsqn1hyn78lpabxfcsgi6b-source/src` (matches the
-installed 0.3.0). Runtime-verified items marked ✓.
+Source: quickshell 0.3.0 source — the nix store `*-source` snapshot as of
+writing (hashed paths go stale on upgrades; re-derive or use the upstream
+mirror repo). The rebuild-stable API reference on this system is the
+qmltypes/plugins under `/run/current-system/sw/lib/qt-6/qml/Quickshell/`.
+Runtime-verified items marked ✓.
 
 - **`qs.*` imports**: `import qs.core` maps to the `core/` subdirectory via
   synthesized qmldirs (`module qs.core`, `singleton Config 1.0 Config.qml`). ✓

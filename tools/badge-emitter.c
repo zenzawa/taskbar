@@ -18,13 +18,18 @@
  *   clear                 send all five properties cleared
  *   quit                  exit (connection drops)
  *
- * Build (this system's nix dbus 1.16.2; the lib output also carries the
- * arch-specific header; rpath so the binary finds libdbus at runtime):
+ * Build (re-derive the dbus paths per rebuild — never pin store hashes; they
+ * break on every dbus upgrade, and dbus is NOT in the system profile closure
+ * /run/current-system/sw, verified 2026-12-24). Derive dev/lib from nixpkgs
+ * with your usual invocation (e.g. `nix build --no-link --print-out-paths
+ * nixpkgs#dbus.dev` / `...#dbus.lib`, adjusting the ref form as needed); the
+ * lib output also carries the arch-specific header; rpath so the binary finds
+ * libdbus at runtime:
  *   gcc -O2 -o /tmp/badge-emitter tools/badge-emitter.c \
- *       -I/nix/store/l7viwvf7s8b34widh59qlibbb5fv6irz-dbus-1.16.2-dev/include/dbus-1.0 \
- *       -I/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib/dbus-1.0/include \
- *       -L/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib \
- *       -Wl,-rpath,/nix/store/ndadbpc4s7b5j2l9vsm2jw8pzfyn8r0v-dbus-1.16.2-lib/lib \
+ *       -I<dbus-dev>/include/dbus-1.0 \
+ *       -I<dbus-lib>/lib/dbus-1.0/include \
+ *       -L<dbus-lib>/lib \
+ *       -Wl,-rpath,<dbus-lib>/lib \
  *       -ldbus-1
  *
  * Run (a background sleep holds the fifo open so the emitter never sees EOF):

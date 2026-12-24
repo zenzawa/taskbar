@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Development runner for the KDE-style taskbar.
-# - Discovers the KDE QML module paths dynamically (NixOS store paths change
-#   between rebuilds) and exports QML_IMPORT_PATH so org.kde.taskmanager and
-#   org.kde.pipewire resolve (spec §4).
+# - Resolves the KDE QML module paths from the rebuild-stable system profile
+#   dir (/run/current-system/sw/lib/qt-6/qml), falling back to a dynamic
+#   /nix/store scan for modules missing from the profile, and exports
+#   QML_IMPORT_PATH so org.kde.taskmanager and org.kde.pipewire resolve (spec §4).
 # - Sets QT_QPA_PLATFORMTHEME=kde so Qt resolves the user's KDE icon theme and
 #   fonts (spec §4).
 # - Prefers the system-installed quickshell; falls back to an ephemeral
@@ -10,12 +11,30 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-tm_qml=$(find /nix/store -maxdepth 5 -type d -path '*-plasma-workspace-*/lib/qt-6/qml' 2>/dev/null | head -1)
-pw_qml=$(find /nix/store -maxdepth 5 -type d -path '*-kpipewire-*/lib/qt-6/qml' 2>/dev/null | head -1)
+# Prefer the system profile (stable across rebuilds); scan /nix/store only for
+# modules not propagated into it (kpipewire's org.kde.pipewire — verified
+# absent from sw on 2026-12-24). Discovered store paths are exported per
+# launch and never pinned in the repo.
+sw_qml=/run/current-system/sw/lib/qt-6/qml
+
+tm_qml=""
+if [[ -d "$sw_qml/org/kde/taskmanager" ]]; then
+    tm_qml="$sw_qml"
+fi
+if [[ -z "$tm_qml" ]]; then
+    tm_qml=$(find /nix/store -maxdepth 5 -type d -path '*-plasma-workspace-*/lib/qt-6/qml' 2>/dev/null | head -1)
+fi
+
+pw_qml=""
+if [[ -d "$sw_qml/org/kde/pipewire" ]]; then
+    pw_qml="$sw_qml"
+fi
+if [[ -z "$pw_qml" ]]; then
+    pw_qml=$(find /nix/store -maxdepth 5 -type d -path '*-kpipewire-*/lib/qt-6/qml' 2>/dev/null | head -1)
+fi
 
 if [[ -z "$tm_qml" || -z "$pw_qml" ]]; then
-    echo "WARN: could not locate plasma-workspace/kpipewire QML dirs in /nix/store" >&2
-    echo "      (Phase 1 does not need them; later phases will)" >&2
+    echo "WARN: could not locate plasma-workspace/kpipewire QML dirs (system profile or /nix/store scan)" >&2
 else
     export QML_IMPORT_PATH="${tm_qml}:${pw_qml}${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 fi

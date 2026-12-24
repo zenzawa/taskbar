@@ -873,7 +873,7 @@ nodeId -> 0, video state -> Unconnected      ← clean teardown (no stray stream
 User hovered Chromium + Konsole tiles; both cards streamed; streams released on popup close. Cosmetic note: the first `Paused` state can report a garbage `streamSize` (e.g. 2097245x7340143) for ~30 ms before the real size lands; the icon overlay covers that window and the aspect-fit binding self-corrects.
 
 ### Authorization state (unchanged caveat)
-`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` remains in the KWin environment (user-confirmed). `~/.local/share/applications/org.quickshell.desktop` `Exec=` matches the running exe (`/nix/store/40ww…-quickshell-0.3.0/bin/.quickshell-wrapped`), so the normal-authorization path should also work, but it stays unproven under the bypass (Phase 0 caveat stands). The nix store path changes on upgrade — if the desktop entry ever stops matching, re-point `Exec=` or rely on the bypass.
+`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` remains in the KWin environment (user-confirmed). `~/.local/share/applications/org.quickshell.desktop` `Exec=` was re-pointed to the rebuild-stable `/run/current-system/sw/bin/quickshell` on 2026-12-24 (it previously held a hashed store path that breaks on every upgrade). Caveat: KWin's interface matching may compare against the resolved executable (the closure's `.quickshell-wrapped`); if the normal-authorization path is ever tested with the bypass removed and matching fails, re-point `Exec=` to the current closure's wrapped binary then. The normal path stays unproven under the bypass (Phase 0 caveat stands).
 
 ### Still pending (user §7.4 matrix)
 Gesture/timing behavior (250/200 ms, tile→popup handoff, tile→tile instant switch), card left/middle click + close button actions, live card updates while open, auto-close on last-window-close, launcher text tooltips, vertical-edge placement. Stream lifecycle (the broken part) is now log-proven.
@@ -1222,7 +1222,7 @@ Qwen found and fixed a spike-only thumbnail deadlock: `PipeWireSourceItem` must 
 
 - NixOS 26.05; KDE Plasma 6.6.6 on Wayland; GDM; Quickshell 0.3.0 from nixpkgs.
 - Persistent launcher paths include `/run/current-system/sw/bin/qs` and `/run/current-system/sw/bin/quickshell`.
-- Runtime `/proc/<pid>/exe` resolves to `/nix/store/40wwmljicv8avxm2hrbf8zaimjjw1i9s-quickshell-0.3.0/bin/.quickshell-wrapped` for the current package closure.
+- Runtime `/proc/<pid>/exe` resolves to the wrapped quickshell binary of the nix closure (stable entry point: `/run/current-system/sw/bin/quickshell`; the hashed store path itself changes on every rebuild).
 - The user-local authorization entry is [org.quickshell.desktop](/home/zenzawa/.local/share/applications/org.quickshell.desktop). It contains an absolute argument-free `Exec=` for `.quickshell-wrapped` and exactly these Phase 0 interfaces:
 
   ```ini
