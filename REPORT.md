@@ -4,6 +4,72 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~13:05 (Phase 8g keyboard + accessibility, reduced scope; commits `2dcbc05`, `c6171ab`, `2e07e31`, `0638977`, `2f0765a`)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User approved 2026-12-24 with **reduced scope**: keyboard + accessibility (§7.18) only — touch/stylus
+(§7.19) explicitly excluded and removed from the plan (do not re-add). Five commits, each boot-verified
+headless (0 ERROR, 0 binding loops / ReferenceError / TypeError; only the pre-existing benign
+`QSettings::value: Empty key passed` WARN). **Real keyboard delivery, focus-ring visuals and Orca output
+are untested — the user check-list at the bottom of this section is pending sign-off.**
+
+**Commits (oldest → newest):**
+
+1. `2dcbc05` — **reduced motion**: remaining hardcoded animation durations routed through `Theme.dur()`;
+   busy spinner gated at factor 0. `animationFactor` reads `[General] AnimationDurationFactor` from
+   kdeglobals via FileView (hot-reloaded); the user's kdeglobals lacks the key → factor stays 1.0 (KDE
+   "normal"). Test with `AnimationDurationFactor=0` under `[General]`.
+2. `c6171ab` — **screen-reader exposure**: `Accessible.role/name/description/onPressAction` on TaskTile,
+   TaskBadge, MenuRow and PreviewCard; `QT_ACCESSIBILITY=1` exported in run.sh. Verified structurally only
+   headless — Orca verification is a user step.
+3. `2e07e31` — **bar keyboard focus mode** (§7.18 core): new `services/FocusService.qml` singleton
+   (activeBar / focusedRow / enter / exit / move / clampSelection / activateSelected / openMenuForSelected);
+   IPC `focus()` + `unfocus()`; bar PanelWindow gains `focusable: FocusService.isActiveScreen(screen)`;
+   Taskbar key catcher — arrows (RTL-mirrored), Home/End via generic `Keys.onPressed` (the Keys type has NO
+   named handler for them), Enter/Space activate, Menu + Shift+F10 context menu, Esc/Tab exit; 2 px accent
+   focus ring on the selected tile. Mechanism: KWin (Plasma 6.6) auto-activates Top-layer layer-shell
+   surfaces when keyboard interactivity **changes** (`handleAcceptsFocusChanged`); re-granting after a
+   toggle uses an 80 ms timer so off→on crosses two commits (same-frame toggles can coalesce).
+4. `0638977` — **menu keyboard nav** (§7.17/§7.18): Up/Down skip separators + disabled rows and clamp at
+   the ends (KDE menus don't wrap), Enter triggers, Right opens a submenu immediately (no hover timer),
+   Left/Esc close the submenu first then the menu; accent selection ring on selected rows; focus hands back
+   to the bar when the menu closes while focus mode is active (the menu's fullscreen shield makes the
+   hand-back safe). IPC `closeMenu()` test aid.
+5. `2f0765a` — **popup keyboard nav** (§7.18): popup `focusable` only while focus mode is active AND a card
+   preview shows (`mode === "preview"`); Left/Right move between cards with wrap (the card row is never
+   RTL-mirrored, so arrows map to visual direction), Delete closes the focused window
+   (`PreviewController.closeFocusedCard()` — same path as the ✕ button / middle click), Esc hides and hands
+   focus back. Activating a tile leaves focus mode UNLESS the activation opened a preview popup (group
+   action) — then the popup becomes the keyboard surface next.
+
+**Design notes / limitations:**
+
+- Focus entry targets the **first bar** on multi-screen setups (`IpcService.firstBar()`); per-screen
+  targeting is a future item.
+- Click-away / hover-hide of the popup does NOT reclaim focus (the popup has no input shield; reclaiming
+  would steal the keyboard from whatever window the user clicked). Re-pressing the KDE shortcut re-enters —
+  FocusService's re-grant timer handles re-entry on an engaged bar.
+- Grouplist and text preview modes are mouse-only (no cards to navigate); Esc still exits focus mode via
+  the bar surface.
+- No scroll-into-view for a focused popup card in the multi-card flickable (v1; with many windows the ring
+  may sit off-screen).
+- Focus-ring colour = `Theme.accentColor` (#3daee9); there is no dedicated focus-colour token in Theme, and
+  the bar tile, menu row and popup card rings all use the same accent-border language. **Awaiting user's
+  eyes on this choice.**
+
+**User check-list (pending sign-off):**
+
+1. Bind a KDE custom shortcut (System Settings → Shortcuts → Custom Shortcuts) to
+   `/nix/store/40wwmljicv8avxm2hrbf8zaimjjw1i9s-quickshell-0.3.0/bin/quickshell -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar focus`.
+2. Bar: arrows / Up-Down (vertical bars) / Home / End / Enter / Space / Menu / Shift+F10 / Esc / Tab;
+   confirm the accent ring is visible and acceptable as the focus colour.
+3. Menu: arrows incl. submenu open/close, Enter triggers, Esc hierarchy.
+4. Popup (grouped task or togglePreview): arrows between cards, Delete closes the focused window, Esc
+   hands focus back to the bar.
+5. Orca (with QT_ACCESSIBILITY=1 now in run.sh): tile/row/card roles + names readable.
+6. Optional: `AnimationDurationFactor=0` in kdeglobals → animations collapse to 0 (hot-reload).
+
 ## Update — 2026-12-24 ~02:36 (context-menu submenu vanish bug — FIXED; commit `4dda385`)
 
 > Newest section; supersedes the sections below where they conflict.

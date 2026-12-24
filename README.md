@@ -154,6 +154,18 @@ installed 0.3.0). Runtime-verified items marked ✓.
   (`onPositionChanged: (mouse) => ...`, see PreviewCard). ✓ (ReferenceError
   observed live during diagnosis).
 
+- **QML `Keys` attached type**: named handlers exist ONLY for arrows, Esc/Tab/Backtab, Return/Enter, Space,
+  Menu, Delete and digit/letter keys — **Home, End, PageUp/Down and F1–F12 have no named handler**. Route
+  them through the generic `onPressed: (event) => {...}` checking `event.key` (plus `event.modifiers` for
+  e.g. Shift+F10); unlike named handlers the generic one does NOT auto-accept — set
+  `event.accepted = true` yourself. ✓ (Phase 8g bar navigation.)
+- **Layer-shell keyboard focus (KWin Plasma 6.6)**: `PanelWindow.focusable` maps to
+  `WlrKeyboardFocus::OnDemand`; `aboveWindows` unset defaults to `WlrLayer.Top`. KWin auto-activates
+  Top/Overlay layer surfaces when the surface's keyboard interactivity **changes**
+  (`handleAcceptsFocusChanged`, layershellv1window.cpp) — an off→on toggle within one frame can coalesce
+  into a single commit and never activate, so re-granting focus after a toggle must cross a real time gap
+  (FocusService uses an 80 ms timer). ✓ (Phase 8g.)
+
 ## Phase 0 carry-forward notes (still relevant)
 
 - KWin lacks wlr/ext foreign-toplevel → window data must come from
