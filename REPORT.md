@@ -4,6 +4,31 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~00:45 (session wrap-up — paused for shutdown)
+
+> Newest section; supersedes the sections below where they conflict. User is
+> shutting the session down; this section is the handoff snapshot.
+
+- **Repo state:** everything committed through `5f916b1` (pinnedTilePad 5).
+  Working tree clean except the untracked `ned/` directory, which is deliberately
+  left alone (never `git add -A`; commit with explicit paths only).
+- **Runtime:** the taskbar was LEFT RUNNING as managed job `bash-62cd10b7f4004abc`
+  (`bash run.sh >/tmp/qs-stable.log 2>&1`, quickshell PID 51208, clean boot:
+  0 errors / 0 binding loops). It is not autostarted — after a logout/reboot the
+  bar must be started again with `bash run.sh` (or a new managed job). Stop it with
+  `kill <PID>`; never `pkill -f` with a pattern that matches your own command line.
+- **Current tuning snapshot:** spacing 5, separatorGap 10, pinnedTilePad 5
+  (history 2→4→6→5), windowIconSize 26 / iconSize 32, barBackgroundColor #f7e0fa.
+  Separator = clipped-ink overlay (Qt Image here has no sourceRect), anchored to
+  `L·stride − tailGap` with symmetric separatorGap clearance; pinned slots pack at
+  stride = iconSize + 2·pinnedTilePad via negative lead-in insets pushed
+  imperatively by refreshFill (binding-loop safe).
+- **Still pending (Phase 9, user decisions):** autostart mechanism (XDG autostart
+  vs systemd user unit) and when to switch off the KWin permission bypass
+  (`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` persists in the session env; do not
+  investigate further).
+- **No scheduled tasks, no active goal** — nothing needed pausing.
+
 ## Update — 2026-12-25 ~00:41 (pinnedTilePad settled at 5)
 
 > Newest section; supersedes the sections below where they conflict.
