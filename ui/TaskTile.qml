@@ -70,6 +70,11 @@ Item {
     readonly property string appName: model.AppName || AppInfo.nameFor(model.AppId)
     readonly property string windowTitle: model.display || ""
     readonly property string iconName: AppInfo.iconFor(model.AppId)
+    // User request 2026-12-24: open-window tiles always render this bundled
+    // icon (assets/windowbase_icon.svg), irrespective of whatever icon the
+    // system resolves for their app. Pinned launchers are exempt and keep
+    // their real app icons.
+    readonly property url windowIconUrl: Qt.resolvedUrl("../assets/windowbase_icon.svg")
     property bool iconFailed: false
 
     // --- text layout ---
@@ -204,7 +209,11 @@ Item {
         width: Config.iconSize
         height: Config.iconSize
         sourceSize: Qt.size(Config.iconSize, Config.iconSize)
-        source: tile.iconName ? Quickshell.iconPath(tile.iconName, "application-x-executable") : ""
+        // Pinned launchers keep the system-resolved app icon; every open
+        // window tile uses the bundled windowbase icon (user request above).
+        source: tile.isLauncher
+            ? (tile.iconName ? Quickshell.iconPath(tile.iconName, "application-x-executable") : "")
+            : tile.windowIconUrl
         cache: false
         visible: !tile.isStartup && !tile.iconFailed
         opacity: (tile.isMinimized && !tile.isLauncher) ? 0.55 : 1.0

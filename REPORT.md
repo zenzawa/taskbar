@@ -4,6 +4,33 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~22:56 (open-window tiles use the bundled windowbase icon)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User request: every open-window tile renders the attached `windowbase_icon.svg`
+(20×20 canvas, purple #4D23CF square inset 2px) regardless of whatever icon the
+system resolves for that app; pinned launcher tiles are exempt and keep their
+real app icons. Changes:
+
+- New `assets/windowbase_icon.svg` — verbatim copy of the user's attachment.
+- `ui/TaskTile.qml`: new `windowIconUrl` property (`Qt.resolvedUrl` into the
+  assets dir); the tile Image's `source` now branches on `isLauncher` —
+  launchers keep `Quickshell.iconPath(AppInfo.iconFor(...))`, every other tile
+  (windows, incl. icons-only / vertical-bar / grid modes) uses the bundled SVG.
+  Startup tiles stay icon-less as before; the hover-whitening overlay remains
+  launcher-only.
+- SVG decoding verified: `libqsvg.so` is discoverable from quickshell's
+  QT_PLUGIN_PATH (qtsvg store path + system profile), so Image renders it.
+
+Environment notes: the machine rebooted ~22:45 JST (old bar PID and
+/tmp/qs-stable.log gone); Plasma came back cleanly and
+KWIN_WAYLAND_NO_PERMISSION_CHECKS=1 is still present in the session
+environment (bypass persists across reboots). Bar restarted fresh: boot clean,
+0 ERROR, single stable QML_IMPORT_PATH, IPC probe OK. Out-of-scope flag: the
+per-window rows in the preview popup (PreviewPopup.qml ~L229) still use system
+icons — user has not asked to change those.
+
 ## Update — 2026-12-24 ~22:10 (kpipewire in system profile; runtime import path is /nix/store-free)
 
 > Newest section; supersedes the sections below where they conflict.
