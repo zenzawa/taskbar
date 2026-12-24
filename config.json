@@ -3,7 +3,7 @@
   "thickness": 48,
   "iconSize": 32,
   "padding": 6,
-  "spacing": 7,
+  "spacing": 5,
   "barPadding": 6,
   "tileHeightPercent": 80,
   "displayMode": "icons-and-text",
