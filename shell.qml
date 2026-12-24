@@ -62,6 +62,13 @@ ShellRoot {
             property var modelData
             screen: modelData
 
+            // §7.18 (Phase 8g): on-demand keyboard interactivity — engaged
+            // only while this screen's bar holds focus mode, so the bar never
+            // steals typing. KWin auto-activates Top-layer surfaces when the
+            // property flips true (the context menu has used this mechanism
+            // since Phase 6).
+            focusable: FocusService.isActiveScreen(modelData)
+
             readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
 
             // ADR-3: layer-shell panel, anchored to the configured edge,

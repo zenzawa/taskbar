@@ -107,6 +107,7 @@ Item {
         }
         bar.baseTotalCache = total
         bar.layoutSeq++
+        FocusService.clampSelection()   // §7.18: keep the keyboard selection valid
     }
     function notifyLayoutChanged() { bar.refreshFill() }
 
@@ -115,6 +116,58 @@ Item {
     Connections {
         target: bar.tasksModel
         function onCountChanged() { bar.refreshFill() }
+    }
+
+    // --- §7.18 keyboard focus mode (Phase 8g) ---
+    // Hidden catcher holding Qt active focus while this bar owns the
+    // keyboard (same mechanism as TaskContextMenu's keyCatcher, proven
+    // since Phase 6). The focus binding releases active focus automatically
+    // when focus mode leaves this bar.
+    Item {
+        id: focusKeys
+        anchors.fill: parent
+        focus: FocusService.activeBar === bar
+
+        // Horizontal bars navigate with Left/Right; RTL mirrors the key→
+        // direction mapping (§7.20): Right moves toward the visual right
+        // edge, which is an earlier row when tiles flow right-to-left.
+        Keys.onLeftPressed:  if (!bar.vertical) FocusService.move(Config.rtl ? +1 : -1)
+        Keys.onRightPressed: if (!bar.vertical) FocusService.move(Config.rtl ? -1 : +1)
+        // Vertical bars navigate with Up/Down; §7.20 changes only text and
+        // badges on vertical bars, so this mapping does not flip under RTL.
+        Keys.onUpPressed:    if (bar.vertical) FocusService.move(-1)
+        Keys.onDownPressed:  if (bar.vertical) FocusService.move(+1)
+        Keys.onReturnPressed: FocusService.activateSelected()
+        Keys.onEnterPressed:  FocusService.activateSelected()   // numpad Enter
+        Keys.onSpacePressed:  FocusService.activateSelected()
+        Keys.onMenuPressed:    FocusService.openMenuForSelected()
+        // Keys has no named handlers for Home/End or the function keys, so
+        // those go through the generic onPressed. Named handlers run first
+        // and accept their keys automatically; this one must accept
+        // explicitly. Shift+F10 is KDE's context-menu convention (§7.18).
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)) {
+                FocusService.openMenuForSelected()
+                event.accepted = true
+            } else if (event.key === Qt.Key_Home) {
+                FocusService.moveHome()
+                event.accepted = true
+            } else if (event.key === Qt.Key_End) {
+                FocusService.moveEnd()
+                event.accepted = true
+            }
+        }
+        // Spec §7.18: Esc or Tab leaves focus mode.
+        Keys.onEscapePressed: FocusService.exit("Esc")
+        Keys.onTabPressed:    FocusService.exit("Tab")
+    }
+
+    Connections {
+        target: FocusService
+        function onActiveBarChanged() {
+            if (FocusService.activeBar === bar)
+                Qt.callLater(() => focusKeys.forceActiveFocus())
+        }
     }
 
     // Layout-state diagnostics (Phase 8a): stripe/grid transitions are not

@@ -7,6 +7,7 @@ pragma Singleton
 //   qs -p <shellDir> ipc call taskbar activate 2
 //   qs -p <shellDir> ipc call taskbar cycle 1        (next; <= 0 = previous)
 //   qs -p <shellDir> ipc call taskbar togglePreview
+//   qs -p <shellDir> ipc call taskbar focus          (§7.18 keyboard mode)
 //
 // CLI arguments arrive as strings and are converted to the declared
 // parameter types (verified against quickshell 0.3.0 io docs + qmltypes).
@@ -51,6 +52,7 @@ Singleton {
         const next = bars.slice()
         next.splice(idx, 1)
         bars = next
+        FocusService.onBarGone(bar)   // §7.18: drop focus mode with the bar
         Log.log("ipc", "bar unregistered (" + next.length + " left)")
     }
 
@@ -113,6 +115,26 @@ Singleton {
             }
             Log.log("ipc", "togglePreview -> row " + tile.rowIndex)
             ctrl.open(tile)
+        }
+
+        // §7.18: enter keyboard focus mode on the first registered bar's
+        // screen. Bind this to a KDE custom shortcut (System Settings →
+        // Keyboard → Shortcuts); Esc or Tab leaves focus mode. With several
+        // screens, focus targets the first bar (same convention as
+        // togglePreview/openMenu).
+        function focus() {
+            const bar = root.firstBar()
+            if (bar === null) {
+                Log.warn("ipc", "focus: no bar registered yet")
+                return
+            }
+            FocusService.enter(bar)
+        }
+
+        // Verification aid (§7.18): leave keyboard focus mode — the same
+        // path Esc/Tab take, exercisable without a keyboard grab.
+        function unfocus() {
+            FocusService.exit("ipc unfocus")
         }
 
         // §7.17/8g: open the context menu of row n (1-based, matching the

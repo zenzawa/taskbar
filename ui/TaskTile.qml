@@ -527,4 +527,16 @@ Item {
         geometryTimer.restart()
         if (tile.taskbar !== null) tile.taskbar.notifyLayoutChanged()
     }
+
+    // §7.18 focus ring: 2px accent border while this tile is the keyboard-
+    // selected row (theme focus colour = accentColor). Inset overlay via
+    // anchors.fill + border — zero layout shift, any orientation.
+    Rectangle {
+        visible: FocusService.active && FocusService.focusedRow === tile.rowIndex
+        anchors.fill: parent
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accentColor
+        z: 30
+    }
 }
