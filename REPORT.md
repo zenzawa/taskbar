@@ -4,6 +4,18 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:24 (per-side window-tile borders)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User spec for window-tile edges: **left 3px #4c23c9, top 1px #4c23c9, bottom
+3px #ffeeff, right 3px #ffeeff**. Qt Rectangle borders are uniform (one width +
+colour), so the uniform 2px outline was replaced by four explicit edge strips
+in `ui/TaskTile.qml` — left/right declared last so they own their corners;
+hidden on pinned launcher tiles. The `windowTileOutlineColor` config key is
+inert now (kept for easy revert). Bar restarted: clean boot, 0 errors, IPC
+probe OK. User visual confirmation pending.
+
 ## Update — 2026-12-24 ~23:18 (bar surface colour + tile spacing tuning)
 
 > Newest section; supersedes the sections below where they conflict.

@@ -165,16 +165,31 @@ Item {
         // 2026-12-22): icon only, straight on the desktop.
         visible: !tile.isLauncher
     }
-    // Uniform outline (user request 2026-12-24, reference image): a 2px
-    // muted-purple border on all edges of every open-window tile. It
-    // replaces the old 3px active-indicator strip (removed per user choice);
-    // pinned launcher tiles stay outline-less.
-    Rectangle {
+    // Per-side window-tile borders (user request 2026-12-24): left 3px
+    // #4c23c9, top 1px #4c23c9, bottom 3px #ffeeff, right 3px #ffeeff.
+    // Qt Rectangle borders are uniform (one width + colour), so the edges are
+    // drawn as explicit strips; left/right come last and own their corners.
+    // Hidden on pinned launcher tiles. (The uniform-outline config key
+    // windowTileOutlineColor is inert now, kept for easy revert.)
+    Item {
         anchors.fill: parent
-        color: "transparent"
-        border.width: 2
-        border.color: Config.windowTileOutlineColor
         visible: !tile.isLauncher
+        Rectangle {   // top: 1px #4c23c9
+            x: 0; y: 0; width: parent.width; height: 1
+            color: "#4c23c9"
+        }
+        Rectangle {   // bottom: 3px #ffeeff
+            x: 0; y: parent.height - 3; width: parent.width; height: 3
+            color: "#ffeeff"
+        }
+        Rectangle {   // left: 3px #4c23c9
+            x: 0; y: 0; width: 3; height: parent.height
+            color: "#4c23c9"
+        }
+        Rectangle {   // right: 3px #ffeeff
+            x: parent.width - 3; y: 0; width: 3; height: parent.height
+            color: "#ffeeff"
+        }
     }
     // Subtle hover / pressed feedback overlay.
     Rectangle {
