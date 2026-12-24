@@ -185,13 +185,13 @@ Item {
         anchors.topMargin: card.cardPadding
         visible: cardMouse.containsMouse
         opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 50 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(50) } }  // §7.18 reduced motion
         Text {
             anchors.centerIn: parent
             text: "✕"
             color: Theme.tooltipText
             opacity: card.closeHovered ? 1.0 : 0.7
-            Behavior on opacity { NumberAnimation { duration: 60 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(60) } }  // §7.18 reduced motion
             font.pixelSize: 18
         }
     }

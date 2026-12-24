@@ -281,9 +281,11 @@ Item {
         RotationAnimator on rotation {
             from: 0
             to: 360
-            duration: 1100
+            duration: Theme.dur(1100)   // §7.18 reduced motion
             loops: Animation.Infinite
-            running: busy.visible
+            // Factor 0 disables animation entirely (§7.18): keep the dot ring
+            // static instead of looping a zero-duration animator forever.
+            running: busy.visible && Theme.animationFactor > 0
         }
     }
 

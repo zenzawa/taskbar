@@ -222,7 +222,7 @@ PanelWindow {
         property: "opacity"
         from: 0
         to: 1
-        duration: 40
+        duration: Theme.dur(40)   // §7.18 reduced motion: scaled by AnimationDurationFactor
         easing.type: Easing.OutQuad
     }
 
@@ -275,7 +275,7 @@ PanelWindow {
         // Fades in with the same 40ms curve when the submenu opens.
         opacity: controller.submenuOpen ? 1 : 0
         Behavior on opacity {
-            NumberAnimation { duration: 40; easing.type: Easing.OutQuad }
+            NumberAnimation { duration: Theme.dur(40); easing.type: Easing.OutQuad }
         }
         x: {
             const rightEdge = menuRoot.x + menuRoot.width + menuWin.gap
