@@ -165,8 +165,9 @@ Item {
         // 2026-12-22): icon only, straight on the desktop.
         visible: !tile.isLauncher
     }
-    // Per-side window-tile borders (user request 2026-12-24): left 3px
-    // #4c23c9, top 1px #4c23c9, bottom 3px #ffeeff, right 3px #ffeeff.
+    // Per-side window-tile borders (user request 2026-12-24; top raised to
+    // 2px same evening): left 3px #4c23c9, top 2px #4c23c9, bottom 3px
+    // #ffeeff, right 3px #ffeeff.
     // Qt Rectangle borders are uniform (one width + colour), so the edges are
     // drawn as explicit strips; left/right come last and own their corners.
     // Hidden on pinned launcher tiles. (The uniform-outline config key
@@ -174,8 +175,8 @@ Item {
     Item {
         anchors.fill: parent
         visible: !tile.isLauncher
-        Rectangle {   // top: 1px #4c23c9
-            x: 0; y: 0; width: parent.width; height: 1
+        Rectangle {   // top: 2px #4c23c9
+            x: 0; y: 0; width: parent.width; height: 2
             color: "#4c23c9"
         }
         Rectangle {   // bottom: 3px #ffeeff
