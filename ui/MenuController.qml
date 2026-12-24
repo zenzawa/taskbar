@@ -276,7 +276,7 @@ QtObject {
             const url = Actions.launcherUrlFor(m)
             if (url !== "") {
                 if (isLauncher) {
-                    secC.push(mkItem("Unpin from Task Manager", "window-unpin",
+                    secC.push(mkItem("Unpin from Taskbar", "window-unpin",
                                      "unpin"))
                     // §7.17 Show launcher on ▸ for pinned launchers (all our
                     // launcher rows are pins). Stock gates the activity variant
@@ -286,10 +286,10 @@ QtObject {
                         secC.push(mkItem("Show launcher on", "activities", "",
                                          { submenu: true, submenuKind: "launcherActivity" }))
                 } else if (PinStore.contains(url)) {
-                    secC.push(mkItem("Unpin from Task Manager", "window-unpin",
+                    secC.push(mkItem("Unpin from Taskbar", "window-unpin",
                                      "unpin"))
                 } else {
-                    secC.push(mkItem("Pin to Task Manager", "window-pin", "pin"))
+                    secC.push(mkItem("Pin to Taskbar", "window-pin", "pin"))
                 }
             }
         }

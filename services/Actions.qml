@@ -244,7 +244,7 @@ Singleton {
 
     // --- Pin / unpin (Phase 3; spec §7.5, FR-3) ---
     // Stopgap trigger: right-click toggles the pin state of the tile's app.
-    // The full context menu (Pin to Task Manager / Unpin + window actions)
+    // The full context menu (Pin to Taskbar / Unpin + window actions)
     // arrives in Phase 6; this makes pinning testable now so PinStore can be
     // verified to persist across restarts.
     function togglePin(rowIndex, taskModel) {

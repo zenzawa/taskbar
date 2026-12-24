@@ -4,6 +4,20 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~23:48 (menu labels: Task Manager → Taskbar)
+
+> Newest section; supersedes the sections below where they conflict.
+
+The user flagged that the pin/unpin menu labels read "Task Manager": the
+strings were inherited verbatim from stock Plasma's TaskManager during parity
+work, but this shell is a standalone taskbar. Replaced every user-facing
+occurrence in `ui/MenuController.qml` — "Pin to Taskbar", "Unpin from
+Taskbar" (×2) — plus one comment in `services/Actions.qml`. Left untouched on
+purpose: historical records (the stock-output quote above and the archive
+logs), which document upstream behaviour rather than our naming. Verified
+headlessly via IPC `probeMenu`: row 1 → "Unpin from Taskbar". Bar restarted:
+clean boot, 0 errors.
+
 ## Update — 2026-12-24 ~23:38 (active-tile border inversion)
 
 > Newest section; supersedes the sections below where they conflict.
