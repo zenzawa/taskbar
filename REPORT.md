@@ -4,6 +4,29 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-24 ~13:21 (session paused by user request — handoff state)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User closed the session and asked to pause everything. State at pause time:
+
+- **All Phase 8g code + docs are committed.** Working tree clean except untracked `ned/` (leave alone).
+  Commits newest-first: `2d242b9` rebuild-stable path sweep · `a178233` stable-path docs ·
+  `85b584a` popup focus-gate fix · `503c016` 8g report/README · `2f0765a` popup keyboard nav ·
+  `0638977` menu keyboard nav · `2e07e31` bar focus mode · `c6171ab` AT exposure · `2dcbc05` reduced motion.
+- **Dev bar instance stopped** (killed its PID as cleanup). Restart:
+  `cd /home/zenzawa/Documents/clankers/workspaces/taskbar && bash run.sh`
+  Health check: log shows `IPC target .* ready`, then 0 ERROR / 0 binding loops / ReferenceErrors.
+- **Goal `goal-e8562e2c-eff0-49b8-aa87-9738cb540335` is paused** (revision 20). On the user's return:
+  resume it, then walk the 8g check-list. **Do NOT complete Phase 8 until the reduced-scope 8g is
+  user-signed-off.** Scope reminders: 8f was removed per explicit user request — do not re-add;
+  touch/stylus (§7.19) is explicitly excluded from 8g.
+- **Pending on the user:** bind the KDE custom shortcut to
+  `/run/current-system/sw/bin/quickshell -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar focus`,
+  then test bar/menu/popup keyboard nav, approve (or change) the accent-colour focus ring, run the Orca
+  check, optionally set `AnimationDurationFactor=0` in kdeglobals. Full details in the ~13:05 section below.
+- No background jobs or stray processes remain; `/tmp/qs-*.log` dev logs left in place (ephemeral).
+
 ## Update — 2026-12-24 ~13:05 (Phase 8g keyboard + accessibility, reduced scope; commits `2dcbc05`, `c6171ab`, `2e07e31`, `0638977`, `2f0765a`)
 
 > Newest section; supersedes the sections below where they conflict.
