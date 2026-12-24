@@ -19,6 +19,24 @@ Item {
     property real progress: 0
     property bool progressVisible: false
 
+    // §7.18: the badge is an accessible button in its own right (spec lists
+    // badges among role/name/description/press-action exposures). Pressing
+    // it activates the owning tile — same effect as clicking the tile.
+    signal activateRequested()
+
+    Accessible.role: Accessible.Button
+    Accessible.name: {
+        if (pill.visible) return root.count > 99 ? "99+" : String(root.count)
+        if (progressBar.visible || ring.visible)
+            return Math.round(root.progress * 100) + "%"
+        return ""
+    }
+    Accessible.description: pill.visible ? "notification badge"
+        : (progressBar.visible || ring.visible ? "progress" : "")
+    // Keep the badge out of the AT tree entirely when nothing is showing.
+    Accessible.ignored: !(pill.visible || progressBar.visible || ring.visible)
+    Accessible.onPressAction: root.activateRequested()
+
     // Centre of the count disc; TaskTile owns the icon geometry and passes
     // the mirrored anchor in (FR-23 handled at the use site).
     property real badgeCenterX: parent.width - 10
@@ -33,6 +51,7 @@ Item {
     // Declared before the disc so the disc stays untinted. Hidden in
     // icons-only mode, where the ring below takes over.
     Rectangle {
+        id: progressBar
         readonly property real p: Math.min(1, Math.max(0, root.progress))
         visible: root.progressVisible && Config.showProgress
                    && !Config.iconsOnlyMode && p > 0

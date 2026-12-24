@@ -358,6 +358,34 @@ PanelWindow {
         readonly property real labelX: menuWin.rowPad
             + (isSep || dd.icon === "" ? 0 : menuWin.iconSize + 8)
 
+        // §7.18: the press action is the row click path (shared with
+        // rowMouse so AT and pointer never diverge). The enabled guard
+        // mirrors what MouseArea's `enabled` blocks for mouse clicks.
+        function triggerRow() {
+            if (!rowEnabled) return
+            const d = dd
+            if (d.submenu) {
+                // §7.17: each submenu parent carries its kind ("desktop",
+                // "activity", "launcherActivity", "more").
+                controller.toggleSubmenu(d.submenuKind || "desktop")
+                return
+            }
+            Actions.menuAction(d.actionId, d.payload, controller.tile)
+            controller.close()
+        }
+
+        Accessible.ignored: isSep
+        Accessible.role: Accessible.MenuItem
+        Accessible.name: isSep ? "" : dd.text
+        Accessible.checkable: !isSep && !!dd.checkable
+        Accessible.checked: !isSep && !!dd.checked
+        // QML accessibility has no "enabled" state channel; convey disabled
+        // rows through the description instead.
+        Accessible.description: isSep ? ""
+            : (!rowEnabled ? "currently unavailable"
+               : (dd.submenu ? "opens submenu" : ""))
+        Accessible.onPressAction: triggerRow()
+
         implicitWidth: isSep ? 0
             : (labelX + label.implicitWidth
                + (markText !== "" ? mark.implicitWidth + 12 : 0)
@@ -434,17 +462,7 @@ PanelWindow {
             anchors.fill: parent
             enabled: parent.rowEnabled
             hoverEnabled: true
-            onClicked: {
-                const d = parent.dd
-                if (d.submenu) {
-                    // §7.17: each submenu parent carries its kind ("desktop",
-                    // "activity", "launcherActivity", "more").
-                    controller.toggleSubmenu(d.submenuKind || "desktop")
-                    return
-                }
-                Actions.menuAction(d.actionId, d.payload, controller.tile)
-                controller.close()
-            }
+            onClicked: parent.triggerRow()
             onEntered: {
                 if (parent.inSubmenu) {
                     controller.submenuHideTimer.stop()

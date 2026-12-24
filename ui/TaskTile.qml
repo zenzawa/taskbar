@@ -326,6 +326,8 @@ Item {
             ? icon.x + Math.round(Config.iconSize * 0.15)
             : icon.x + Config.iconSize - Math.round(Config.iconSize * 0.15)
         badgeCenterY: icon.y + Math.round(Config.iconSize * 0.2)
+        // §7.18: pressing the accessible badge activates the owning tile.
+        onActivateRequested: tile.pressActivate()
     }
 
     // Phase 8e (spec §7.15, FR-13): speaker/mute glyph state for this tile's
@@ -335,6 +337,44 @@ Item {
     // tiles have no streams to show.
     readonly property var audioState: (Config.showAudioIndicator && !tile.isLauncher)
         ? AudioService.stateFor(model.AppId, model.AppPid, tile.appName) : null
+
+    // --- Accessibility (spec §7.18) ---
+    // Name follows the spec formula: app name, window count and state
+    // ("Firefox, 3 windows, playing audio, needs attention"). The window
+    // caption and lifecycle state go into the description channel, which
+    // screen readers announce after the name.
+    readonly property string a11yName: {
+        const parts = [tile.appName !== "" ? tile.appName : tile.displayText]
+        if (tile.windowCount > 1) parts.push(tile.windowCount + " windows")
+        if (tile.audioState === "playing") parts.push("playing audio")
+        else if (tile.audioState === "muted") parts.push("audio muted")
+        if (tile.demandsAttention) parts.push("needs attention")
+        return parts.join(", ")
+    }
+    readonly property string a11yDescription: {
+        const parts = []
+        if (tile.isLauncher) parts.push("pinned launcher")
+        else if (tile.isStartup) parts.push("starting")
+        else {
+            if (tile.windowTitle !== "" && tile.windowTitle !== tile.appName)
+                parts.push(tile.windowTitle)
+            if (tile.isActive) parts.push("active window")
+            if (tile.isMinimized) parts.push("minimized")
+        }
+        return parts.join(", ")
+    }
+
+    // Press action = exactly the left-click path (§7.18: same effect as a
+    // mouse click). Shared with leftTap so AT and pointer never diverge.
+    function pressActivate() {
+        Actions.leftClick(index, model,
+                          tile.taskbar ? tile.taskbar.tasksModel : undefined, tile)
+    }
+
+    Accessible.role: Accessible.Button
+    Accessible.name: tile.a11yName
+    Accessible.description: tile.a11yDescription
+    Accessible.onPressAction: tile.pressActivate()
 
     // Phase 8e glyph chrome (TaskBadge below occupies the top-trailing corner;
     // this sits bottom-trailing, mirrored per FR-23 for RTL). Child tap
@@ -381,8 +421,7 @@ Item {
         acceptedButtons: Qt.LeftButton
         // Phase 8b: `tile` lets the group-action dispatch anchor preview /
         // textList popups (cycle + presentWindows need only the model).
-        onTapped: Actions.leftClick(index, model,
-                                    tile.taskbar ? tile.taskbar.tasksModel : undefined, tile)
+        onTapped: tile.pressActivate()
     }
     TapHandler {
         acceptedButtons: Qt.MiddleButton

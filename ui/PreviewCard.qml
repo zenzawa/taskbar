@@ -219,9 +219,7 @@ Item {
                 return
             }
             if (mouse.button === Qt.LeftButton) {
-                TaskService.activate(card.windowIndex())
-                controller.hide()
-                Log.log("preview", "activate window " + card.winIndex)
+                card.activateAndClose()
             } else if (mouse.button === Qt.MiddleButton) {
                 TaskService.close(card.windowIndex())
                 Log.log("preview", "middle-click close window " + card.winIndex)
@@ -255,4 +253,28 @@ Item {
             && y >= closeButton.y - 3
             && y <= closeButton.y + closeButton.height + 3
     }
+
+    // --- Accessibility (spec §7.18) ---
+    // Pressing the card = the left-click path (activate the window and
+    // close the popup). Middle-click close has no AT analogue; the popup's
+    // Delete key (§7.18) covers closing via keyboard/AT.
+    function activateAndClose() {
+        TaskService.activate(card.windowIndex())
+        controller.hide()
+        Log.log("preview", "activate window " + card.winIndex)
+    }
+
+    Accessible.role: Accessible.Button
+    Accessible.name: card.cardTitle !== "" ? card.cardTitle
+                   : (card.tile !== null ? card.tile.appName : "")
+    Accessible.description: {
+        const parts = []
+        if (card.tile !== null) {
+            if (card.cardTitle !== "" && card.cardTitle !== card.tile.appName)
+                parts.push("window of " + card.tile.appName)
+            if (card.tile.isMinimized) parts.push("minimized")
+        }
+        return parts.join(", ")
+    }
+    Accessible.onPressAction: card.activateAndClose()
 }

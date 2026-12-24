@@ -22,6 +22,11 @@ fi
 
 export QT_QPA_PLATFORMTHEME=kde
 
+# Spec §7.18: force the Qt accessibility bridge on so Orca (or any AT) sees
+# the bar's Accessible tree immediately, without waiting for an AT to
+# register first. Harmless when no assistive tool is running.
+export QT_ACCESSIBILITY=1
+
 if command -v qs >/dev/null 2>&1; then
     QS_CMD=(qs)
 else
