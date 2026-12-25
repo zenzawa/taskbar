@@ -499,6 +499,14 @@ Item {
                 color: "#4c23c9"
             }
         }
+        // Hover feedback (user request 2026-12-25): the same subtle dark wash
+        // window tiles use on hover (TaskTile parity, 0.05). It covers the
+        // bevel like the tile wash does; glyph and caption render above it.
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+            opacity: startHover.containsMouse ? 0.05 : 0
+        }
         Image {                                       // glyph, left-aligned like window tiles
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding
@@ -517,6 +525,15 @@ Item {
             color: "#040005"
             font.family: Theme.fontFamily
             font.pixelSize: 20
+        }
+        // Hover tracker only — acceptedButtons: NoButton keeps clicks passing
+        // through to the bar-level handlers, so this stays visual-only (no
+        // button functionality yet). Must stay the topmost child to receive hover.
+        MouseArea {
+            id: startHover
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
         }
     }
 

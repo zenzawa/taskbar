@@ -4,6 +4,25 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:58 (start button hover feedback)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Hover:** the start button's background now darkens subtly on hover — a
+  black wash at opacity **0.05**, exactly the window-tile hover language
+  (TaskTile parity). The wash covers the bevel like the tile wash does; glyph
+  and caption render above it. Instant (no fade), matching the tile wash.
+- **Mechanism:** a hover-only `MouseArea` (`hoverEnabled`, topmost child of
+  `startButtonBox`) drives `containsMouse`. `acceptedButtons: Qt.NoButton`
+  keeps clicks passing through to the bar-level handlers (sticky-preview
+  dismiss still works over the button) — still **no button functionality**.
+- **Tuning:** if 0.05 reads too subtle, raise the opacity; for a different
+  effect (e.g. lightening via `Qt.lighter(Config.windowTileColor, k)` or a
+  tinted wash) it's a one-line change on the wash Rectangle.
+- **Runtime:** bar restarted, clean boot (IPC ready 1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **21528**, managed job
+  `bash-7c2508ff1bf34445` — LEFT RUNNING. Stop with `kill 21528`.
+
 ## Update — 2026-12-25 ~18:52 (start label 20px; 2px vertical padding)
 
 > Newest section; supersedes the sections below where they conflict.
