@@ -109,10 +109,10 @@ Item {
     readonly property real startContentHeight:
         bar.tileCrossHeightView - 2 * (3 + startVerticalPad)
     readonly property int startIconWidth: Math.round(startContentHeight * startIconAspect)
-    // Gap between glyph and caption. User request 2026-12-25: widen by 20px,
-    // from 20 to 40 (it started as the shared Config.padding). Margins stay
-    // symmetric: left = right = Config.padding.
-    readonly property int startGlyphCaptionGap: 40
+    // Gap between glyph and caption. History 2026-12-25: shared padding → 20 →
+    // 40 (+20 request) → 30 (−10 request). Margins stay symmetric: left =
+    // right = Config.padding.
+    readonly property int startGlyphCaptionGap: 30
     readonly property real startButtonWidth:
         2 * Config.padding + startIconWidth + startGlyphCaptionGap
         + startLabel.implicitWidth

@@ -4,6 +4,19 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:03 (start glyph→caption gap reduced to 30px)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for −10px between glyph and caption — gap 40 → **30px**.
+  One-line edit of `startGlyphCaptionGap` (Taskbar.qml); history now 20 → 40 → 30,
+  all same evening. Button shrinks ~10px (~136 → ~126); row shift and head
+  separator follow via existing bindings. Everything else untouched; still
+  visual-only (clicks pass through).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **14963**, managed job
+  `bash-2592f75a3b5a4f57` — LEFT RUNNING. Stop with `kill 14963`.
+
 ## Update — 2026-12-25 ~19:02 (start glyph→caption gap widened to 40px)
 
 > Newest section; supersedes the sections below where they conflict.
