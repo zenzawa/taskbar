@@ -4,6 +4,21 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:04 (start button right padding +30px)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for +30px of right padding on the start button. New
+  `startRightPadExtra = 30` added to `startButtonWidth` on top of `Config.padding`
+  — right margin is now **36px** (6 + 30), left stays 6px, so margins are
+  asymmetric by request. Glyph and caption x positions are unaffected; the extra
+  width lands after the START caption, pushing it further from the right bevel.
+- **Knock-on:** button grows ~30px (~126 → ~156); row shift and head separator
+  follow via existing bindings. Everything else untouched; still visual-only.
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **15585**, managed job
+  `bash-8c24a4c38cfe4838` — LEFT RUNNING. Stop with `kill 15585`.
+
 ## Update — 2026-12-25 ~19:03 (start glyph→caption gap reduced to 30px)
 
 > Newest section; supersedes the sections below where they conflict.

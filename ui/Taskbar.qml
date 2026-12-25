@@ -110,12 +110,16 @@ Item {
         bar.tileCrossHeightView - 2 * (3 + startVerticalPad)
     readonly property int startIconWidth: Math.round(startContentHeight * startIconAspect)
     // Gap between glyph and caption. History 2026-12-25: shared padding → 20 →
-    // 40 (+20 request) → 30 (−10 request). Margins stay symmetric: left =
-    // right = Config.padding.
+    // 40 (+20 request) → 30 (−10 request).
     readonly property int startGlyphCaptionGap: 30
+    // Right-side padding on top of Config.padding (user request 2026-12-25:
+    // +30px). Margins are now asymmetric: left = Config.padding, right =
+    // Config.padding + startRightPadExtra. Glyph/caption x positions are
+    // unaffected — the extra width lands after the caption.
+    readonly property int startRightPadExtra: 30
     readonly property real startButtonWidth:
-        2 * Config.padding + startIconWidth + startGlyphCaptionGap
-        + startLabel.implicitWidth
+        2 * Config.padding + startRightPadExtra + startIconWidth
+        + startGlyphCaptionGap + startLabel.implicitWidth
     // Separator glyph ink width at band scale (same formula as the overlay and
     // refreshFill's inkW).
     readonly property real sepGlyphWidth: bar.tileCrossHeightView * 29.12 / 180
