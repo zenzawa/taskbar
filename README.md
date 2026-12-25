@@ -1,112 +1,260 @@
 # Quickshell KDE-Style Taskbar
 
 A KDE Plasma-style taskbar built with [Quickshell](https://quickshell.outfoxxed.me/)
-for KDE Plasma 6 on Wayland (NixOS). Spec: *Quickshell KDE-Style Taskbar Spec &
-Implementation Plan* v1.1 (521 lines).
+for KDE Plasma 6 on Wayland. Spec: *Quickshell KDE-Style Taskbar Spec &
+Implementation Plan* v1.1 (521 lines). Phases 0–9 are complete; per-change
+verifications live in [REPORT.md](REPORT.md) and the formal manual acceptance
+matrix is [TESTING.md](TESTING.md).
 
 ## Status
 
 | Phase | Status |
 | --- | --- |
-| 0 — Feasibility spike | **Done** (gates (a)–(e) passed; (b)/(d) as bypass-enabled diagnostics — see caveat below). Report: [archive/phase0-report.md](archive/phase0-report.md) |
-| 1 — Panel skeleton + theming | **Done — user-approved 2026-12-22** (bar visible on all monitors, exclusive zone verified, live config + live color-scheme reload verified by eye) |
-| 2–9 | Not started (gated on Phase 1 approval — now granted) |
+| 0 — Feasibility spike | **Done** (gates (a)–(e); (b)/(d) as bypass-enabled diagnostics — see Security caveat below). Report: [archive/phase0-report.md](archive/phase0-report.md) |
+| 1 — Panel skeleton + theming | **Done — user-approved 2026-12-22** |
+| 2 — Task list and tile rendering | **Done** |
+| 3 — Pinning | **Done** |
+| 4 — Hover preview + window closing | **Done** |
+| 5 — Virtual desktop / activity sync | **Done** |
+| 6 — Context menu + jump lists | **Done** |
+| 7 — Polish and stretch (IPC, pager, drag) | **Done** |
+| 8 — Feature parity 8a–8g | **Done** |
+| 9 — Packaging and docs | **Done** (`install.sh`, `doctor.sh`, this README, `TESTING.md`; install/doctor/uninstall verified live 2026-12-26) |
 
-Phase 1 exit criteria (spec §10), all verified:
+Per-phase exit verifications are recorded in REPORT.md. The §11 acceptance
+matrix has not yet been run as a formal pass — that is what TESTING.md is for.
 
-- Bar appears on every monitor (`Variants { model: Quickshell.screens }`, one
-  `PanelWindow` per screen).
-- Reserves space: `exclusiveZone: thickness`; maximized windows stop above the
-  bar (user-confirmed).
-- Colors/font follow the KDE color scheme live (`core/Theme.qml` watches
-  `~/.config/kdeglobals`; user confirmed a scheme switch updates the bar).
-- `config.json` is live-reloaded (`core/Config.qml` FileView watcher; verified
-  by changing `thickness` 48→64→48 while running, no restart).
-
-## Running (development)
+## Quick start
 
 ```sh
-./run.sh            # discovers KDE QML paths, sets QT_QPA_PLATFORMTHEME=kde,
-                    # runs the system `qs -p <this dir>`
+./install.sh    # one-time KWin authorisation (idempotent; re-run after nixos-rebuild)
+./doctor.sh     # prerequisite + authorisation pass/fail table (exit 1 on any FAIL)
+./run.sh        # dev runner: discovers KDE QML paths, sets env, runs `qs -p <dir>`
 ```
 
-Logs: `/run/user/<uid>/quickshell/by-id/<id>/log.qslog` (plain text) and
-`log.log` (detailed). Quickshell's file watcher (`watchFiles`, default on)
-full-reloads the shell when any `.qml` in this directory changes.
+Logs go to run.sh's stdout/stderr; Quickshell also writes
+`/run/user/<uid>/quickshell/by-id/<id>/log.qslog`. The file watcher
+(`watchFiles`, default on) full-reloads the shell when any `.qml` in this
+directory changes — that is the dev loop.
 
-Final deployment target (Phase 9): `~/.config/quickshell/kde-taskbar/` with an
-`install/install.sh` + `install/doctor.sh` (spec §4/§8/§9).
+## Prerequisites (spec §4)
 
-## Files
+- KDE Plasma 6 Wayland session with KWin as compositor (wlr-layer-shell support,
+  so `PanelWindow` + `exclusiveZone` works).
+- Quickshell linked against the **same Qt** as `plasma-workspace` (the NixOS
+  system package qualifies; mismatched or Flatpak builds fail to load the KDE
+  plugins).
+- QML modules `org.kde.taskmanager` (plasma-workspace) and `org.kde.pipewire`
+  (kpipewire). `run.sh` discovers them under `/run/current-system/sw/lib/qt-6/qml`
+  with a `/nix/store` scan fallback and exports `QML_IMPORT_PATH`; nothing needs
+  manual pinning.
+- `QT_QPA_PLATFORMTHEME=kde` in the bar's environment so Qt resolves the user's
+  KDE icon theme and fonts (run.sh sets it; doctor checks a running bar).
+- The stock Plasma panel should be removed or hidden (right-click desktop →
+  Edit Mode → Remove Panel) or you will have two bars. Keep `plasmashell`
+  running — it still owns the wallpaper and desktop.
 
+## KWin authorisation (spec §8 — the critical setup step)
+
+KWin restricts `org_kde_plasma_window_management` and the screencast interface
+to clients recognised by executable path, via the `X-KDE-Wayland-Interfaces`
+key of an installed `.desktop` file (plasmashell is authorised this way).
+Quickshell must be too, or the task list stays empty.
+
+`./install.sh` does this idempotently: resolves the binary, writes
+`~/.local/share/applications/org.quickshell.kde-taskbar.desktop`, runs
+`kbuildsycoca6`, prints next steps. Constraints it honours (learned from KDE's
+own fixes): `Exec=` must be an **absolute path** with **no `%u`/arguments**,
+otherwise KWin won't match the process. On NixOS it writes the rebuild-stable
+`/run/current-system/sw/bin/qs`; the running bar's `/proc/<pid>/exe` resolves
+through the wrapper into the same store closure, which `doctor.sh` confirms and
+re-flags if a system update invalidates it (then just re-run install.sh).
+
+Verification after install + bar restart: `./doctor.sh` passes the authorisation
+rows, window tiles appear, and the journal shows no "PlasmaWindowManagement
+protocol hasn't activated in time". If still denied, log out/in once so KWin
+reloads its index. The same startup-only registration caveat applies to new
+command-shortcut `.desktop` files (see below).
+
+**Security implications (explicit, spec §8):** this authorises *every*
+Quickshell process run from that binary to list windows and screencast them.
+Acceptable for a personal setup; optional hardening is a dedicated copy of the
+binary used only by this config (refresh it on package updates) and authorising
+that copy instead.
+
+## Meta / start-menu shortcut (optional)
+
+The bar exposes `qs -p <dir> ipc call taskbar startMenu` over IPC. To bind the
+Super key to open/close the start menu:
+
+1. Write `~/.local/share/applications/taskbar-start-menu.desktop`:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Taskbar Start Menu
+Comment=Open or close the taskbar start menu (Meta key)
+Exec=/run/current-system/sw/bin/qs -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar startMenu
+NoDisplay=true
+X-KDE-GlobalAccel-CommandShortcut=true
 ```
-shell.qml                  # ShellRoot + per-screen PanelWindow (Phase 1 bar)
-config.json                # user config — full spec §7.9 schema, live-reloaded
-core/Config.qml            # Singleton: FileView+JsonAdapter over config.json
-core/Theme.qml             # Singleton: kdeglobals parser (colors/font/scheme), watched
-core/Log.qml               # Singleton: tagged console logging helper
-core/LayoutEngine.js       # Pure layout math (tile widths, stripes, overflow)
-services/TaskService.qml   # Singleton: shared + per-screen TasksModel, KWin action funnel
-services/Actions.qml       # Click/wheel/menu/drop action implementations (stock parity)
-services/DesktopService.qml# Singleton: virtual-desktop state + switching (KWinBridge)
-services/KWinBridge.qml    # Singleton: busctl D-Bus calls to KWin (+ highlight/pager probes)
-services/PinStore.qml      # Singleton: pinned-launcher order persistence
-services/AppInfo.qml       # Singleton: app name/icon resolution
-services/IpcService.qml    # Singleton: IPC surface (target "taskbar", Phase 7)
-services/AudioService.qml  # Singleton: PipeWire stream-node volume/mute tracking (Phase 8e)
-services/MediaService.qml  # Singleton: MPRIS player discovery + per-app matching (Phase 8e)
-services/BadgeService.qml  # Singleton: urgent hint watcher → badge state (Phase 8d)
-ui/Taskbar.qml             # Per-screen task list + drag/drop + pager (Phase 7)
-ui/TaskTile.qml            # One task tile (icon/caption, indicator strip, geometry publish)
-ui/TaskBadge.qml           # Urgency/count badge overlay on a tile (Phase 8d)
-ui/PreviewController.qml   # Per-screen hover-preview state machine (+ peek wiring)
-ui/PreviewPopup.qml        # Preview popup layer-shell surface
-ui/PreviewCard.qml         # Live window thumbnail (PipeWire ScreencastingRequest)
-ui/AudioGlyph.qml          # Speaker glyph with volume arc on tiles (Phase 8e)
-ui/MediaCard.qml           # Now-playing card in the preview popup (Phase 8e)
-ui/MenuController.qml      # Per-screen context-menu state + snapshot
-ui/TaskContextMenu.qml     # Context-menu surface (stock-parity layout)
-ui/DesktopPager.qml        # Optional numbered desktop pager (Phase 7)
-ui/TaskIndicator.qml       # (dead code — superseded; see REPORT.md)
-tools/badge-emitter.c      # Synthetic urgent-hint test source (binary removed)
-tools/mpris-emitter.c      # Synthetic MPRIS test player (binary removed)
-run.sh                     # dev runner (QML path discovery + env)
-archive/phase0-spike.qml   # Phase 0 feasibility spike (historical)
-archive/phase0-report.md   # Phase 0 evidence/report rev. 5 (historical)
-REPORT.md                  # living status/handoff report
+
+2. Bind it, either way:
+   - **System Settings → Keyboard → Shortcut Keys** → add a command shortcut →
+     "Taskbar Start Menu" → press Meta. Live, no logout (the KCM calls
+     `setForeignShortcutKeys`). Recommended.
+   - Or via config: `kwriteconfig6 --file kglobalshortcutsrc --group services
+     --group taskbar-start-menu.desktop --key _launch "Meta,,Open or close the
+     taskbar start menu"`. Two gotchas, both verified live: the action key must
+     be **`_launch`** (any other name is silently ignored), and kglobalaccel
+     components register only at KWin startup — log out/in once after adding.
+3. Make sure bare Meta is free first (unbind plasmashell's/KRunner's Meta
+   accelerator in System Settings) so Super has exactly one owner.
+4. Verify: press Meta → the menu toggles. If silent, check
+   `busctl --user tree org.kde.KWin | grep taskbar` for the component.
+
+## Autostart
+
+Without autostart the bar dies at every logout (observed repeatedly during
+development). Two options:
+
+**A. `~/.config/autostart/taskbar.desktop`** — simplest; starts with the desktop
+session in the right order:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=KDE Taskbar (Quickshell)
+Exec=/home/zenzawa/Documents/clankers/workspaces/taskbar/run.sh
+Terminal=false
 ```
 
-Phase 9 adds `install/` + `docs/` per spec §9.
+**B. systemd user unit** — the spec suggests setting `QT_QPA_PLATFORMTHEME=kde`
+explicitly here (run.sh already exports it; the unit keeps it even if run.sh
+changes):
 
-## IPC (Phase 7)
+```ini
+# ~/.config/systemd/user/quickshell-taskbar.service
+[Unit]
+Description=Quickshell KDE-style taskbar
+After=plasma-plasmashell.service
+
+[Service]
+ExecStart=/home/zenzawa/Documents/clankers/workspaces/taskbar/run.sh
+Environment=QT_QPA_PLATFORMTHEME=kde
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+Then `systemctl --user daemon-reload && systemctl --user enable --now quickshell-taskbar.service`.
+
+## Uninstall
+
+```sh
+./install.sh --uninstall    # removes the authorising desktop file + kbuildsycoca6
+```
+
+Then stop the bar (`kill <pid>`, or disable/remove the autostart entry above),
+and optionally remove the Meta shortcut: delete
+`~/.local/share/applications/taskbar-start-menu.desktop` and the
+`[services][taskbar-start-menu.desktop]` group from `~/.config/kglobalshortcutsrc`.
+Pins and config live in this directory (`state.json`, `config.json`) — removing
+the directory removes them.
+
+## Configuration
+
+- `config.json` — user config, **live-reloaded** (edits apply without restart;
+  the shell never writes it back, so your edits are never clobbered). Schema is
+  spec §7.9; the shipped file lists every key with its default and is the
+  reference. Notable toggles: `thickness`, `displayMode`, `sortMode`,
+  `groupApplications`, `showOnlyCurrentDesktop/Activity/Screen`, `peekOnHover`,
+  `previewDelayMs`, `leftClickGroupAction`, `middleClickAction`, `wheelAction`,
+  `touchMode`, `keyboardFocus`, plus tile/bar colour overrides.
+- `state.json` — pinned launcher order (PinStore).
+
+## IPC
 
 The shell exposes an IPC surface via Quickshell's `IpcHandler`
 (`services/IpcService.qml`, target `taskbar`). Any local process can call:
 
 ```sh
-qs -p <this dir> ipc call taskbar activate 2      # activate row 2 (1-based)
-qs -p <this dir> ipc call taskbar cycle 1         # next task (<= 0: previous)
-qs -p <this dir> ipc call taskbar togglePreview   # toggle active-window preview
+qs -p <this dir> ipc call taskbar <method> [args...]
 ```
 
-- **Stable binary path**: `qs`/`quickshell` are system packages; use bare `qs`
-  when PATH is available, or the rebuild-stable symlink
-  `/run/current-system/sw/bin/quickshell` (retargeted on every rebuild) when it
-  isn't — e.g. inside KDE custom-shortcut commands. Never embed a hashed
-  `/nix/store/...-quickshell-*/bin/...` path in anything the user runs later;
-  it breaks on the next `nixos-rebuild`. (`run.sh` already resolves the system
-  `qs` via `command -v`.)
-- CLI arguments arrive as strings and are converted to the declared
-  parameter types (`activate(n: int)`, `cycle(dir: int)`).
-- With several quickshell instances running, `-p <shellDir>` selects this
-  one; `-i <substr>` / `--pid <pid>` also work.
-- Screen routing: `activate`/`cycle` operate on the shared model (row =
-  first screen's list row when `showOnlyCurrentScreen` is on);
-  `togglePreview` acts on the first screen. Unambiguous with one screen.
-- Recommended use: bind KDE custom shortcuts (System Settings → Keyboard →
-  Shortcuts → Add Command) to these calls. The taskbar deliberately does
-  NOT register global shortcuts from QML — keyboard ownership stays with
-  the desktop (spec §7.10).
+- **Tasks/preview:** `activate(n)`, `cycle(dir)`, `togglePreview()`
+- **Focus mode (§7.18):** `focus()`, `unfocus()` — enter/exit keyboard
+  navigation (←/→ move, Enter activate, Menu context menu, Esc/Tab exit)
+- **Start menu:** `startMenu()` (toggle), `openMenu(n)`, `closeMenu()`,
+  `probeMenu(n, kind)`
+- **Status queries:** `badgeStatus()`, `audioStatus()`, `mediaStatus()`,
+  `audioState(appId, appName)`, `iconResolve(name)`
+- **Audio/media control:** `audioMute(appId)`, `mediaFor(appId, appName)`,
+  `mediaControl(appId, action)`
+
+Notes:
+
+- **Stable binary path:** use bare `qs` when PATH is available, or the
+  rebuild-stable symlink `/run/current-system/sw/bin/qs` when it isn't — e.g.
+  inside KDE command-shortcut Exec lines. Never embed a hashed
+  `/nix/store/...` path in anything the user runs later; it breaks on the next
+  `nixos-rebuild`. (`install.sh` and the snippets above already use the stable path.)
+- CLI arguments arrive as strings and are converted to the declared parameter
+  types (`activate(n: int)`, …).
+- With several quickshell instances running, `-p <shellDir>` selects this one;
+  `-i <substr>` / `--pid <pid>` also work.
+- Screen routing: `activate`/`cycle` operate on the shared model (row = first
+  screen's list row when `showOnlyCurrentScreen` is on); other calls act on the
+  first screen. Unambiguous with one screen.
+- Recommended use: bind KDE custom shortcuts to these calls. The taskbar
+  deliberately does NOT register global shortcuts from QML — keyboard ownership
+  stays with the desktop (spec §7.10).
+
+## Files
+
+```
+shell.qml                  # ShellRoot + per-screen PanelWindow(s)
+config.json                # user config — spec §7.9 schema, live-reloaded
+state.json                 # pinned launchers (runtime)
+core/Config.qml            # Singleton: FileView+JsonAdapter over config.json
+core/Theme.qml             # Singleton: kdeglobals parser (colors/font/scheme), watched
+core/Log.qml               # Singleton: tagged console logging helper
+core/LayoutEngine.js       # Pure layout math (tile widths, stripes, overflow)
+services/TaskService.qml   # Shared + per-screen TasksModel, KWin action funnel
+services/Actions.qml       # Click/wheel/menu/drop action implementations (stock parity)
+services/DesktopService.qml# Virtual-desktop state + switching (KWinBridge)
+services/KWinBridge.qml    # busctl D-Bus calls to KWin (+ highlight/pager probes)
+services/PinStore.qml      # Pinned-launcher order persistence
+services/AppInfo.qml       # App name/icon resolution
+services/IpcService.qml    # IPC surface (target "taskbar")
+services/FocusService.qml  # Keyboard focus mode (§7.18), on-demand only
+services/AudioService.qml  # PipeWire stream-node volume/mute tracking (8e)
+services/MediaService.qml  # MPRIS player discovery + per-app matching (8e)
+services/BadgeService.qml  # Urgent-hint watcher → badge state (8d)
+ui/Taskbar.qml             # Per-screen task list, clock tile, drag/drop, pager host
+ui/TaskTile.qml            # One task tile (icon/caption, indicator strip)
+ui/TaskBadge.qml           # Urgency/count badge overlay on a tile (8d)
+ui/AudioGlyph.qml          # Speaker glyph with volume arc on tiles (8e)
+ui/PreviewController.qml   # Per-screen hover-preview state machine (+ peek wiring)
+ui/PreviewPopup.qml        # Preview popup layer-shell surface
+ui/PreviewCard.qml         # Live window thumbnail (PipeWire ScreencastingRequest)
+ui/MediaCard.qml           # Now-playing card in the preview popup (8e)
+ui/StartMenu.qml           # Start-menu surface (per screen, Super-key toggled)
+ui/MenuController.qml      # Per-screen context-menu state + snapshot
+ui/TaskContextMenu.qml     # Context-menu surface (stock-parity layout)
+ui/DesktopPager.qml        # Optional numbered desktop pager
+ui/TaskIndicator.qml       # (dead code — superseded; see REPORT.md)
+tools/badge-emitter.c      # Synthetic urgent-hint test source (binary removed)
+tools/mpris-emitter.c      # Synthetic MPRIS test player (binary removed)
+run.sh                     # dev runner (QML path discovery + env)
+install.sh                 # KWin authorisation setup (spec §8), idempotent
+doctor.sh                  # prerequisite/authorisation checker (spec §4+§8)
+TESTING.md                 # manual acceptance matrix (spec §11)
+archive/phase0-spike.qml   # Phase 0 feasibility spike (historical)
+archive/phase0-report.md   # Phase 0 evidence/report rev. 5 (historical)
+REPORT.md                  # living status/handoff report
+```
 
 ## Verified Quickshell 0.3.0 APIs and gotchas
 
@@ -163,11 +311,10 @@ Runtime-verified items marked ✓.
   exist only in event-bearing handlers via the arrow-parameter form
   (`onPositionChanged: (mouse) => ...`, see PreviewCard). ✓ (ReferenceError
   observed live during diagnosis).
-
 - **QML `Keys` attached type**: named handlers exist ONLY for arrows, Esc/Tab/Backtab, Return/Enter, Space,
   Menu, Delete and digit/letter keys — **Home, End, PageUp/Down and F1–F12 have no named handler**. Route
-  them through the generic `onPressed: (event) => {...}` checking `event.key` (plus `event.modifiers` for
-  e.g. Shift+F10); unlike named handlers the generic one does NOT auto-accept — set
+  them through the generic `onPressed: (event) => {...}` checking `event.key` (plus
+  `event.modifiers` for e.g. Shift+F10); unlike named handlers the generic one does NOT auto-accept — set
   `event.accepted = true` yourself. ✓ (Phase 8g bar navigation.)
 - **Layer-shell keyboard focus (KWin Plasma 6.6)**: `PanelWindow.focusable` maps to
   `WlrKeyboardFocus::OnDemand`; `aboveWindows` unset defaults to `WlrLayer.Top`. KWin auto-activates
@@ -192,25 +339,27 @@ Runtime-verified items marked ✓.
 - `PipeWireSourceItem`: never bind `visible: ready` (stream deadlock); never
   call `error()` before a stream exists (kpipewire 6.6.6 SIGSEGV).
 - `launcherCount` is unreliable; count rows with the `IsLauncher` role.
-- Screenshots **cannot capture Quickshell surfaces** on this host — visual
-  verification requires the user's eyes.
+- Screenshots: `spectacle -b -n -o /tmp/x.png` **does** capture the bar on this
+  host (verified 2026-12-26, IST-clock crop) — earlier notes claiming Quickshell
+  surfaces were uncapturable are superseded.
 - After a color-scheme switch, kdeglobals may lose the `ColorScheme=` name key
   (only `ColorSchemeHash` remains); Theme tolerates an empty scheme name —
   the parsed color values are the source of truth.
-- `kf.iconthemes: Icon theme "Breeze" not found` warnings appear when running
-  with `QT_QPA_PLATFORMTHEME=kde`; harmless for Phase 1 (no icons yet) but
-  must be resolved before Phase 2 tile icons (Breeze exists in
-  `/run/current-system/sw/share/icons`; search-path/index issue to diagnose).
+- The `kf.iconthemes: Icon theme "Breeze" not found` warning seen early on
+  resolved itself once icons shipped (Phase 2+); tile icons resolve correctly.
 
 ## Security caveat (open item, user action pending)
 
-The global KWin debug bypass `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` is still
-active in the running KWin (persistence mechanism unidentified; see
+The global KWin debug bypass `KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` is **still
+active** as of 2026-12-26 ~03:35 JST — checked live in the KWin wrapper's
+environment (and the bar inherits it); `doctor.sh` reports it as FAIL. Its
+persistence mechanism is still unidentified (see
 [archive/phase0-report.md](archive/phase0-report.md)). It disables KWin
-permission checks for **every** client and must not be left enabled. Phase 0
-criteria (b)/(d) were recorded as bypass-enabled diagnostics per the user's
-instruction; normal KWin authorization via
-`~/.local/share/applications/org.quickshell.desktop` remains unverified until
-the bypass is removed (by the user, via its unknown mechanism) and the spike
-is re-tested after a reboot. Per user direction, do not change or remove the
-bypass or the authorization files without explicit direction.
+permission checks for **every** client, so normal authorisation via the desktop
+files remains unverified until the bypass is removed (by the user) and the bar
+is re-tested after a relogin. Per user direction, do not change or remove the
+bypass or the authorisation files without explicit direction.
+
+Note: `install.sh` adds a second authorising file
+(`org.quickshell.kde-taskbar.desktop`) alongside the Phase-0-era
+`org.quickshell.desktop`; the duplicate is harmless — either may be removed.

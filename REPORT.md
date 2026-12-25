@@ -4,9 +4,65 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-26 ~03:27 (clock tile shows IST)
+## Update — 2026-12-26 ~03:45 (Phase 9: packaging and docs)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user asked to proceed with phase 9 (spec §10: `install.sh`,
+  `doctor.sh`, README, `TESTING.md`).
+- **Deliverables (all new or rewritten):**
+  - `install.sh` — idempotent KWin authorisation per spec §8: resolves the
+    quickshell binary, writes
+    `~/.local/share/applications/org.quickshell.kde-taskbar.desktop` with both
+    required interfaces, absolute `Exec=` with no `%u`/args (prefers the
+    rebuild-stable `/run/current-system/sw/bin/qs`; falls back to the resolved
+    store path elsewhere), runs `kbuildsycoca6`, prints next steps incl. the
+    security note and the KWin-startup shortcut-registration caveat.
+    `--uninstall` removes the file + refreshes sycoca.
+  - `doctor.sh` — pass/fail table over spec §4 + §8: session/KWin/kdeglobals;
+    binary + `org.kde.taskmanager`/`org.kde.pipewire` discovery (system profile
+    first, `/nix/store` scan fallback with the `-print -quit || true` lesson);
+    authorising desktop files (interfaces present, Exec absolute/no field
+    codes), Exec-vs-running-bar exe comparison (exact match PASS; same store
+    closure INFO — NixOS wrapper indirection; drift WARN → re-run install.sh);
+    sycoca freshness vs desktop files; running-bar env (`QT_QPA_PLATFORMTHEME`,
+    `QML_IMPORT_PATH`); **security check for `KWIN_WAYLAND_NO_PERMISSION_CHECKS`
+    in KWin/bar environ (FAIL when active)**; autostart info. Exit 1 on any FAIL.
+  - `TESTING.md` — the §11 manual matrix (core + feature-parity additions +
+    definition of done) as checkboxes, with host-specific how-to notes
+    (xterm test-window idiom, busctl desktop switching, spectacle capture works
+    for the bar, Meta cannot be synthesised, deny-case rows blocked while the
+    bypass is active) and a results table.
+  - `README.md` — rewritten: status table now 0–9 done; quick start; §4
+    prerequisites (NixOS-adapted); KWin authorisation + explicit security
+    implications + hardening option; Meta/start-menu shortcut recipe (GUI bind
+    recommended — live; kwriteconfig6 `_launch=Meta` route with both gotchas);
+    autostart options A (`~/.config/autostart`) and B (systemd user unit with
+    `QT_QPA_PLATFORMTHEME=kde`); uninstall; config notes; full IPC method list;
+    accurate file tree; kept the verified-API gotchas section; carry-forward
+    notes updated (spectacle capture now works; Breeze warning resolved).
+- **Verified manually:**
+  - `./doctor.sh` live → PASS=11 FAIL=1 WARN=0; the sole FAIL is the known
+    Phase-0 bypass (`KWIN_WAYLAND_NO_PERMISSION_CHECKS=1` still in the KWin
+    wrapper's environ — re-checked live this session), so authorisation remains
+    formally unverified until the user removes it. stderr clean (fixed a
+    redirect-ordering nit: non-dumpable KWin pids deny `/proc/<pid>/environ`).
+  - `./install.sh` run twice → written file byte-identical (idempotent);
+    legacy `org.quickshell.desktop` md5 unchanged; `--uninstall` removed the
+    file and a re-run restored it. Bar untouched throughout.
+  - Recorded facts: `_launch=Meta` survived the user's System Settings GUI
+    binding in kglobalshortcutsrc (lines 273–274); store `bin/qs`/`bin/quickshell`
+    are hardlinked wrappers and the bar's `/proc/<pid>/exe` resolves to
+    `.quickshell-wrapped` inside the same store closure — doctor treats that as
+    INFO, not drift.
+- **Not done (offered):** running the full TESTING.md matrix as a formal pass;
+  enabling autostart (snippets ready in README, user hasn't picked an option).
+- **Runtime:** quickshell PID **33788** (detached via setsid), log
+  `/tmp/qs-startbtn54.log`. Stop with `kill 33788`.
+
+## Update — 2026-12-26 ~03:27 (clock tile shows IST)
+
+> Supersedes the sections below where they conflict.
 
 - **Request:** user asked the clock tile to show Indian Standard Time even
   though the system runs in JST.
