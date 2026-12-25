@@ -598,11 +598,19 @@ Item {
     // button wears while its menu is open). Verticals are drawn last so they
     // own the corners, matching the start button's convention. Text updates
     // every second via a Timer; hh:mm keeps the tile width stable. Visual-only:
-    // no click behaviour requested.
+    // no click behaviour requested. Since 21:22 the tile also carries a
+    // 20×20 pixel-art watch icon left of the time, chosen by hour of day
+    // (user request): 06:00–16:00 noon sun, 16:00–20:00 evening sunset,
+    // 20:00–06:00 night moon.
+    readonly property int clockIconSize: 20          // source-native, 1:1 logical
+    readonly property url clockNoonUrl: Qt.resolvedUrl("../assets/icon_watch_noon.png")
+    readonly property url clockEveningUrl: Qt.resolvedUrl("../assets/icon_watch_evening.png")
+    readonly property url clockNightUrl: Qt.resolvedUrl("../assets/icon_watch_night.png")
     Item {
         id: clockBox
         visible: !bar.vertical
-        width: 2 * Config.padding + clockLabel.implicitWidth
+        width: 2 * Config.padding + clockIconSize + Config.padding
+            + clockLabel.implicitWidth
         height: bar.tileCrossHeightView              // same band as window tiles
         x: Config.rtl ? Config.barPadding
                       : parent.width - width - Config.barPadding
@@ -630,17 +638,41 @@ Item {
                 color: "#ffeeff"
             }
         }
+        Image {                                       // watch icon, left of time
+            id: clockIcon
+            anchors.verticalCenter: parent.verticalCenter
+            x: Config.padding
+            width: clockIconSize
+            height: clockIconSize
+            fillMode: Image.PreserveAspectFit
+            source: clockBox.iconUrlFor(new Date().getHours())
+        }
         Text {
             id: clockLabel
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            x: Config.padding + clockIconSize + Config.padding
             text: Qt.formatTime(new Date(), "hh:mm")
             color: Config.windowTileTextColor
             font.family: Theme.fontFamily
             font.pixelSize: 20
         }
+        // Hour → icon mapping (user spec): [6,16) noon, [16,20) evening,
+        // otherwise night. refreshWatch() feeds both the label and the icon
+        // from one clock read so they can never disagree.
+        function iconUrlFor(hour) {
+            return hour >= 6 && hour < 16 ? clockNoonUrl
+                 : hour >= 16 && hour < 20 ? clockEveningUrl
+                 : clockNightUrl
+        }
+        function refreshWatch() {
+            var now = new Date()
+            clockLabel.text = Qt.formatTime(now, "hh:mm")
+            clockIcon.source = iconUrlFor(now.getHours())
+        }
+        Component.onCompleted: refreshWatch()
         Timer {
             interval: 1000; running: true; repeat: true
-            onTriggered: clockLabel.text = Qt.formatTime(new Date(), "hh:mm")
+            onTriggered: clockBox.refreshWatch()
         }
     }
 

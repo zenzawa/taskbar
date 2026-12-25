@@ -4,9 +4,27 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:15 (clock tile at the trailing corner)
+## Update — 2026-12-25 ~21:24 (clock tile watch icons by time of day)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user supplied three 20×20 pixel-art watch icons and asked for one
+  left of the clock's time, chosen by hour: 06:00–16:00 noon sun, 16:00–20:00
+  evening sunset, 20:00–06:00 night moon. Assets copied into `assets/` as
+  `icon_watch_noon.png`, `icon_watch_evening.png`, `icon_watch_night.png`.
+  `clockBox` gained a 20×20 Image at `Config.padding` from the tile's left
+  edge; the text shifted right by icon + gap (`Config.padding`), and the tile
+  width grew by icon + gap. `iconUrlFor(hour)` implements the mapping
+  ([6,16) noon / [16,20) evening / else night); `refreshWatch()` feeds label
+  and icon from one clock read (1s Timer + initial call), so they can't
+  disagree. Verified on screen at 21:23 → moon showing.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **15616** (detached via setsid), log
+  `/tmp/qs-startbtn37.log`. Stop with `kill 15616`.
+
+## Update — 2026-12-25 ~21:15 (clock tile at the trailing corner)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for a time readout at the rightmost corner with
   window-tile UI and a pressed-style bevel (top/left 3px `#4c23c9`, bottom/right
