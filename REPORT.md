@@ -4,6 +4,49 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:46 (start button opens pixel-art menu)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Feature:** the start button's first real behaviour — clicking it opens a
+  start menu styled after the user's pixel-art reference; clicking it again,
+  clicking anywhere else, clicking an item, or Esc closes it. New
+  `ui/StartMenu.qml` + `assets/start_menu.png` (user-supplied 216×204
+  background art) + wiring in Taskbar.qml / shell.qml.
+- **Surface skeleton:** mirrors TaskContextMenu — one full-screen layer-shell
+  PanelWindow per screen, permanently mapped (no Wayland mapping wait), input
+  gated by `mask` (closed = Subtract region → clicks pass through; open = whole
+  surface takes input → any click dismisses, including on the start button, so
+  the toggle works through the shield), `focusable: open` + a keyCatcher Item
+  for Esc.
+- **Visuals:** background is start_menu.png stretched to the menu rect (flat
+  lavender canvas + left gradient strip); six rows — New Game / Load Game / My
+  Pictures / Control Panel / Restart / Shut Down — in Theme.fontFamily (resolves
+  to **Zpix**, a pixel font, matching the reference's lettering) at 20px.
+  Palette sampled from the reference webp: row text `#4d29a8`, separators
+  `#8062c7` (2px), hovered row inverted to `#4e23cd` with white text and a
+  near-black border `#180732`. Geometry: menu 264×286, rows 44px, rows start at
+  x=22 (right of the strip), 6px frame top/bottom. All named properties in
+  StartMenu.qml for tuning (`menuWidth`, `rowHeight`, `itemFontPixelSize`,
+  palette colours, `verticalNudge`).
+- **Position:** left-aligned to the button's leading edge (`Config.barPadding`,
+  RTL-mirrored), above the bar on the bottom edge using the same margin maths as
+  PreviewPopup with `verticalNudge: 45` (same empirical root cause as the
+  preview/context nudges — Open 1; set to 0 if it floats too high, raise if it
+  still overlaps the bar).
+- **Items are visual-only for now:** clicking one closes the menu and emits
+  `itemClicked(label)` (shell currently just closes) — real actions (Restart /
+  Shut Down via logind etc.) not wired yet; suggested next step.
+- **Button wiring:** `startHover` MouseArea changed from hover-only
+  (`acceptedButtons: Qt.NoButton`, clicks passed through) to
+  `Qt.LeftButton` + `onClicked` toggling new `Taskbar.startMenuOpen`;
+  shell.qml instantiates StartMenu with `screen`/`open`/`onItemClicked`/
+  `onDismissed`.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops / 0 warnings beyond the benign QSettings line), quickshell PID
+  **28316** — launched detached via setsid this round (not a DSH-managed job),
+  log `/tmp/qs-startbtn17.log`. Stop with `kill 28316`.
+
 ## Update — 2026-12-25 ~19:17 (icon→text gap reduced by 15px)
 
 > Newest section; supersedes the sections below where they conflict.

@@ -138,6 +138,11 @@ Item {
         : bar.startButtonWidth + (bar.startSeparatorVisible
             ? bar.startSepRegionWidth : Config.spacing)
 
+    // Start-menu open state (user request 2026-12-25): toggled by the button's
+    // click handler below; the shell-level StartMenu surface reads it and
+    // reports item clicks / dismissals back (shell.qml).
+    property bool startMenuOpen: false
+
     // Tile cross-axis size: horizontal bars render tiles at tileHeightPercent
     // of the thickness (user request 2026-12-24); vertical bars keep full
     // thickness. The ListView is shrunk and centred to this band so the
@@ -534,14 +539,17 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: 20
         }
-        // Hover tracker only — acceptedButtons: NoButton keeps clicks passing
-        // through to the bar-level handlers, so this stays visual-only (no
-        // button functionality yet). Must stay the topmost child to receive hover.
+        // Hover + click (user request 2026-12-25): was a hover-only tracker with
+        // acceptedButtons: NoButton (clicks passed through to the bar-level
+        // handlers); the button now consumes left clicks and toggles the
+        // StartMenu surface (shell.qml). Must stay the topmost child to receive
+        // hover.
         MouseArea {
             id: startHover
             anchors.fill: parent
             hoverEnabled: true
-            acceptedButtons: Qt.NoButton
+            acceptedButtons: Qt.LeftButton
+            onClicked: bar.startMenuOpen = !bar.startMenuOpen
         }
     }
 

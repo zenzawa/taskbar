@@ -1,0 +1,180 @@
+import QtQuick
+import Quickshell
+import qs.core
+
+// Start-menu surface (user request 2026-12-25): opens when the start button is
+// clicked. Same skeleton as TaskContextMenu — one full-screen layer-shell
+// PanelWindow per screen, permanently mapped, pointer input gated by mask
+// (closed = a Subtract region so clicks pass straight through; open = the whole
+// surface takes input, so any click — including on the start button itself —
+// dismisses), keyboard focus only while open (Esc via a keyCatcher). The menu
+// rect is drawn inside this one surface at computed coordinates.
+//
+// Visual: the user's pixel-art reference — the background is
+// assets/start_menu.png (flat lavender canvas with the left gradient strip,
+// stretched to the menu rect); six rows divided by violet separators; the
+// hovered row inverts to the deep-violet highlight with white text and a
+// near-black border. Palette sampled from the reference image (lossy webp —
+// exact to roughly ±3 per channel). Items are visual-only for now: clicking one
+// closes the menu and reports itemClicked(label) so real actions can be wired
+// later (Restart / Shut Down etc.).
+PanelWindow {
+    id: menuWin
+
+    required property bool open
+    signal itemClicked(string label)
+    signal dismissed()
+
+    readonly property int gap: 4
+    // Empirical upward shift on the bottom edge so the menu clears the bar —
+    // same root cause as the preview popup's 45px and the context menu's 50px
+    // nudge (REPORT.md Open 1). Tunable: set to 0 if the menu floats too high,
+    // raise it if it still overlaps the bar.
+    readonly property int verticalNudge: 45
+
+    // Geometry — proportioned to the reference (near-square menu, chunky rows).
+    readonly property int menuWidth: 264
+    readonly property int rowHeight: 44
+    readonly property int separatorHeight: 2
+    readonly property int edgePad: 6       // background frame above/below rows
+    readonly property int stripRight: 22   // rows start right of the gradient strip
+    readonly property int rightPad: 4
+    readonly property int itemFontPixelSize: 20   // matches the START caption
+    readonly property var items: ["New Game", "Load Game", "My Pictures",
+                                  "Control Panel", "Restart", "Shut Down"]
+    readonly property int menuHeight: edgePad * 2 + items.length * rowHeight
+        + (items.length - 1) * separatorHeight
+
+    // Palette sampled from the reference image.
+    readonly property color rowTextColor: "#4d29a8"
+    readonly property color highlightColor: "#4e23cd"
+    readonly property color highlightBorderColor: "#180732"
+    readonly property color separatorColor: "#8062c7"
+
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusiveZone: -1
+    exclusionMode: ExclusionMode.Ignore
+    aboveWindows: true
+    // Only take keyboard focus while open so Esc works without stealing focus
+    // from apps when closed (TaskContextMenu parity).
+    focusable: open
+    color: "transparent"
+    // Permanently mapped so opening doesn't wait on Wayland surface mapping
+    // (TaskContextMenu diagnosis, 2026-12-23); input is gated by the mask.
+    visible: true
+
+    // Closed: subtract the full surface rect so clicks pass straight through.
+    // Open: null mask = the full surface receives input (outside-click dismiss).
+    mask: open ? null : emptyMask
+
+    Region {
+        id: emptyMask
+        intersection: Intersection.Subtract
+        x: 0
+        y: 0
+        width: screen.width
+        height: screen.height
+    }
+
+    // Keyboard: Esc closes (keyCatcher takes focus so key events reach it,
+    // TaskContextMenu parity).
+    Item {
+        id: keyCatcher
+        anchors.fill: parent
+        focus: true
+        Keys.onEscapePressed: menuWin.dismissed()
+    }
+
+    // Full-screen input shield: clicks that miss the menu close it. While open
+    // this also covers the bar, so clicking the start button again dismisses —
+    // the toggle works through the shield.
+    MouseArea {
+        id: shield
+        anchors.fill: parent
+        enabled: open
+        onClicked: menuWin.dismissed()
+    }
+
+    // Menu rect position: aligned to the start button's leading edge, above
+    // (bottom edge) / below (top edge) the bar, clamped like TaskContextMenu.
+    readonly property real menuX: Config.rtl
+        ? Math.max(gap, screen.width - gap - menuWidth - Config.barPadding)
+        : Config.barPadding
+    readonly property real menuY: Config.edge === "bottom"
+        ? Math.max(gap, screen.height - Config.thickness - gap - menuHeight
+                   - verticalNudge)
+        : Config.edge === "top"
+            ? Config.thickness + gap
+            : edgePad
+
+    Item {
+        id: menuRoot
+        visible: menuWin.open
+        x: menuWin.menuX
+        y: menuWin.menuY
+        width: menuWin.menuWidth
+        height: menuWin.menuHeight
+
+        // Background art stretched to the menu rect (flat canvas + left strip).
+        Image {
+            anchors.fill: parent
+            source: Qt.resolvedUrl("../assets/start_menu.png")
+            fillMode: Image.Stretch
+        }
+
+        Column {
+            x: menuWin.stripRight
+            y: menuWin.edgePad
+            width: parent.width - menuWin.stripRight - menuWin.rightPad
+
+            Repeater {
+                model: menuWin.items
+                delegate: Item {
+                    // Readonly (not required) so Repeater still injects index /
+                    // modelData — the PreviewCard wrapper-delegate pattern.
+                    readonly property bool isLast:
+                        index === menuWin.items.length - 1
+                    width: parent.width
+                    height: isLast ? menuWin.rowHeight
+                                   : menuWin.rowHeight + menuWin.separatorHeight
+
+                    Item {
+                        id: band
+                        anchors.top: parent.top
+                        width: parent.width
+                        height: menuWin.rowHeight
+
+                        Rectangle {   // hover highlight (mockup: inverted row)
+                            anchors.fill: parent
+                            visible: rowHover.containsMouse
+                            color: menuWin.highlightColor
+                            border.color: menuWin.highlightBorderColor
+                            border.width: 2
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData
+                            color: rowHover.containsMouse ? "white"
+                                                           : menuWin.rowTextColor
+                            font.family: Theme.fontFamily
+                            font.pixelSize: menuWin.itemFontPixelSize
+                        }
+                        MouseArea {
+                            id: rowHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: menuWin.itemClicked(modelData)
+                        }
+                    }
+                    Rectangle {   // separator below the row (none after the last)
+                        anchors.top: band.bottom
+                        width: parent.width
+                        height: menuWin.separatorHeight
+                        visible: !isLast
+                        color: menuWin.separatorColor
+                    }
+                }
+            }
+        }
+    }
+}

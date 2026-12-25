@@ -133,6 +133,16 @@ ShellRoot {
             TaskContextMenu {
                 controller: screenMenu
             }
+            // Start menu (user request 2026-12-25): pixel-art surface opened by
+            // the start button's click — state lives on the Taskbar; item clicks
+            // and dismissals close it here. Items are visual-only for now
+            // (itemClicked carries the label for future actions).
+            StartMenu {
+                screen: modelData
+                open: taskbarRoot.startMenuOpen
+                onItemClicked: taskbarRoot.startMenuOpen = false
+                onDismissed: taskbarRoot.startMenuOpen = false
+            }
         }
     }
 
