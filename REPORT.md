@@ -4,6 +4,17 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:05 (sidebar label lifted 5px off the bottom)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked the sidebar text to start 5px from the bottom →
+  `sideLabelBottomPad` 0 → **5** (history this evening: flush → bottom-anchored →
+  +5). One-property change in StartMenu.qml; nothing else touched.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **34349** (detached via setsid), log
+  `/tmp/qs-startbtn21.log`. Stop with `kill 34349`.
+
 ## Update — 2026-12-25 ~20:01 (sidebar label anchored to the bottom)
 
 > Newest section; supersedes the sections below where they conflict.
