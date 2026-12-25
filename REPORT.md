@@ -4,6 +4,29 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:52 (start label 20px; 2px vertical padding)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Caption:** `font.pixelSize` 24 → **20** (tuning history 32 → 24 → 20, same
+  evening); colour stays #040005.
+- **Vertical padding (user request: 2px top and bottom):** geometry forced a
+  specific reading — the bevel strips are 3px each and the old 26px glyph left
+  only a 1px gap to them, so interior padding means the content band shrinks:
+  new `startVerticalPad = 2`, `startContentHeight = tileCrossHeightView −
+  2×(3 + pad)` = **24px** at defaults. The glyph now sizes to that band
+  (height 24, width = round(24 × 108/80) = 32) and is centre-anchored, so it
+  sits exactly 2px clear of both bevel inner edges; the 20px caption (~24px
+  line box) fits the same band. `windowIconSize` no longer drives the
+  start-button icon (window tiles unaffected). The button box still spans the
+  full 34px band like window tiles.
+  - *Alternative reading* if the user meant inset the whole button 2px inside
+    the band: one-line change (`height: tileCrossHeightView - 4`) — ask before
+    switching; it would also force the glyph ≤ 24 to avoid bevel overlap.
+- **Runtime:** bar restarted, clean boot (IPC ready 1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **20327**, managed job
+  `bash-c4e79007c00f4935` — LEFT RUNNING. Stop with `kill 20327`.
+
 ## Update — 2026-12-25 ~18:44 (start button: 20px glyph→caption gap)
 
 > Newest section; supersedes the sections below where they conflict.

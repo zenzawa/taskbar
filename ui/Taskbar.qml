@@ -98,7 +98,16 @@ Item {
     // "START" beside it in the window-tile caption style (same font/colour and
     // padding rhythm as TaskTile's label).
     readonly property real startIconAspect: 108 / 80
-    readonly property int startIconWidth: Math.round(Config.windowIconSize * startIconAspect)
+    // Vertical padding (px) between the glyph/caption and the tile's top/bottom
+    // bevel strips (3px each, drawn in startButtonBox below), user request
+    // 2026-12-25. Content band = tileCrossHeightView − 2×(bevel + pad) = 24 at
+    // defaults; the glyph sizes to that band so it keeps exactly this clearance
+    // instead of leaving only 1px against the bevel (windowIconSize no longer
+    // drives the start-button icon).
+    readonly property int startVerticalPad: 2
+    readonly property real startContentHeight:
+        bar.tileCrossHeightView - 2 * (3 + startVerticalPad)
+    readonly property int startIconWidth: Math.round(startContentHeight * startIconAspect)
     // padding + icon + 20px gap + caption + padding (user request 2026-12-25:
     // 20px between glyph and caption, up from the shared padding). Margins stay
     // symmetric: left = right = Config.padding.
@@ -494,7 +503,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding
             width: bar.startIconWidth
-            height: Config.windowIconSize
+            height: bar.startContentHeight            // fills the padded band exactly
             fillMode: Image.PreserveAspectFit
             source: Qt.resolvedUrl("../assets/start_button.png")
         }
@@ -504,10 +513,10 @@ Item {
             x: Config.padding + bar.startIconWidth + 20   // 20px glyph→caption gap
             text: "START"
             // User request 2026-12-25: near-black caption at a fixed pixel size
-            // (32 → 24 the same evening) — larger than the window-tile captions.
+            // (32 → 24 → 20 the same evening) — larger than the window-tile captions.
             color: "#040005"
             font.family: Theme.fontFamily
-            font.pixelSize: 24
+            font.pixelSize: 20
         }
     }
 
