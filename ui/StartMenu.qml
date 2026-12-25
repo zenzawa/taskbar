@@ -12,9 +12,10 @@ import qs.core
 //
 // Visual: the user's pixel-art reference — the background is
 // assets/start_menu.png (flat lavender canvas with the left gradient strip,
-// stretched to the menu rect); six rows divided by violet separators; the
-// hovered row inverts to the deep-violet highlight with white text and a
-// near-black border. Palette sampled from the reference image (lossy webp —
+// stretched to the menu rect); six edge-to-edge rows (no padding, no
+// separators), each with a permanent 3px raised-pixel bevel (light top/left,
+// dark bottom/right); the hovered row inverts to the deep-violet highlight with
+// white text. Palette sampled from the reference image (lossy webp —
 // exact to roughly ±3 per channel). Items are visual-only for now: clicking one
 // closes the menu and reports itemClicked(label) so real actions can be wired
 // later (Restart / Shut Down etc.).
@@ -39,9 +40,13 @@ PanelWindow {
     // their bevel borders now. Kept at 0 for easy revert: set back to 2 and
     // re-add the separator Rectangle in the row delegate.
     readonly property int separatorHeight: 0
-    readonly property int edgePad: 6       // background frame above/below rows
-    readonly property int stripRight: 22   // rows start right of the gradient strip
-    readonly property int rightPad: 4
+    // No padding anywhere (user request 2026-12-25): tiles run edge-to-edge —
+    // history: vertical frame 6 → 0, right pad 4 → 0, and rows start exactly at
+    // the strip's right edge (was a 2px lavender sliver at 22). The gradient
+    // strip and its sidebar label stay visible; tiles begin where it ends.
+    readonly property int edgePad: 0       // background frame above/below rows
+    readonly property int stripRight: stripZoneWidth   // rows touch the strip
+    readonly property int rightPad: 0
     readonly property int itemFontPixelSize: 20   // matches the START caption
     readonly property var items: ["New Game", "Load Game", "My Pictures",
                                   "Control Panel", "Restart", "Shut Down"]

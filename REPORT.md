@@ -4,6 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:26 (start menu padding removed — tiles edge-to-edge)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for no vertical or horizontal padding in the start
+  menu. `edgePad` 6 → **0** (no top/bottom frame), `rightPad` 4 → **0** (rows
+  flush to the right edge), and `stripRight` now equals `stripZoneWidth` (20) so
+  rows start exactly at the gradient strip's right edge — the 2px lavender sliver
+  between strip and rows is gone. The strip art and its sidebar label remain
+  visible; tiles begin where the strip ends. Menu rect shrinks to 264×264
+  (6 × 44px rows); the bottom-anchored label follows `parent.height`
+  automatically. File header comment refreshed (it still described separators).
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **39854** (detached via setsid), log
+  `/tmp/qs-startbtn25.log`. Stop with `kill 39854`.
+
 ## Update — 2026-12-25 ~20:20 (menu separators removed)
 
 > Newest section; supersedes the sections below where they conflict.
