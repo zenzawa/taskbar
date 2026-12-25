@@ -113,10 +113,11 @@ Item {
     // 40 (+20 request) → 30 (−10 request).
     readonly property int startGlyphCaptionGap: 30
     // Right-side padding on top of Config.padding (user request 2026-12-25:
-    // +30px). Margins are now asymmetric: left = Config.padding, right =
-    // Config.padding + startRightPadExtra. Glyph/caption x positions are
-    // unaffected — the extra width lands after the caption.
-    readonly property int startRightPadExtra: 30
+    // +30px, then reduced to +20px). Margins are asymmetric: left =
+    // Config.padding, right = Config.padding + startRightPadExtra. Glyph/
+    // caption x positions are unaffected — the extra width lands after the
+    // caption.
+    readonly property int startRightPadExtra: 20
     readonly property real startButtonWidth:
         2 * Config.padding + startRightPadExtra + startIconWidth
         + startGlyphCaptionGap + startLabel.implicitWidth

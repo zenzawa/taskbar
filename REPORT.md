@@ -4,6 +4,19 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:05 (start right padding reduced to +20px)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked to reduce the start button's extra right padding —
+  `startRightPadExtra` 30 → **20** (history this evening: +30 → +20). Right
+  margin is now 6 + 20 = **26px**; left stays 6px. Button shrinks ~10px
+  (~156 → ~146); row shift and head separator follow via existing bindings.
+  Everything else untouched; still visual-only (clicks pass through).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **16221**, managed job
+  `bash-fbaa50de41384fe0` — LEFT RUNNING. Stop with `kill 16221`.
+
 ## Update — 2026-12-25 ~19:04 (start button right padding +30px)
 
 > Newest section; supersedes the sections below where they conflict.
