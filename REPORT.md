@@ -4,6 +4,33 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:16 (tile captions 16px; +30px icon→text gap)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Font:** window-tile captions switched from the system point size
+  (`tileFontPointSize`, Theme-derived, default 10pt ≈ 13px) to a fixed
+  **`font.pixelSize: 16`** (user request; same px-style as the start-button
+  caption). `titleProbe` — the off-screen width-measurement source — mirrors
+  the exact same metric, so tile widths keep matching the rendered text; if
+  the two ever diverge again, widths would silently shrink. `tileFontPointSize`
+  is now unused but kept defined for easy revert (house style, like the inert
+  outline key).
+- **Icon→text gap:** new `iconCaptionGapExtra = 30` in TaskTile.qml, added on
+  top of the shared `Config.padding` → rendered gap icon-right-edge to caption
+  is now **36px** (6 + 30). Applied in two places so they can't drift: the
+  caption's x, and `baseWidth` — raw unscaled px (so the visible gap is exactly
+  30) with the sum re-clamped at the scaled max (`effectiveMaxWidth`, same
+  bound the engine uses). Window tiles therefore grow ~30px wider (plus
+  whatever the larger font adds via the probe); fillFreeSpace redistributes.
+- **Scope:** square tiles (launchers, vertical, icons-only) skip the caption
+  and keep `thickness` widths — unaffected. No binding loops: everything the
+  new baseWidth reads is static config/model data, none a refreshFill output
+  (verified: clean boot, 0 binding-loop warnings).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **20488**, managed job
+  `bash-9c15bc7f0c534066` — LEFT RUNNING. Stop with `kill 20488`.
+
 ## Update — 2026-12-25 ~19:13 (window-tile captions single-line)
 
 > Newest section; supersedes the sections below where they conflict.

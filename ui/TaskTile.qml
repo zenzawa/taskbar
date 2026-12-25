@@ -127,10 +127,19 @@ Item {
     // Content-preferred width WITHOUT the fillFreeSpace extra — reported to
     // the bar (notifyLayoutChanged) so the fill distribution can be computed
     // from base widths only (no binding loop: the extra is added at render).
+    // Icon→caption gap extra (user request 2026-12-25: +30px on top of the
+    // shared Config.padding) is added here too, raw unscaled so the rendered
+    // gap is exactly that many pixels; the sum stays clamped at the scaled max
+    // like the engine's own clamp. No binding loop: everything read here is
+    // static config/model data, none of it a refreshFill output.
+    readonly property int iconCaptionGapExtra: 30
     readonly property real baseWidth:
         (tile.squareTile || tile.gridMode || tile.taskbar === null)
             ? Config.thickness
-            : Layout.preferredWindowWidth(tile.taskbar.layoutParams, titleProbe.implicitWidth)
+            : Math.min(tile.effectiveMaxWidth,
+                        Layout.preferredWindowWidth(tile.taskbar.layoutParams,
+                                                   titleProbe.implicitWidth)
+                        + tile.iconCaptionGapExtra)
 
     // The window caption already carries the app name (KWin DisplayRole is
     // "title — app name"), so it is shown as-is; appending AppName again
@@ -361,14 +370,18 @@ Item {
         // no caption; window tiles show model.display (stock parity).
         visible: !tile.squareTile
         anchors.verticalCenter: parent.verticalCenter
-        x: Config.padding + tile.effectiveIconSize + Config.padding + tile.leadInset
+        x: Config.padding + tile.effectiveIconSize + Config.padding
+           + tile.leadInset + tile.iconCaptionGapExtra
         width: Math.max(0, tile.width - x - Config.padding)
         text: tile.displayText
         // Window captions use the reference violet (user request 2026-12-24);
         // only horizontal window tiles ever show this label.
         color: Config.windowTileTextColor
         font.family: tile.tileFontFamily
-        font.pointSize: tile.tileFontPointSize
+        // User request 2026-12-25: fixed 16px (was the system point size via
+        // tileFontPointSize). titleProbe below mirrors this exact metric so
+        // tile widths still match the rendered text.
+        font.pixelSize: 16
         wrapMode: Text.NoWrap        // one line; elided at the tile edge
         elide: Text.ElideRight
     }
@@ -466,7 +479,9 @@ Item {
         y: -10000
         text: tile.displayText
         font.family: tile.tileFontFamily
-        font.pointSize: tile.tileFontPointSize
+        // Mirrors the label's metric exactly (16px, user request 2026-12-25) —
+        // if these diverge, tile widths stop matching the rendered text.
+        font.pixelSize: 16
         wrapMode: Text.NoWrap
     }
 
