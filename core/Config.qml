@@ -46,8 +46,10 @@ Singleton {
             // bar axis (user request 2026-12-24); tiles keep full thickness.
             property int barPadding: 6
             // Tile height as a percentage of the bar thickness, vertically
-            // centred (user request 2026-12-24); horizontal bars only.
-            property int tileHeightPercent: 80
+            // centred (user request 2026-12-24; 80 → 70 on 2026-12-25);
+            // horizontal bars only. Window tiles AND the start button share
+            // this band via tileCrossHeightView.
+            property int tileHeightPercent: 70
 
             property string displayMode: "icons"
             property int minTileWidth: 40

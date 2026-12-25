@@ -4,6 +4,25 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:31 (start label 32px #040005; tile band 70%)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Start caption retuned** (user request): `font.pixelSize: 32` (fixed pixel
+  size, per "32px") and colour `#040005` — replacing the window-caption font
+  size/colour. The button width follows automatically via
+  `startLabel.implicitWidth`.
+- **Tile band 80% → 70%** of bar thickness (`tileHeightPercent`, config.json +
+  Config.qml default): band = round(48 × 0.7) = **34px** (was 38). This covers
+  window tiles AND the start button — the button's height already binds to
+  `tileCrossHeightView`, so "do the same for start button" needed no extra code.
+- **Auto-recalculated downstream:** `sepGlyphWidth` ≈ 5.5, head-separator
+  region ≈ 23.0, both separator overlays now 34px tall; refreshFill's inkW uses
+  the band too, so all separator clearances stay symmetric.
+- **Runtime:** bar restarted, clean boot (IPC ready 1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **16607**, managed job
+  `bash-bf1a746eb75c4bc6` — LEFT RUNNING. Stop with `kill 16607`.
+
 ## Update — 2026-12-25 ~18:25 (start button: START label, inverted bevel, head separator)
 
 > Newest section; supersedes the sections below where they conflict.

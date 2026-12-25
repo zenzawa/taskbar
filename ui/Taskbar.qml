@@ -496,14 +496,16 @@ Item {
             fillMode: Image.PreserveAspectFit
             source: Qt.resolvedUrl("../assets/start_button.png")
         }
-        Text {                                        // caption, window-tile style
+        Text {                                        // caption (user-tuned size/colour)
             id: startLabel
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding + bar.startIconWidth + Config.padding
             text: "START"
-            color: Config.windowTileTextColor
+            // User request 2026-12-25: near-black caption at a fixed 32px
+            // pixel size — much larger than the window-tile captions.
+            color: "#040005"
             font.family: Theme.fontFamily
-            font.pointSize: Math.max(8, Theme.fontPointSize)
+            font.pixelSize: 32
         }
     }
 
