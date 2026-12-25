@@ -260,7 +260,9 @@ PanelWindow {
                 // the strip's middle column and push it down until the rotated
                 // run's bottom end reaches the menu's bottom edge. If the
                 // rotation is ever flipped to +90, anchor from the top instead.
-                x: menuWin.stripZoneWidth / 2 - implicitWidth / 2
+                // Nudged 2px left of the strip's centre column (user request
+                // 2026-12-25).
+                x: menuWin.stripZoneWidth / 2 - implicitWidth / 2 - 2
                 y: parent.height - menuWin.sideLabelBottomPad
                     - implicitWidth / 2 - implicitHeight / 2
             }
