@@ -8,3 +8,7 @@ state.json
 .DS_Store
 # Vendored stock taskmanager reference sources (not part of the build)
 kde-ref/
+
+# Nix flake build artefacts.
+result
+result-*
