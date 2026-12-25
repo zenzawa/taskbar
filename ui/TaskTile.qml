@@ -128,11 +128,12 @@ Item {
     // the bar (notifyLayoutChanged) so the fill distribution can be computed
     // from base widths only (no binding loop: the extra is added at render).
     // Icon→caption gap extra (user request 2026-12-25: +30px on top of the
-    // shared Config.padding) is added here too, raw unscaled so the rendered
-    // gap is exactly that many pixels; the sum stays clamped at the scaled max
-    // like the engine's own clamp. No binding loop: everything read here is
-    // static config/model data, none of it a refreshFill output.
-    readonly property int iconCaptionGapExtra: 30
+    // shared Config.padding, then −15px — history 30 → 15). Added to baseWidth
+    // too, raw unscaled so the rendered gap is exactly that many pixels; the
+    // sum stays clamped at the scaled max like the engine's own clamp. No
+    // binding loop: everything read here is static config/model data, none of
+    // it a refreshFill output.
+    readonly property int iconCaptionGapExtra: 15
     readonly property real baseWidth:
         (tile.squareTile || tile.gridMode || tile.taskbar === null)
             ? Config.thickness

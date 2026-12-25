@@ -4,6 +4,19 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:17 (icon→text gap reduced by 15px)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked to reduce the window-tile icon→text space by 15px —
+  `iconCaptionGapExtra` 30 → **15** (history this evening: +30 → +15). Rendered
+  gap is now 6 + 15 = **21px**. Window tiles shrink back ~15px via baseWidth;
+  fillFreeSpace redistributes. Font (16px), single-line elision, bevels and the
+  start button are untouched.
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **21219**, managed job
+  `bash-fac671dc7a294f6e` — LEFT RUNNING. Stop with `kill 21219`.
+
 ## Update — 2026-12-25 ~19:16 (tile captions 16px; +30px icon→text gap)
 
 > Newest section; supersedes the sections below where they conflict.
