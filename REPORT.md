@@ -4,6 +4,21 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:01 (sidebar label anchored to the bottom)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked that the sidebar text start from the bottom instead of
+  sitting centred on the strip. `anchors.centerIn` replaced with explicit x/y on
+  the rotated Text: the unrotated box is centred on the strip's middle column and
+  pushed down by `implicitWidth / 2`, so the rotated run's bottom end lands at the
+  menu's bottom edge. New `sideLabelBottomPad: 0` (the reference runs flush to the
+  strip's bottom edge; tune to lift). The maths assumes rotation −90 — if
+  `sideLabelRotation` is ever flipped to +90, anchor from the top instead.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **33264** (detached via setsid), log
+  `/tmp/qs-startbtn20.log`. Stop with `kill 33264`.
+
 ## Update — 2026-12-25 ~19:52 (sidebar label on the menu strip)
 
 > Newest section; supersedes the sections below where they conflict.

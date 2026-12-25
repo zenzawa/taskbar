@@ -57,6 +57,10 @@ PanelWindow {
     // 1200 em → 23-char run = 187px ≤ menuHeight 286; line height 1.0×px = 16px
     // ≤ stripZoneWidth 20) and matches the START caption size.
     readonly property int sideLabelFontPixelSize: 16
+    // Bottom gap for the sidebar label (user request 2026-12-25: text starts at
+    // the bottom, not centred). The reference runs flush to the strip's bottom
+    // edge → 0; tune to lift it.
+    readonly property int sideLabelBottomPad: 0
 
     // Palette sampled from the reference image.
     readonly property color rowTextColor: "#4d29a8"
@@ -199,12 +203,19 @@ PanelWindow {
             width: menuWin.stripZoneWidth
             height: parent.height
             Text {
-                anchors.centerIn: parent
                 rotation: menuWin.sideLabelRotation
                 text: "NEEDY STREAMER OVERLOAD"
                 color: menuWin.sideLabelColor
                 font.family: Theme.fontFamily
                 font.pixelSize: menuWin.sideLabelFontPixelSize
+                // Bottom-anchored rotated run: with rotation -90 the first glyph
+                // lands at the run's bottom end, so centre the unrotated box on
+                // the strip's middle column and push it down until the rotated
+                // run's bottom end reaches the menu's bottom edge. If the
+                // rotation is ever flipped to +90, anchor from the top instead.
+                x: menuWin.stripZoneWidth / 2 - implicitWidth / 2
+                y: parent.height - menuWin.sideLabelBottomPad
+                    - implicitWidth / 2 - implicitHeight / 2
             }
         }
     }
