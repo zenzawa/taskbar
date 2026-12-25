@@ -501,11 +501,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding + bar.startIconWidth + Config.padding
             text: "START"
-            // User request 2026-12-25: near-black caption at a fixed 32px
-            // pixel size — much larger than the window-tile captions.
+            // User request 2026-12-25: near-black caption at a fixed pixel size
+            // (32 → 24 the same evening) — larger than the window-tile captions.
             color: "#040005"
             font.family: Theme.fontFamily
-            font.pixelSize: 32
+            font.pixelSize: 24
         }
     }
 
