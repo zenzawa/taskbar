@@ -246,13 +246,17 @@ Item {
         // Launcher boxes take boxWidth−thickness (negative → slots pack to the
         // pinned stride); the first window tile takes the boundary region so the
         // glyph keeps separatorGap clearance on both sides.
+        // Launcher packing is independent of the separator (user report
+        // 2026-12-25): with showOnlyCurrentDesktop on, an empty desktop hides
+        // the separator (no window tiles to divide) — the old gate left the
+        // launchers unpacked there, widening their stride to thickness+spacing.
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (it.rowIndex === undefined || it.baseWidth === undefined) continue
             let inset = 0
-            if (bar.separatorVisible) {
+            if (!bar.gridMode && !bar.vertical && bar.launcherRowCount > 0) {
                 if (it.isLauncher) inset = boxWidth - Config.thickness
-                else if (it.rowIndex === bar.launcherRowCount)
+                else if (bar.separatorVisible && it.rowIndex === bar.launcherRowCount)
                     inset = 2 * Config.separatorGap + inkW - tailGap
             }
             if (it.leadInset !== inset) it.leadInset = inset

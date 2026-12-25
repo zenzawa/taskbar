@@ -4,9 +4,35 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~22:02 (window-tile overflow squeeze ladder)
+## Update — 2026-12-25 ~22:10 (pinned-tile packing decoupled from separator)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Report:** user saw that on a desktop with no windows the launcher↔window
+  separator disappears *and* the pinned-tile spacing grows. Their config has
+  `showOnlyCurrentDesktop: true`, so an empty desktop filters all window rows
+  (`windowRowCount → 0`).
+- **Causes:** both traced to the `separatorVisible` gate inside refreshFill's
+  lead-in loop. Separator hiding is by design (it divides pinned launchers
+  from window tiles — nothing to divide). The spacing growth was a **bug**:
+  the negative launcher lead-in that packs icons to the 42px stride was gated
+  by the same condition, so with no windows launchers fell back to
+  thickness+spacing = 52px stride (20px gaps instead of 10px).
+- **Fix:** launcher packing now keyed on `!gridMode && !vertical &&
+  launcherRowCount > 0`; the first-window-tile separator inset still requires
+  `separatorVisible`. Verified live by driving KWin
+  `org.kde.KWin.VirtualDesktopManager.current` (busctl set-property): empty
+  Desktop 1 → count 3, launchers packed, separator hidden; back to Desktop 3
+  → count 5, separator + full-width tiles unchanged.
+- **Open question (user):** should the separator stay visible when there are
+  no window tiles? Currently hidden by design.
+- **Runtime:** bar restarted for this test, clean boot (IPC ready, only the
+  benign QSettings empty-key warning), quickshell PID **36445** (detached via
+  setsid), log `/tmp/qs-startbtn48.log`. Stop with `kill 36445`.
+
+## Update — 2026-12-25 ~22:02 (window-tile overflow squeeze ladder)
+
+> Supersedes the sections below where they conflict.
 
 - **Problem:** with many windows the row's desired width exceeded `listLength`
   and excess tiles were simply clipped offscreen (ListView `clip: true`) —
