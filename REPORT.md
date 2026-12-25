@@ -4,6 +4,24 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:14 (permanent bevel border on every menu tile)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked each start-menu row to carry a permanent raised-pixel
+  border: top 3px `#ffeeff`, left 3px `#ffeeff`, bottom 3px `#4c23c9`, right
+  3px `#4c23c9`. Implemented as four thin Rectangles inside each row band,
+  drawn over the hover fill so the bevel stays visible on hover; horizontals are
+  declared last so the top edge reads fully light and the bottom edge fully dark
+  (each side's colour owns its two corners). New tunables in StartMenu.qml:
+  `tileBevelWidth` (3), `tileBevelLightColor`, `tileBevelDarkColor`. The hover
+  highlight's old 2px `#180732` border would sit entirely under the 3px bevel, so
+  that style was removed from the hover rectangle (`highlightBorderColor` stays
+  defined for easy revert); hover still inverts fill + text as before.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **38335** (detached via setsid), log
+  `/tmp/qs-startbtn23.log`. Stop with `kill 38335`.
+
 ## Update — 2026-12-25 ~20:10 (sidebar label gap 5 → 8px)
 
 > Newest section; supersedes the sections below where they conflict.

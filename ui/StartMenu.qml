@@ -67,6 +67,12 @@ PanelWindow {
     readonly property color highlightBorderColor: "#180732"
     readonly property color separatorColor: "#8062c7"
 
+    // Tile bevel (user request 2026-12-25): permanent raised-pixel border on
+    // every row — light top/left, dark bottom/right, 3px each side.
+    readonly property int tileBevelWidth: 3
+    readonly property color tileBevelLightColor: "#ffeeff"
+    readonly property color tileBevelDarkColor: "#4c23c9"
+
     anchors { top: true; bottom: true; left: true; right: true }
     exclusiveZone: -1
     exclusionMode: ExclusionMode.Ignore
@@ -160,12 +166,12 @@ PanelWindow {
                         width: parent.width
                         height: menuWin.rowHeight
 
-                        Rectangle {   // hover highlight (mockup: inverted row)
+                        Rectangle {   // hover highlight (inverted row fill; the
+                            // permanent bevel below owns the border now — the
+                            // old 2px dark border would sit under it)
                             anchors.fill: parent
                             visible: rowHover.containsMouse
                             color: menuWin.highlightColor
-                            border.color: menuWin.highlightBorderColor
-                            border.width: 2
                         }
                         Text {
                             anchors.centerIn: parent
@@ -174,6 +180,36 @@ PanelWindow {
                                                            : menuWin.rowTextColor
                             font.family: Theme.fontFamily
                             font.pixelSize: menuWin.itemFontPixelSize
+                        }
+                        // Permanent bevel, drawn over the hover fill so it stays
+                        // visible on hover. Horizontals declared last so each
+                        // side's colour owns its two corners (top edge fully
+                        // light, bottom edge fully dark).
+                        Rectangle {   // left edge (light)
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: menuWin.tileBevelWidth
+                            color: menuWin.tileBevelLightColor
+                        }
+                        Rectangle {   // right edge (dark)
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            x: parent.width - menuWin.tileBevelWidth
+                            width: menuWin.tileBevelWidth
+                            color: menuWin.tileBevelDarkColor
+                        }
+                        Rectangle {   // top edge (light)
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            height: menuWin.tileBevelWidth
+                            color: menuWin.tileBevelLightColor
+                        }
+                        Rectangle {   // bottom edge (dark)
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            y: parent.height - menuWin.tileBevelWidth
+                            height: menuWin.tileBevelWidth
+                            color: menuWin.tileBevelDarkColor
                         }
                         MouseArea {
                             id: rowHover
