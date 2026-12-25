@@ -100,8 +100,17 @@ Item {
     // Config.windowIconSize. All icon-shaped geometry below — the icon image,
     // letter placeholder, startup spinner, caption offset and badge anchors —
     // reads this one property.
-    readonly property int effectiveIconSize: tile.isLauncher ? Config.iconSize
-                                                              : Config.windowIconSize
+    // Vertical padding inside window tiles (user request 2026-12-25): window
+    // icons keep tileVerticalPad px of clearance from the top/bottom bevel
+    // inner edges — the start button's rule (content band = height −
+    // 2×(bevel + pad), bevels assumed 3px each). In the default horizontal
+    // band the window icon caps at 24px. Tile box, tile width and launcher
+    // icons are unaffected; vertical/grid tiles have a taller band so the cap
+    // never bites there. The start button has its own separate pad — untouched.
+    readonly property int tileVerticalPad: 2
+    readonly property int effectiveIconSize: tile.isLauncher
+        ? Config.iconSize
+        : Math.min(Config.windowIconSize, height - 2 * (3 + tileVerticalPad))
 
     // Blank lead-in inset on the first window tile so the group separator has
     // breathing room before it (user request 2026-12-25). PUSHED imperatively

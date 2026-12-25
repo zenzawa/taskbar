@@ -4,6 +4,31 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:11 (window tiles get 2px vertical padding)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change (user choice from two readings):** window-tile content gets the same
+  vertical-padding rule the start button got earlier today — icon/caption keep
+  **2px** of clearance from the top/bottom bevel inner edges. Implemented as a
+  cap inside `TaskTile.effectiveIconSize`: non-launcher icons are
+  `min(Config.windowIconSize, tileHeight − 2×(bevel 3 + pad 2))` → window icons
+  **26 → 24px** in the default 34px band. The single-property cap means the icon
+  image, letter placeholder, startup spinner, caption offset and badge anchors
+  all follow automatically (TaskTile.qml comment already declared it the one
+  source of icon-shaped geometry).
+- **Scope guards verified:** tile box height and tile **widths** are untouched
+  (LayoutEngine reads `Config.windowIconSize` directly for width maths; the cap
+  lives only in the delegate) — text tiles gain ~2px of internal slack on the
+  right. Launcher icons (32px, no bg/bevel) are excluded by the `isLauncher`
+  branch; vertical/grid tiles have a taller band so the cap never bites there.
+  **Start button untouched** — it has its own separate `startVerticalPad` in
+  Taskbar.qml. No binding loops (drag handler reads the property imperatively;
+  nothing feeds it back into the height chain).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **18152**, managed job
+  `bash-77d89f8c50594d6a` — LEFT RUNNING. Stop with `kill 18152`.
+
 ## Update — 2026-12-25 ~19:05 (start right padding reduced to +20px)
 
 > Newest section; supersedes the sections below where they conflict.
