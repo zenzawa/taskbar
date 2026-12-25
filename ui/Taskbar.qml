@@ -669,7 +669,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding + clockLeftPadExtra + clockIconSize
                 + clockIconTextGap
-            text: Qt.formatTime(new Date(), "hh:mm")
+            text: Qt.formatTime(new Date(), "hh mm")
             color: Config.windowTileTextColor
             font.family: Theme.fontFamily
             font.pixelSize: 24                        // was 20; +4 user request
@@ -684,7 +684,7 @@ Item {
         }
         function refreshWatch() {
             var now = new Date()
-            clockLabel.text = Qt.formatTime(now, "hh:mm")
+            clockLabel.text = Qt.formatTime(now, "hh mm")
             clockIcon.source = iconUrlFor(now.getHours())
         }
         Component.onCompleted: refreshWatch()

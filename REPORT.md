@@ -4,9 +4,23 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:43 (clock tile +8px right padding)
+## Update — 2026-12-25 ~21:32 (clock label: colon → space)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked to drop the colon in the clock and use a space:
+  `Qt.formatTime(..., "hh:mm")` → `"hh mm"` in both the initial `text` binding
+  and `refreshWatch()`. Also answered their question: yes, the icon already
+  follows the time — `iconUrlFor(hour)` maps [6,16) noon, [16,20) evening,
+  otherwise night; the 1s Timer feeds label and icon from one read.
+- **Verification:** screenshot crop shows `21 31` with the night moon icon.
+- **Runtime:** bar restarted, clean boot (IPC ready, 0 errors / 0 binding
+  loops), quickshell PID **19253** (detached via setsid), log
+  `/tmp/qs-startbtn42.log`. Stop with `kill 19253`.
+
+## Update — 2026-12-25 ~21:27 (clock tile +8px right padding)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for 8px more right padding on the clock tile →
   `clockRightPadExtra: 8` (mirrors `clockLeftPadExtra`); trailing space after
