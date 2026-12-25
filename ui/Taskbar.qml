@@ -602,7 +602,14 @@ Item {
     // 20×20 pixel-art watch icon left of the time, chosen by hour of day
     // (user request): 06:00–16:00 noon sun, 16:00–20:00 evening sunset,
     // 20:00–06:00 night moon.
-    readonly property int clockIconSize: 20          // source-native, 1:1 logical
+    // Watch icon size: fills the band with clockVerticalPad of clearance on
+    // each side between the icon and the 3px bevel strips (same formula as the
+    // start button's content height). History 2026-12-25: source-native 20 →
+    // band-fitted with 2px vertical padding (user request: reduce vertical
+    // padding to 2px top/bottom, which also enlarges the image).
+    readonly property int clockVerticalPad: 2
+    readonly property real clockIconSize:
+        bar.tileCrossHeightView - 2 * (3 + clockVerticalPad)
     // Gap between the watch icon and the time text. History 2026-12-25:
     // shared Config.padding → 20 (user request).
     readonly property int clockIconTextGap: 20

@@ -4,9 +4,24 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:34 (clock tile: +15px left pad, font +4)
+## Update — 2026-12-25 ~21:39 (watch icon band-fitted, 2px vertical padding)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked to reduce the clock tile's vertical padding to 2px on
+  both top and bottom and enlarge the image — one formula does both:
+  `clockIconSize` is no longer source-native 20 but
+  `tileCrossHeightView − 2 × (3 + clockVerticalPad)` with `clockVerticalPad: 2`
+  (≈23.6px at defaults), i.e. the icon fills the band leaving exactly 2px of
+  clearance between it and the 3px bevel strips — the same model as the start
+  button's content height. Tile width follows automatically.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **17516** (detached via setsid), log
+  `/tmp/qs-startbtn40.log`. Stop with `kill 17516`.
+
+## Update — 2026-12-25 ~21:34 (clock tile: +15px left pad, font +4)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for 15px more left padding on the clock tile and a
   4px larger font → `clockLeftPadExtra: 15` pushes the watch icon (and with it
