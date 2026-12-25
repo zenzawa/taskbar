@@ -4,6 +4,13 @@
 # Mirrors run.sh's environment handling (spec §4) against store paths.
 set -euo pipefail
 
+# KDE-only: refuse to start under another desktop session (Hyprland etc.),
+# whatever mechanism tried to launch it. Plasma sets XDG_CURRENT_DESKTOP=KDE,
+# Hyprland sets "hyprland"; an unset value means a manual/dev launch — allow.
+if [[ -n "${XDG_CURRENT_DESKTOP:-}" && "${XDG_CURRENT_DESKTOP}" != *KDE* ]]; then
+    exit 0
+fi
+
 # The store payload is read-only; user-mutable config/state live in an XDG
 # data dir (PinStore writes state.json, Config live-reloads config.json).
 # Symlinks to the versioned resources are refreshed on every launch so
