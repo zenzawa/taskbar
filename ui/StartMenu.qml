@@ -40,13 +40,15 @@ PanelWindow {
     // their bevel borders now. Kept at 0 for easy revert: set back to 2 and
     // re-add the separator Rectangle in the row delegate.
     readonly property int separatorHeight: 0
-    // No padding anywhere (user request 2026-12-25): tiles run edge-to-edge —
-    // history: vertical frame 6 → 0, right pad 4 → 0, and rows start exactly at
-    // the strip's right edge (was a 2px lavender sliver at 22). The gradient
-    // strip and its sidebar label stay visible; tiles begin where it ends.
+    // Padding (user requests 2026-12-25): tiles ran edge-to-edge, then a 2px
+    // right padding lane was added so the menu's right border sits in its own
+    // strip. History: vertical frame 6 → 0; right pad 4 → 0 → 2; rows start
+    // exactly at the strip's right edge (was a 2px lavender sliver at 22). The
+    // gradient strip and its sidebar label stay visible; tiles begin where it
+    // ends.
     readonly property int edgePad: 0       // background frame above/below rows
     readonly property int stripRight: stripZoneWidth   // rows touch the strip
-    readonly property int rightPad: 0
+    readonly property int rightPad: 2      // padding lane for the right border
     readonly property int itemFontPixelSize: 20   // matches the START caption
     readonly property var items: ["New Game", "Load Game", "My Pictures",
                                   "Control Panel", "Restart", "Shut Down"]

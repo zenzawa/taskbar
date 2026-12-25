@@ -4,6 +4,19 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:24 (2px right padding lane)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for 2px right padding on top of the right-edge border →
+  `rightPad` 0 → **2** (history this evening: 4 → 0 → 2). Tiles now span
+  x 20..262 and the menu's continuous 2px `#4c23c9` border occupies its own lane
+  at x 262..264 instead of sitting over the tiles' right bevels. One-property
+  change; everything else (bevels, strip, label) follows automatically.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **41718** (detached via setsid), log
+  `/tmp/qs-startbtn27.log`. Stop with `kill 41718`.
+
 ## Update — 2026-12-25 ~20:22 (2px border on the menu's right edge)
 
 > Newest section; supersedes the sections below where they conflict.
