@@ -4,9 +4,32 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~20:24 (2px right padding lane)
+## Update — 2026-12-25 ~20:37 (border visible as its own line — rightPad 4)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Question:** user asked why the start menu itself has no 2px right border.
+  Diagnosis: the border **was** rendering — but invisibly as a distinct frame,
+  because (a) it is the same colour (`#4c23c9`) as each tile's own 3px right
+  bevel and sat flush against it, merging into one ~5px dark band, and (b) the
+  "2px padding" lane was exactly where the border sits, so no canvas gap showed
+  between tiles and border. Verified empirically: temporary debug logs confirmed
+  runtime geometry (root 6/919 264×264, border rel-x 262 w2 h264, column
+  20..262), and screenshot pixel scans (screen is logically 2048×1280 at 1.25×
+  device scale — screenshots are 2560×1600, an easy source of coordinate errors)
+  matched the merged-band explanation.
+- **Fix:** `rightPad` 2 → **4** so the outer 2px hosts the border and the next
+  2px show the canvas between tile and border. The right edge now reads as:
+  tile bevel (3px dark) · 2px lavender gap · 2px `#4c23c9` menu border · edge.
+  Interior-row pixel scan confirms all four bands at exact device columns.
+  Temporary debug logging removed; forced-open test instance reverted.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **46468** (detached via setsid), log
+  `/tmp/qs-startbtn31.log`. Stop with `kill 46468`.
+
+## Update — 2026-12-25 ~20:24 (2px right padding lane)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for 2px right padding on top of the right-edge border →
   `rightPad` 0 → **2** (history this evening: 4 → 0 → 2). Tiles now span
