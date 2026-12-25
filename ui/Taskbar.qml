@@ -94,10 +94,11 @@ Item {
     // the pinned launchers. Visual only for now — no click behaviour, no drag/
     // menu involvement (it is not a delegate, so every delegate scan skips it).
     // Horizontal bars only; startReserve keeps the ListView / grid / fill maths
-    // starting after it. Glyph: assets/start_button.png (native 108×80); caption
-    // "START" beside it in the window-tile caption style (same font/colour and
-    // padding rhythm as TaskTile's label).
-    readonly property real startIconAspect: 108 / 80
+    // starting after it. Glyph: assets/start_button.png — transparent-background
+    // pixel-art cutout, trimmed to its ink box (98×74; user-supplied 2026-12-25);
+    // caption "START" beside it in the window-tile caption style (same font/colour
+    // and padding rhythm as TaskTile's label).
+    readonly property real startIconAspect: 98 / 74
     // Vertical padding (px) between the glyph/caption and the tile's top/bottom
     // bevel strips (3px each, drawn in startButtonBox below), user request
     // 2026-12-25. Content band = tileCrossHeightView − 2×(bevel + pad) = 24 at

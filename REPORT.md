@@ -4,6 +4,28 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:00 (start button glyph replaced — transparent cutout)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Asset:** `assets/start_button.png` replaced with the user-supplied pixel-art
+  image (was a 108×80 opaque canvas with its own lavender background that showed
+  as a faint rectangle on the tile). The new file is a **transparent-background**
+  RGBA cutout, so the glyph now sits directly on the tile colour — no canvas seam.
+- **Trim:** the source (109×86, 3×-upscaled) carries a faint black alpha fringe
+  outside the hard ink (upscaler AA). Cropped to the ink box at alpha ≥ 96 →
+  **98×74**; every pixel with meaningful alpha is inside that box, so only
+  sub-perceptual fringe was dropped. Verified by round-trip decode.
+- **Geometry:** `startIconAspect` 108/80 → **98/74**. Icon width stays **32px**
+  (round(24 × 98/74) = 32), so button width, separator gap and row-shift maths are
+  unchanged. PreserveAspectFit is height-limited: the glyph fills the 24px content
+  band exactly and keeps its 2px clearance from both bevel strips. Hover wash,
+  caption (20px, #040005) and bevels untouched; still visual-only (clicks pass
+  through).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **13575**, managed job
+  `bash-122e9776189042cd` — LEFT RUNNING. Stop with `kill 13575`.
+
 ## Update — 2026-12-25 ~18:58 (start button hover feedback)
 
 > Newest section; supersedes the sections below where they conflict.
