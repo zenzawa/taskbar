@@ -58,8 +58,8 @@ PanelWindow {
     // ≤ stripZoneWidth 20) and matches the START caption size.
     readonly property int sideLabelFontPixelSize: 16
     // Bottom gap for the sidebar label (user request 2026-12-25: text starts at
-    // the bottom, not centred; then lifted 5px off the edge — history flush → 5).
-    readonly property int sideLabelBottomPad: 5
+    // the bottom, not centred; history flush → 5 → 8).
+    readonly property int sideLabelBottomPad: 8
 
     // Palette sampled from the reference image.
     readonly property color rowTextColor: "#4d29a8"
