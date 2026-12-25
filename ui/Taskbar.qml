@@ -603,13 +603,16 @@ Item {
     // (user request): 06:00–16:00 noon sun, 16:00–20:00 evening sunset,
     // 20:00–06:00 night moon.
     readonly property int clockIconSize: 20          // source-native, 1:1 logical
+    // Gap between the watch icon and the time text. History 2026-12-25:
+    // shared Config.padding → 20 (user request).
+    readonly property int clockIconTextGap: 20
     readonly property url clockNoonUrl: Qt.resolvedUrl("../assets/icon_watch_noon.png")
     readonly property url clockEveningUrl: Qt.resolvedUrl("../assets/icon_watch_evening.png")
     readonly property url clockNightUrl: Qt.resolvedUrl("../assets/icon_watch_night.png")
     Item {
         id: clockBox
         visible: !bar.vertical
-        width: 2 * Config.padding + clockIconSize + Config.padding
+        width: 2 * Config.padding + clockIconSize + clockIconTextGap
             + clockLabel.implicitWidth
         height: bar.tileCrossHeightView              // same band as window tiles
         x: Config.rtl ? Config.barPadding
@@ -650,7 +653,7 @@ Item {
         Text {
             id: clockLabel
             anchors.verticalCenter: parent.verticalCenter
-            x: Config.padding + clockIconSize + Config.padding
+            x: Config.padding + clockIconSize + clockIconTextGap
             text: Qt.formatTime(new Date(), "hh:mm")
             color: Config.windowTileTextColor
             font.family: Theme.fontFamily

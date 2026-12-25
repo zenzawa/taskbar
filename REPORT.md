@@ -4,9 +4,21 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:24 (clock tile watch icons by time of day)
+## Update — 2026-12-25 ~21:29 (20px gap between watch icon and time)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for 20px of space between the clock tile's watch icon
+  and its time text → new `clockIconTextGap: 20` (history: shared
+  `Config.padding` → 20). Tile width, text x and the comment all follow the
+  property; icon position unchanged.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **16443** (detached via setsid), log
+  `/tmp/qs-startbtn38.log`. Stop with `kill 16443`.
+
+## Update — 2026-12-25 ~21:24 (clock tile watch icons by time of day)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user supplied three 20×20 pixel-art watch icons and asked for one
   left of the clock's time, chosen by hour: 06:00–16:00 noon sun, 16:00–20:00
