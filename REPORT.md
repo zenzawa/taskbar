@@ -4,9 +4,27 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~23:35 (Meta/Super opens the start menu)
+## Update — 2026-12-26 ~03:27 (clock tile shows IST)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user asked the clock tile to show Indian Standard Time even
+  though the system runs in JST.
+- **Code:** `ui/Taskbar.qml` — `clockBox` gained `istHour(now)` / `istText(now)`
+  helpers: shift the epoch by +5.5 h (IST is fixed UTC+5:30, no DST) and read
+  hour/minute from that, so both are system-zone independent. The initial text
+  binding (`Qt.formatTime(new Date(), "hh mm")`), the watch-icon source, and
+  `refreshWatch()` all use them; the icon still follows the displayed time from
+  one read (23:57 IST → night moon). Format unchanged: zero-padded `hh mm`.
+- **Verified:** after restart, screenshot crop shows `23 57` + night icon at
+  JST 03:27 (= IST 23:57, Dec 25). The stock KDE panel still shows local 3:27 —
+  untouched.
+- **Runtime:** quickshell PID **33788** (detached via setsid), log
+  `/tmp/qs-startbtn54.log`. Stop with `kill 33788`.
+
+## Update — 2026-12-25 ~23:35 (Meta/Super opens the start menu)
+
+> Supersedes the sections below where they conflict.
 
 - **Request:** user asked that pressing the Windows/Super key open the start
   menu.

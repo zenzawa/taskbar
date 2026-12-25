@@ -738,17 +738,29 @@ Item {
             width: clockIconSize
             height: clockIconSize
             fillMode: Image.PreserveAspectFit
-            source: clockBox.iconUrlFor(new Date().getHours())
+            source: clockBox.iconUrlFor(clockBox.istHour(new Date()))
         }
         Text {
             id: clockLabel
             anchors.verticalCenter: parent.verticalCenter
             x: Config.padding + clockLeftPadExtra + clockIconSize
                 + clockIconTextGap
-            text: Qt.formatTime(new Date(), "hh mm")
+            text: clockBox.istText(new Date())
             color: Config.windowTileTextColor
             font.family: Theme.fontFamily
             font.pixelSize: 24                        // was 20; +4 user request
+        }
+        // IST wall clock (fixed UTC+5:30), independent of the system zone
+        // (user request 2026-12-26): shift the epoch so hour/minute reads
+        // give IST values even while the system runs in JST.
+        function istHour(now) {
+            return Math.floor((now.getTime() + 5.5 * 3600000) / 3600000) % 24
+        }
+        function istText(now) {
+            var istMs = now.getTime() + 5.5 * 3600000
+            var h = Math.floor(istMs / 3600000) % 24
+            var m = Math.floor(istMs / 60000) % 60
+            return (h < 10 ? "0" : "") + h + " " + (m < 10 ? "0" : "") + m
         }
         // Hour → icon mapping (user spec): [6,16) noon, [16,20) evening,
         // otherwise night. refreshWatch() feeds both the label and the icon
@@ -760,8 +772,8 @@ Item {
         }
         function refreshWatch() {
             var now = new Date()
-            clockLabel.text = Qt.formatTime(now, "hh mm")
-            clockIcon.source = iconUrlFor(now.getHours())
+            clockLabel.text = istText(now)
+            clockIcon.source = iconUrlFor(istHour(now))
         }
         Component.onCompleted: refreshWatch()
         Timer {
