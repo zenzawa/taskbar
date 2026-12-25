@@ -4,6 +4,24 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:13 (window-tile captions single-line)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for window-tile text on **one row** instead of the
+  current two-line wrap. Label in TaskTile.qml: `wrapMode` → `Text.NoWrap`,
+  `maximumLineCount: 2` removed; `elide: Text.ElideRight` kept, so captions
+  longer than the tile ellipsize with "…" at the edge instead of wrapping.
+- **Widths unaffected:** tile widths were always measured with the delegate's
+  separate `titleProbe` (`wrapMode: NoWrap`, fed to
+  `Layout.preferredWindowWidth`) — never with the visible label — so no tile
+  resizes; only captions that previously wrapped/elided at the width cap now
+  stay on one line. Preview cards, context menus and the pager render titles
+  independently and were not touched.
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **19150**, managed job
+  `bash-5f5bb9744e654a43` — LEFT RUNNING. Stop with `kill 19150`.
+
 ## Update — 2026-12-25 ~19:11 (window tiles get 2px vertical padding)
 
 > Newest section; supersedes the sections below where they conflict.

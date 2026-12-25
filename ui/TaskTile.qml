@@ -351,9 +351,10 @@ Item {
         }
     }
 
-    // The window caption (already contains the app name). Wraps inside the
-    // tile, two lines maximum; longer captions elide with "…" (ElideRight
-    // works with wrapped text once maximumLineCount is set — Qt docs).
+    // The window caption (already contains the app name). ONE line only (user
+    // request 2026-12-25 — was up to two wrapped lines): longer captions elide
+    // with "…" at the tile edge. Tile widths are unaffected — they were always
+    // measured with the NoWrap titleProbe below, never with this label.
     Text {
         id: label
         // Square tiles (launchers, vertical bars, icons-only mode §7.11) show
@@ -368,9 +369,8 @@ Item {
         color: Config.windowTileTextColor
         font.family: tile.tileFontFamily
         font.pointSize: tile.tileFontPointSize
-        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        wrapMode: Text.NoWrap        // one line; elided at the tile edge
         elide: Text.ElideRight
-        maximumLineCount: 2          // two lines max per user request
     }
 
     // Phase 8d (spec §7.14): badge chrome — count pill (top trailing corner)
