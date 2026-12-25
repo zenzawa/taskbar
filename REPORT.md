@@ -4,9 +4,20 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:39 (watch icon band-fitted, 2px vertical padding)
+## Update — 2026-12-25 ~21:43 (clock tile +8px right padding)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for 8px more right padding on the clock tile →
+  `clockRightPadExtra: 8` (mirrors `clockLeftPadExtra`); trailing space after
+  the time text, tile width grows by 8, content positions unchanged.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **17967** (detached via setsid), log
+  `/tmp/qs-startbtn41.log`. Stop with `kill 17967`.
+
+## Update — 2026-12-25 ~21:39 (watch icon band-fitted, 2px vertical padding)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked to reduce the clock tile's vertical padding to 2px on
   both top and bottom and enlarge the image — one formula does both:

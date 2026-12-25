@@ -616,14 +616,18 @@ Item {
     // Extra left padding on top of Config.padding (user request 2026-12-25):
     // pushes the watch icon 15px away from the tile's left bevel.
     readonly property int clockLeftPadExtra: 15
+    // Extra right padding on top of Config.padding (user request 2026-12-25):
+    // trailing space after the time text; content positions unchanged.
+    readonly property int clockRightPadExtra: 8
     readonly property url clockNoonUrl: Qt.resolvedUrl("../assets/icon_watch_noon.png")
     readonly property url clockEveningUrl: Qt.resolvedUrl("../assets/icon_watch_evening.png")
     readonly property url clockNightUrl: Qt.resolvedUrl("../assets/icon_watch_night.png")
     Item {
         id: clockBox
         visible: !bar.vertical
-        width: 2 * Config.padding + clockLeftPadExtra + clockIconSize
-            + clockIconTextGap + clockLabel.implicitWidth
+        width: Config.padding + clockLeftPadExtra + clockIconSize
+            + clockIconTextGap + clockLabel.implicitWidth + Config.padding
+            + clockRightPadExtra
         height: bar.tileCrossHeightView              // same band as window tiles
         x: Config.rtl ? Config.barPadding
                       : parent.width - width - Config.barPadding
