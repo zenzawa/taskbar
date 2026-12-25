@@ -492,24 +492,27 @@ Item {
             color: Config.windowTileColor
         }
         // Bevel inverted to the ACTIVE window-tile style (user request
-        // 2026-12-25): top/left 3px #ffeeff, bottom/right 3px #4c23c9.
+        // 2026-12-25): top/left 3px #ffeeff, bottom/right 3px #4c23c9. While
+        // the start menu is open it flips to the pressed look (user request
+        // 2026-12-25): top/left 3px #4c23c9, bottom/right 3px #ffeeff.
         Item {
             anchors.fill: parent
-            Rectangle {   // top: 3px #ffeeff
+            Rectangle {   // top: light when idle, dark when menu open
                 y: 0; width: parent.width; height: 3
-                color: "#ffeeff"
+                color: bar.startMenuOpen ? "#4c23c9" : "#ffeeff"
             }
-            Rectangle {   // bottom: 3px #4c23c9
+            Rectangle {   // bottom: dark when idle, light when menu open
                 y: parent.height - 3; width: parent.width; height: 3
-                color: "#4c23c9"
+                color: bar.startMenuOpen ? "#ffeeff" : "#4c23c9"
             }
-            Rectangle {   // left: 3px #ffeeff (drawn last, owns the corners)
+            Rectangle {   // left: light when idle, dark when menu open (drawn
+                          // last, owns the corners — same order as before)
                 x: 0; y: 0; width: 3; height: parent.height
-                color: "#ffeeff"
+                color: bar.startMenuOpen ? "#4c23c9" : "#ffeeff"
             }
-            Rectangle {   // right: 3px #4c23c9
+            Rectangle {   // right: dark when idle, light when menu open
                 x: parent.width - 3; y: 0; width: 3; height: parent.height
-                color: "#4c23c9"
+                color: bar.startMenuOpen ? "#ffeeff" : "#4c23c9"
             }
         }
         // Hover feedback (user request 2026-12-25): the same subtle dark wash

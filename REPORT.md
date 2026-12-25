@@ -4,9 +4,23 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~20:48 (sidebar label nudged 2px left)
+## Update — 2026-12-25 ~20:53 (start button pressed-bevel while menu open)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for the start button's borders to change while the
+  start menu is open: bottom/right 3px `#ffeeff`, top/left 3px `#4c23c9` (the
+  pressed/inset look). Implemented by making each of the four bevel Rectangles'
+  colours conditional on `bar.startMenuOpen`; idle style (top/left light,
+  bottom/right dark) unchanged when closed. Same geometry and draw order
+  (verticals last, owning corners), so only colours swap.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **50250** (detached via setsid), log
+  `/tmp/qs-startbtn34.log`. Stop with `kill 50250`.
+
+## Update — 2026-12-25 ~20:48 (sidebar label nudged 2px left)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked to shift the vertical sidebar text in the start menu
   2px left → the rotated Text's `x` now subtracts an extra 2 from the strip's
