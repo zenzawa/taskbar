@@ -4,6 +4,29 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:52 (sidebar label on the menu strip)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for vertical text on the start menu's purple strip,
+  like the reference banner: **"NEEDY STREAMER OVERLOAD"**, rotated, centred on
+  the strip column. New named properties in StartMenu.qml: `stripZoneWidth` (the
+  asset's strip columns x 0..15 of 216, scaled to menu width → 20px),
+  `sideLabelRotation`, `sideLabelColor` (`#fdf2ff`, sampled near-white from the
+  reference), `sideLabelFontPixelSize` (**16** — fitted against Zpix metrics parsed straight
+  from the TTF: advance 14000/1200 em → the 23-char run is 187px at 16px, inside
+  the 286px menu height; line height 1.0×px = 16px fits the 20px strip; also
+  matches the START caption size).
+  The rotated Text keeps its unrotated box centred in a strip-wide host Item, so
+  it stays on the strip regardless of length.
+- **Orientation caveat:** default `sideLabelRotation: -90` (reads bottom-to-top).
+  The reference is a lossy webp and the glyph-cluster probe couldn't decisively
+  decode reading direction; if it reads the wrong way, flip the property to 90
+  (one line, user-tunable like everything else).
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **32079** (detached via setsid), log
+  `/tmp/qs-startbtn19.log`. Stop with `kill 32079`.
+
 ## Update — 2026-12-25 ~19:46 (start button opens pixel-art menu)
 
 > Newest section; supersedes the sections below where they conflict.

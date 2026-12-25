@@ -45,6 +45,19 @@ PanelWindow {
     readonly property int menuHeight: edgePad * 2 + items.length * rowHeight
         + (items.length - 1) * separatorHeight
 
+    // Sidebar label (user request 2026-12-25): vertical pixel-font text on the
+    // gradient strip, like the reference's "Needy Streamer Overload" banner.
+    // stripZoneWidth = the asset's strip columns (x 0..15 of 216) scaled to the
+    // menu width. sideLabelRotation: -90 reads bottom-to-top; flip to 90 if it
+    // should read top-to-bottom.
+    readonly property int stripZoneWidth: Math.round(menuWidth * 16 / 216)
+    readonly property int sideLabelRotation: -90
+    readonly property color sideLabelColor: "#fdf2ff"   // sampled near-white
+    // 16 fits with margin per Zpix metrics parsed from the TTF (advance 14000/
+    // 1200 em → 23-char run = 187px ≤ menuHeight 286; line height 1.0×px = 16px
+    // ≤ stripZoneWidth 20) and matches the START caption size.
+    readonly property int sideLabelFontPixelSize: 16
+
     // Palette sampled from the reference image.
     readonly property color rowTextColor: "#4d29a8"
     readonly property color highlightColor: "#4e23cd"
@@ -174,6 +187,24 @@ PanelWindow {
                         color: menuWin.separatorColor
                     }
                 }
+            }
+        }
+
+        // Vertical sidebar label, centred on the strip column (the rotated Text
+        // keeps its unrotated box centred, so it stays on the strip).
+        Item {
+            id: sideLabelHost
+            x: 0
+            y: 0
+            width: menuWin.stripZoneWidth
+            height: parent.height
+            Text {
+                anchors.centerIn: parent
+                rotation: menuWin.sideLabelRotation
+                text: "NEEDY STREAMER OVERLOAD"
+                color: menuWin.sideLabelColor
+                font.family: Theme.fontFamily
+                font.pixelSize: menuWin.sideLabelFontPixelSize
             }
         }
     }
