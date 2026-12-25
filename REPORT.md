@@ -4,9 +4,28 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~20:58 (start menu action tiles wired)
+## Update — 2026-12-25 ~21:15 (clock tile at the trailing corner)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for a time readout at the rightmost corner with
+  window-tile UI and a pressed-style bevel (top/left 3px `#4c23c9`, bottom/right
+  3px `#ffeeff` — same look as the start button while its menu is open). Added
+  `clockBox` in Taskbar.qml: tile-band height, `Config.windowTileColor`
+  background, four 3px bevel Rectangles (verticals last, owning corners, same
+  convention as the start button), centered `hh:mm` text in
+  `Config.windowTileTextColor` at pixelSize 20, refreshed by a 1s Timer.
+  Pinned to the trailing edge (`barPadding` margin, mirrored under RTL);
+  new `clockReserve` (= width + spacing) keeps the tile row clear, exactly
+  mirroring `startReserve` at the leading end; subtracted from `listLength`.
+  Visual-only — no click behaviour requested. Verified on screen by the user.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **13059** (detached via setsid), log
+  `/tmp/qs-startbtn36.log`. Stop with `kill 13059`.
+
+## Update — 2026-12-25 ~20:58 (start menu action tiles wired)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user redefined the six start-menu tiles (bottom-to-top: Shut Down,
   Restart, Log Out, Sleep, Lock, Apps) and asked each to fire a real action.

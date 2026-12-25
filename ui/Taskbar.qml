@@ -77,7 +77,8 @@ Item {
     // length too — LayoutEngine's stripe/fill maths works on the inner span.
     readonly property real listLength: Math.max(0,
         (bar.vertical ? parent.height : parent.width)
-        - bar.pagerReserve - 2 * Config.barPadding - bar.startReserve)
+        - bar.pagerReserve - 2 * Config.barPadding - bar.startReserve
+        - bar.clockReserve)
 
     // Leading-edge offset of the tile row: symmetric end padding on horizontal
     // bars, mirrored under RTL (§7.20); vertical bars inset from the top. The
@@ -137,6 +138,13 @@ Item {
     readonly property real startReserve: (!Config.showStartButton || bar.vertical) ? 0
         : bar.startButtonWidth + (bar.startSeparatorVisible
             ? bar.startSepRegionWidth : Config.spacing)
+
+    // Trailing-corner clock reserve (user request 2026-12-25): keeps the tile
+    // row clear of the clock tile, mirroring startReserve at the leading end.
+    // Horizontal bars only; forward reference to clockBox is fine (lazy
+    // bindings, same pattern as startButtonWidth → startLabel).
+    readonly property real clockReserve: bar.vertical ? 0
+        : clockBox.width + Config.spacing
 
     // Start-menu open state (user request 2026-12-25): toggled by the button's
     // click handler below; the shell-level StartMenu surface reads it and
@@ -579,6 +587,60 @@ Item {
             height: bar.tileCrossHeightView * 214 / 180
             source: Qt.resolvedUrl("../assets/group_separator.svg")
             cache: false
+        }
+    }
+
+    // Clock tile (user request 2026-12-25): window-tile-styled time readout
+    // pinned to the trailing corner (right edge on LTR bars, mirrored under
+    // RTL like every other trailing element). Same band height, background
+    // and 3px bevel rhythm as window tiles; the bevel is the pressed style —
+    // top/left 3px #4c23c9, bottom/right 3px #ffeeff (the same look the start
+    // button wears while its menu is open). Verticals are drawn last so they
+    // own the corners, matching the start button's convention. Text updates
+    // every second via a Timer; hh:mm keeps the tile width stable. Visual-only:
+    // no click behaviour requested.
+    Item {
+        id: clockBox
+        visible: !bar.vertical
+        width: 2 * Config.padding + clockLabel.implicitWidth
+        height: bar.tileCrossHeightView              // same band as window tiles
+        x: Config.rtl ? Config.barPadding
+                      : parent.width - width - Config.barPadding
+        y: Math.round((parent.height - height) / 2)  // centred like the ListView
+        Rectangle {                                   // tile background
+            anchors.fill: parent
+            color: Config.windowTileColor
+        }
+        Item {
+            anchors.fill: parent
+            Rectangle {   // top: 3px #4c23c9
+                y: 0; width: parent.width; height: 3
+                color: "#4c23c9"
+            }
+            Rectangle {   // bottom: 3px #ffeeff
+                y: parent.height - 3; width: parent.width; height: 3
+                color: "#ffeeff"
+            }
+            Rectangle {   // left: 3px #4c23c9 (drawn last, owns the corners)
+                x: 0; y: 0; width: 3; height: parent.height
+                color: "#4c23c9"
+            }
+            Rectangle {   // right: 3px #ffeeff
+                x: parent.width - 3; y: 0; width: 3; height: parent.height
+                color: "#ffeeff"
+            }
+        }
+        Text {
+            id: clockLabel
+            anchors.centerIn: parent
+            text: Qt.formatTime(new Date(), "hh:mm")
+            color: Config.windowTileTextColor
+            font.family: Theme.fontFamily
+            font.pixelSize: 20
+        }
+        Timer {
+            interval: 1000; running: true; repeat: true
+            onTriggered: clockLabel.text = Qt.formatTime(new Date(), "hh:mm")
         }
     }
 
