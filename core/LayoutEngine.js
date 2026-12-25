@@ -121,3 +121,16 @@ function stripeTileWidth(p) {
     const avail = Math.floor((p.length - p.spacing * (cols - 1)) / cols);
     return Math.max(p.minTileWidth, Math.min(p.maxTileWidth, avail));
 }
+
+// Floor of the overflow ladder (user request 2026-12-25): when even the
+// squeezed per-tile budget cannot fit a readable caption, window tiles drop
+// to icon + the FIRST character of the caption — no elision. One glyph is
+// estimated at ~0.62 × the caption pixel size plus slack so it always fits;
+// scaled like every other content width (p.captionPixelSize mirrors the
+// TaskTile label's fixed 16px).
+function minimalTileWidth(p) {
+    const scale = p.widthScale > 0 ? p.widthScale : 1;
+    const icon = p.windowIconSize ?? p.iconSize;
+    const charW = Math.ceil(0.62 * (p.captionPixelSize || 16)) + 2;
+    return Math.round((icon + 2 * p.padding + charW) * scale);
+}

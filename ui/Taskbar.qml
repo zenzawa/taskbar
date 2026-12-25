@@ -69,6 +69,10 @@ Item {
         padding: Config.padding,
         spacing: Config.spacing,
         widthScale: bar.widthScale,
+        // Mirrors TaskTile's fixed label font.pixelSize (the titleProbe uses
+        // the same metric); LayoutEngine.minimalTileWidth needs it to size the
+        // icon + first-character floor tile.
+        captionPixelSize: 16,
     })
 
     // Available list length along the bar axis (the pager reserves its space
@@ -187,6 +191,24 @@ Item {
     // inset (ui/TaskTile.qml reads this).
     readonly property bool separatorVisible: !bar.gridMode && !bar.vertical
         && bar.launcherRowCount > 0 && bar.windowRowCount > 0
+    // --- overflow squeeze (user request 2026-12-25) ---
+    // When the row's desired width (baseTotalCache + spacing gaps) exceeds
+    // listLength, window tiles shrink instead of being clipped offscreen.
+    // Ladder: tight icon→caption gap + an even per-tile content cap that
+    // shrinks as the count grows; at extreme counts the floor is icon +
+    // first character (minimalTiles), no elision. Computed from the
+    // UNSQUEEZED measurement widths (baseWidth always uses the full gap and
+    // only static config/model data), so the state can never feed itself —
+    // no flapping, no binding loop. Per-bar, so multi-bar setups each fit
+    // their own listLength.
+    property real tileContentCap: 0        // >0 while squeezed: content cap per window tile
+    property bool minimalTiles: false      // icon + first-character floor active
+    property string lastSqueezeState: ""   // diagnostics: log squeeze changes only
+    readonly property int squeezeGapExtra: 3   // icon→caption gap extra while squeezed
+    // Rendered icon→caption gap extra (TaskTile's label x reads this); the
+    // measurement constant TaskTile.iconCaptionGapExtra stays 15.
+    readonly property int captionGapExtra: (bar.tileContentCap > 0 || bar.minimalTiles)
+        ? bar.squeezeGapExtra : 15
     readonly property real fillExtra: {
         bar.layoutSeq   // dependency marker
         return Layout.fillExtra(bar.layoutParams, bar.baseTotalCache)
@@ -195,12 +217,13 @@ Item {
         let total = 0
         let launchers = 0
         let windows = 0
+        let winBase = 0   // Σ window-tile content widths (measurement, no lead-ins)
         const kids = bar.delegateKids()
         for (let i = 0; i < kids.length; ++i) {
             const it = kids[i]
             if (it.rowIndex !== undefined && it.baseWidth !== undefined) {
                 if (it.isLauncher) launchers++
-                else windows++
+                else { windows++; winBase += it.baseWidth }
             }
         }
         if (bar.launcherRowCount !== launchers) bar.launcherRowCount = launchers
@@ -236,8 +259,57 @@ Item {
             total += it.baseWidth + it.leadInset
         }
         bar.baseTotalCache = total
+        bar.evaluateSqueeze(kids.length, winBase)
         bar.layoutSeq++
         FocusService.clampSelection()   // §7.18: keep the keyboard selection valid
+    }
+    // Overflow ladder state (see tileContentCap above). nKids/winBase come
+    // from the refreshFill scan; windowRowCount was just refreshed there too.
+    function evaluateSqueeze(nKids, winBase) {
+        let cap = 0, min = false, why = "n/a", budget = 0, fixed = 0, gaps = 0
+        // Floor trigger: a squeezed tile must fit one caption glyph plus the
+        // ellipsis, else Qt collapses to a bare "…" — jump straight to the
+        // icon + first-character floor instead (user request 2026-12-25).
+        // Glyph estimates mirror LayoutEngine.minimalTileWidth; chrome mirrors
+        // TaskTile's label-x formula (pads + effective icon band + squeezed
+        // gap; tileVerticalPad 2 duplicated from the tile, see its comment).
+        const effIcon = Math.min(Config.windowIconSize,
+                                 bar.tileCrossHeightView - 2 * (3 + 2))
+        const floorTrigger = 2 * Config.padding + effIcon + bar.squeezeGapExtra
+            + Math.ceil(0.62 * 16) + 2 + 16
+        // Text-mode horizontal bars only — same applicability as §7.12 ungroup.
+        const applicable = !bar.vertical && !bar.gridMode && !Config.iconsOnlyMode
+            && nKids > 0 && bar.windowRowCount > 0
+        if (applicable) {
+            const desired = bar.baseTotalCache + Config.spacing * Math.max(0, nKids - 1)
+            if (desired <= bar.listLength) {
+                why = "fits"   // today's behaviour: content-hug widths + fill
+            } else {
+                fixed = bar.baseTotalCache - winBase   // launchers + all lead-ins
+                gaps = Config.spacing * Math.max(0, nKids - 1)
+                const availWin = Math.floor(bar.listLength - fixed - gaps)
+                budget = Math.floor(availWin / bar.windowRowCount)
+                if (budget >= floorTrigger) {
+                    // Squeezed: every window tile's content capped at the even
+                    // budget; captions elide harder, short titles keep their
+                    // natural width.
+                    cap = budget; why = "squeeze"
+                } else {
+                    // Extreme count: icon + first character for every tile.
+                    min = true; why = "minimal"
+                }
+            }
+        }
+        if (bar.tileContentCap !== cap) bar.tileContentCap = cap
+        if (bar.minimalTiles !== min) bar.minimalTiles = min
+        const state = why + " cap=" + Math.round(cap) + " min=" + min
+        if (state !== bar.lastSqueezeState) {
+            bar.lastSqueezeState = state
+            Log.log("layout", "squeeze: " + state + " listLength="
+                + Math.round(bar.listLength) + " nWin=" + bar.windowRowCount
+                + " budget=" + budget + " floorTrigger="
+                + Math.round(floorTrigger))
+        }
     }
     function notifyLayoutChanged() { bar.refreshFill() }
 

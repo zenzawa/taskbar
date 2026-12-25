@@ -142,6 +142,13 @@ Item {
                                                    titleProbe.implicitWidth)
                         + tile.iconCaptionGapExtra)
 
+    // Rendered icon→caption gap extra: the bar's squeezed value while window
+    // tiles are overflowing (user request 2026-12-25), full 15 otherwise. The
+    // measurement above always uses the full gap so the squeeze state can
+    // never feed itself through baseWidth.
+    readonly property int renderGapExtra: tile.taskbar !== null
+        ? tile.taskbar.captionGapExtra : tile.iconCaptionGapExtra
+
     // The window caption already carries the app name (KWin DisplayRole is
     // "title — app name"), so it is shown as-is; appending AppName again
     // would duplicate it. Falls back to AppName for empty captions.
@@ -160,9 +167,19 @@ Item {
          // pack to their padding while window gaps keep `spacing` (user request
          // 2026-12-25). Launchers carry no bg/border, so only the stride moves.
          ? Config.thickness + tile.leadInset
+         // Overflow ladder (user request 2026-12-25): extreme counts drop to
+         // the engine's icon + first-character floor; squeezed counts cap the
+         // content at the bar's even budget (lead-in stays outside the cap so
+         // separator clearance is preserved); normal counts keep today's
+         // content-hug + fill behaviour.
+         : (tile.taskbar !== null && tile.taskbar.minimalTiles)
+         ? Layout.minimalTileWidth(tile.taskbar.layoutParams) + tile.leadInset
          : Math.min(tile.effectiveMaxWidth,
                      tile.baseWidth + tile.leadInset
-                     + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0))
+                     + (tile.taskbar !== null ? tile.taskbar.fillExtra : 0),
+                     (tile.taskbar !== null && tile.taskbar.tileContentCap > 0)
+                         ? tile.taskbar.tileContentCap + tile.leadInset
+                         : tile.effectiveMaxWidth)
     // Tile cross-axis size comes from the bar: horizontal bars render tiles at
     // tileHeightPercent of the thickness inside a shrunk+centred ListView (user
     // request 2026-12-24 — centring lives on the view, never on the delegate,
@@ -372,9 +389,13 @@ Item {
         visible: !tile.squareTile
         anchors.verticalCenter: parent.verticalCenter
         x: Config.padding + tile.effectiveIconSize + Config.padding
-           + tile.leadInset + tile.iconCaptionGapExtra
+           + tile.leadInset + tile.renderGapExtra
         width: Math.max(0, tile.width - x - Config.padding)
-        text: tile.displayText
+        // Overflow floor (user request 2026-12-25): at extreme counts the
+        // caption collapses to its first character — no elision mark.
+        text: (tile.taskbar !== null && tile.taskbar.minimalTiles
+               && tile.displayText.length > 0)
+            ? tile.displayText.charAt(0) : tile.displayText
         // Window captions use the reference violet (user request 2026-12-24);
         // only horizontal window tiles ever show this label.
         color: Config.windowTileTextColor
@@ -384,7 +405,10 @@ Item {
         // tile widths still match the rendered text.
         font.pixelSize: 16
         wrapMode: Text.NoWrap        // one line; elided at the tile edge
-        elide: Text.ElideRight
+        // The first-character floor never elides (user request 2026-12-25);
+        // squeezed/normal captions keep the right-edge "…".
+        elide: (tile.taskbar !== null && tile.taskbar.minimalTiles)
+            ? Text.ElideNone : Text.ElideRight
     }
 
     // Phase 8d (spec §7.14): badge chrome — count pill (top trailing corner)
@@ -575,6 +599,11 @@ Item {
             // Phase 6: never leave the context menu pointing at a dead tile.
             const mc = tile.taskbar.menuController
             if (mc !== null && mc.open && mc.tile === tile) mc.close()
+            // Overflow squeeze parity (user request 2026-12-25): re-notify the
+            // bar so it rescans with the post-removal child list — the
+            // count-changed rescan can observe stale ListView children, which
+            // left cap/minimal stuck after a bulk close.
+            tile.taskbar.notifyLayoutChanged()
         }
     }
 

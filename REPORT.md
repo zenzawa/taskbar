@@ -4,9 +4,50 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:32 (clock label: colon → space)
+## Update — 2026-12-25 ~22:02 (window-tile overflow squeeze ladder)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Problem:** with many windows the row's desired width exceeded `listLength`
+  and excess tiles were simply clipped offscreen (ListView `clip: true`) —
+  unreachable. User asked for widths to shrink as the count grows, with the
+  icon↔caption gap tightening, bottoming out at icon + first character (no
+  elision) only at extreme counts.
+- **Implementation (3 files):**
+  - `core/LayoutEngine.js`: new `minimalTileWidth(p)` — floor tile = icon +
+    2·padding + one estimated glyph (~0.62×16px + slack), scaled like every
+    other content width; `layoutParams` gains `captionPixelSize: 16`.
+  - `ui/Taskbar.qml`: `evaluateSqueeze()` runs inside `refreshFill` from the
+    unsqueezed measurement widths (baseWidth stays gap-15, static inputs only)
+    so the state can never feed itself. Ladder: **fits** → unchanged behaviour;
+    **squeeze** → `tileContentCap` = even per-tile budget over window tiles
+    (launchers/lead-ins/gaps subtracted first) + gap extra 15→3
+    (`captionGapExtra`); **minimal** → budget below `floorTrigger`
+    (chrome 2·pad + effective icon + squeezed gap + glyph + ellipsis ≈ 67px).
+    Diagnostics: `Log.log("layout", "squeeze: …")` on every state change
+    (listLength/nWin/budget/floorTrigger). Per-bar state → multi-bar safe.
+  - `ui/TaskTile.qml`: width = minimal floor / capped / normal three-way;
+    label x reads `renderGapExtra`; caption collapses to `charAt(0)` with
+    `ElideNone` in minimal mode.
+- **Gotchas caught while verifying (live, 26 xterm test windows):**
+  1. At squeeze budgets too tight for glyph + ellipsis, Qt's ElideRight
+     collapses to a bare "…" — hence `floorTrigger` jumps straight to the
+     first-character floor instead (verified: nWin 21 → cap 69 squeeze,
+     22 → budget 66 < 67 → minimal).
+  2. Bulk window close left the state stuck: the count-changed rescan can see
+     stale ListView children and nothing re-notifies afterwards. Fixed by
+     notifying the bar from the existing `Component.onDestruction` cleanup
+     (a second handler was a parse error — "Property value set multiple
+     times"; merged into the drag/preview/menu cleanup block instead).
+     Verified: minimal → squeeze (cap 137) → fits as windows close.
+- **Runtime:** bar restarted several times during development; final clean
+  boot log `/tmp/qs-startbtn47.log` (IPC ready, only the benign QSettings
+  empty-key warning), quickshell PID **31246** (detached via setsid).
+  Stop with `kill 31246`. All test xterms killed; tree back to 2 windows.
+
+## Update — 2026-12-25 ~21:32 (clock label: colon → space)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked to drop the colon in the clock and use a space:
   `Qt.formatTime(..., "hh:mm")` → `"hh mm"` in both the initial `text` binding
