@@ -35,7 +35,10 @@ PanelWindow {
     // Geometry — proportioned to the reference (near-square menu, chunky rows).
     readonly property int menuWidth: 264
     readonly property int rowHeight: 44
-    readonly property int separatorHeight: 2
+    // Separators removed 2026-12-25 (user request) — tiles are delimited by
+    // their bevel borders now. Kept at 0 for easy revert: set back to 2 and
+    // re-add the separator Rectangle in the row delegate.
+    readonly property int separatorHeight: 0
     readonly property int edgePad: 6       // background frame above/below rows
     readonly property int stripRight: 22   // rows start right of the gradient strip
     readonly property int rightPad: 4
@@ -65,6 +68,7 @@ PanelWindow {
     readonly property color rowTextColor: "#4d29a8"
     readonly property color highlightColor: "#4e23cd"
     readonly property color highlightBorderColor: "#180732"
+    // Unused since separators were removed 2026-12-25; kept for revert.
     readonly property color separatorColor: "#8062c7"
 
     // Tile bevel (user request 2026-12-25): permanent raised-pixel border on
@@ -152,13 +156,8 @@ PanelWindow {
             Repeater {
                 model: menuWin.items
                 delegate: Item {
-                    // Readonly (not required) so Repeater still injects index /
-                    // modelData — the PreviewCard wrapper-delegate pattern.
-                    readonly property bool isLast:
-                        index === menuWin.items.length - 1
                     width: parent.width
-                    height: isLast ? menuWin.rowHeight
-                                   : menuWin.rowHeight + menuWin.separatorHeight
+                    height: menuWin.rowHeight
 
                     Item {
                         id: band
@@ -217,13 +216,6 @@ PanelWindow {
                             hoverEnabled: true
                             onClicked: menuWin.itemClicked(modelData)
                         }
-                    }
-                    Rectangle {   // separator below the row (none after the last)
-                        anchors.top: band.bottom
-                        width: parent.width
-                        height: menuWin.separatorHeight
-                        visible: !isLast
-                        color: menuWin.separatorColor
                     }
                 }
             }

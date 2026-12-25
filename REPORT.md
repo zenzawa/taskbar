@@ -4,6 +4,21 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~20:20 (menu separators removed)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked to remove the separators between start-menu tiles (they
+  read redundant now that every tile carries its own bevel border). The
+  separator Rectangle is gone from the row delegate, `separatorHeight` 2 → **0**
+  (kept for revert: set back to 2 and re-add the Rectangle), `separatorColor`
+  kept defined but unused. Row delegates are now a flat `rowHeight`, so the menu
+  rect shrinks 286 → **276px** tall; the bottom-anchored sidebar label follows
+  automatically (it anchors off `parent.height`).
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **39161** (detached via setsid), log
+  `/tmp/qs-startbtn24.log`. Stop with `kill 39161`.
+
 ## Update — 2026-12-25 ~20:14 (permanent bevel border on every menu tile)
 
 > Newest section; supersedes the sections below where they conflict.
