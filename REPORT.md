@@ -4,6 +4,28 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:44 (start button: 20px glyph→caption gap)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Gap:** user asked for 20px between the glyph and the "START" caption (was
+  one `Config.padding` = 6px). Caption x = `padding + iconW + 20`; button width
+  = `2·padding + startIconWidth + 20 + startLabel.implicitWidth`. Left/right
+  margins stay symmetric at `Config.padding`.
+- **Vertical centring — verified, no change needed:** both the glyph Image and
+  the caption Text already bind `anchors.verticalCenter` to the button centre.
+  Measured the PNG (stdlib zlib decode): canvas is opaque lavender ≈
+  (239,222,249) — close to but not identical to the tile bg #f6e1fa (246,225,
+  250), so the glyph renders as a faint rectangle on the tile; its ink bbox is
+  y[3..77] of 80 → top gap 3px vs bottom 2px = **0.33px imbalance at render
+  scale** (x: 5 vs 4 → 0.32px). Caps-only text at pixelSize 24 is optically
+  centred in its line box for typical font metrics. If the user still perceives
+  an offset, the fix would be a small optical nudge or cropping the canvas —
+  ask what specifically looks off before changing anything.
+- **Runtime:** bar restarted, clean boot (IPC ready 1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **19093**, managed job
+  `bash-02fdaea7461e4834` — LEFT RUNNING. Stop with `kill 19093`.
+
 ## Update — 2026-12-25 ~18:36 (start label 24px)
 
 > Newest section; supersedes the sections below where they conflict.

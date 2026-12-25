@@ -99,9 +99,11 @@ Item {
     // padding rhythm as TaskTile's label).
     readonly property real startIconAspect: 108 / 80
     readonly property int startIconWidth: Math.round(Config.windowIconSize * startIconAspect)
-    // padding + icon + padding + caption + padding — TaskTile's caption rhythm.
+    // padding + icon + 20px gap + caption + padding (user request 2026-12-25:
+    // 20px between glyph and caption, up from the shared padding). Margins stay
+    // symmetric: left = right = Config.padding.
     readonly property real startButtonWidth:
-        3 * Config.padding + startIconWidth + startLabel.implicitWidth
+        2 * Config.padding + startIconWidth + 20 + startLabel.implicitWidth
     // Separator glyph ink width at band scale (same formula as the overlay and
     // refreshFill's inkW).
     readonly property real sepGlyphWidth: bar.tileCrossHeightView * 29.12 / 180
@@ -499,7 +501,7 @@ Item {
         Text {                                        // caption (user-tuned size/colour)
             id: startLabel
             anchors.verticalCenter: parent.verticalCenter
-            x: Config.padding + bar.startIconWidth + Config.padding
+            x: Config.padding + bar.startIconWidth + 20   // 20px glyph→caption gap
             text: "START"
             // User request 2026-12-25: near-black caption at a fixed pixel size
             // (32 → 24 the same evening) — larger than the window-tile captions.
