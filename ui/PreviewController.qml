@@ -212,14 +212,15 @@ QtObject {
         TaskService.close(mi)
         Log.log("preview", "keyboard close window " + idx)
     }
-    // Tile centre along the bar axis, in screen coordinates. Scene coords
-    // of a full-span edge-anchored panel equal screen coords along that
-    // axis; subtracting the anchor item's scene origin keeps this correct
-    // even if the panel ever gains an offset.
+    // Tile centre along the bar axis, in screen coordinates. The panel is a
+    // full-span edge-anchored surface, so scene coords equal screen coords
+    // along that axis. Do NOT subtract the anchor item's origin: since the
+    // visible bar may be narrower than the surface and centered inside it
+    // (user request 2026-12-25), taskbarRoot's own offset is part of the
+    // tile's screen position that the popup margins need.
     function tileCenter(tile, horizontal) {
         if (tile === null || ctrl.anchorItem === null) return 0
         const p = tile.mapToItem(null, tile.width / 2, tile.height / 2)
-        const o = ctrl.anchorItem.mapToItem(null, 0, 0)
-        return horizontal ? p.x - o.x : p.y - o.y
+        return horizontal ? p.x : p.y
     }
 }

@@ -222,6 +222,23 @@ Singleton {
 
     property bool keyboardFocus: cfg.keyboardFocus
 
+    // --- Bar width / centering (user request 2026-12-25) ---
+    // Horizontal bars paint their visible surface at this fraction of the
+    // screen's width, centered on it. The layer surface itself stays
+    // full-span, so exclusive-zone window avoidance keeps covering the whole
+    // edge; only the painted Rectangle narrows. Vertical bars unaffected.
+    readonly property real barWidthFraction: 0.71875
+
+    // Visible-surface width and leading x for a screen of screenWidth logical
+    // px — shared by shell.qml's Rectangle and StartMenu's button alignment
+    // so both agree on where the centered bar starts.
+    function barContentWidth(screenWidth: int): int {
+        return Math.round(screenWidth * barWidthFraction)
+    }
+    function barContentX(screenWidth: int): int {
+        return Math.round((screenWidth - barContentWidth(screenWidth)) / 2)
+    }
+
     // True once the JSON file has been read (or failed); UI may rely on
     // defaults until then because JsonAdapter defaults match the spec.
     readonly property bool loaded: configFile.loaded

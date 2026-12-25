@@ -196,20 +196,20 @@ QtObject {
     }
 
     // --- geometry helpers ---
-    // Tile position in anchor-item scene coords. A full-span edge-anchored
-    // panel's scene coords equal screen coords along the panel axis (same
-    // derivation as PreviewController.tileCenter).
+    // Tile position in screen coords. The panel is a full-span edge-anchored
+    // surface, so scene coords equal screen coords (the visible bar may be
+    // narrower and centered inside it — user request 2026-12-25; do NOT
+    // subtract the anchor item's origin — same derivation as
+    // PreviewController.tileCenter).
     function tileSceneX(t) {
         if (t === null || t === undefined || ctrl.anchorItem === null) return 0
         const p = t.mapToItem(null, 0, 0)
-        const o = ctrl.anchorItem.mapToItem(null, 0, 0)
-        return p.x - o.x
+        return p.x
     }
     function tileSceneY(t) {
         if (t === null || t === undefined || ctrl.anchorItem === null) return 0
         const p = t.mapToItem(null, 0, 0)
-        const o = ctrl.anchorItem.mapToItem(null, 0, 0)
-        return p.y - o.y
+        return p.y
     }
 
     // --- item builders ---

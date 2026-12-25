@@ -94,7 +94,15 @@ ShellRoot {
             // list flow would need a positioner-based layout (documented
             // limitation in REPORT.md — grid mode mirrors correctly).
             Rectangle {
-                anchors.fill: parent
+                // User request 2026-12-25: horizontal bars paint a visible
+                // surface spanning Config.barWidthFraction of the screen's
+                // width, centered on it. The PanelWindow stays full-span (the
+                // exclusive zone keeps covering the whole edge, so window
+                // avoidance is unchanged); vertical bars stay full-span.
+                x: horizontal ? Config.barContentX(parent.width) : 0
+                y: 0
+                width: horizontal ? Config.barContentWidth(parent.width) : parent.width
+                height: parent.height
                 color: Config.barBackgroundColor
                 LayoutMirroring.enabled: Config.rtl
                 LayoutMirroring.childrenInherit: true

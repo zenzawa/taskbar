@@ -174,9 +174,15 @@ PanelWindow {
 
     // Menu rect position: aligned to the start button's leading edge, above
     // (bottom edge) / below (top edge) the bar, clamped like TaskContextMenu.
+    // The bar is centered inside a full-span surface on horizontal edges
+    // (user request 2026-12-25): shift the alignment reference from the
+    // screen edge to the bar's edge via Config.barContentX. Vertical bars
+    // keep the full-span surface, so no shift there.
+    readonly property bool horizontalBar: Config.edge === "top" || Config.edge === "bottom"
     readonly property real menuX: Config.rtl
-        ? Math.max(gap, screen.width - gap - menuWidth - Config.barPadding)
-        : Config.barPadding
+        ? Math.max(gap, screen.width - (horizontalBar ? Config.barContentX(screen.width) : 0)
+                       - gap - menuWidth - Config.barPadding)
+        : (horizontalBar ? Config.barContentX(screen.width) : 0) + Config.barPadding
     readonly property real menuY: Config.edge === "bottom"
         ? Math.max(gap, screen.height - Config.thickness - gap - menuHeight
                    - verticalNudge)
