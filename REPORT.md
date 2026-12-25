@@ -4,9 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~21:29 (20px gap between watch icon and time)
+## Update — 2026-12-25 ~21:34 (clock tile: +15px left pad, font +4)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for 15px more left padding on the clock tile and a
+  4px larger font → `clockLeftPadExtra: 15` pushes the watch icon (and with it
+  the text, which is positioned relative to the icon) away from the left bevel,
+  and the tile width grows by the same amount; caption `font.pixelSize` 20 →
+  **24**. Both live in the clock property block for easy retune.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **16910** (detached via setsid), log
+  `/tmp/qs-startbtn39.log`. Stop with `kill 16910`.
+
+## Update — 2026-12-25 ~21:29 (20px gap between watch icon and time)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for 20px of space between the clock tile's watch icon
   and its time text → new `clockIconTextGap: 20` (history: shared

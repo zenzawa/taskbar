@@ -606,14 +606,17 @@ Item {
     // Gap between the watch icon and the time text. History 2026-12-25:
     // shared Config.padding → 20 (user request).
     readonly property int clockIconTextGap: 20
+    // Extra left padding on top of Config.padding (user request 2026-12-25):
+    // pushes the watch icon 15px away from the tile's left bevel.
+    readonly property int clockLeftPadExtra: 15
     readonly property url clockNoonUrl: Qt.resolvedUrl("../assets/icon_watch_noon.png")
     readonly property url clockEveningUrl: Qt.resolvedUrl("../assets/icon_watch_evening.png")
     readonly property url clockNightUrl: Qt.resolvedUrl("../assets/icon_watch_night.png")
     Item {
         id: clockBox
         visible: !bar.vertical
-        width: 2 * Config.padding + clockIconSize + clockIconTextGap
-            + clockLabel.implicitWidth
+        width: 2 * Config.padding + clockLeftPadExtra + clockIconSize
+            + clockIconTextGap + clockLabel.implicitWidth
         height: bar.tileCrossHeightView              // same band as window tiles
         x: Config.rtl ? Config.barPadding
                       : parent.width - width - Config.barPadding
@@ -644,7 +647,7 @@ Item {
         Image {                                       // watch icon, left of time
             id: clockIcon
             anchors.verticalCenter: parent.verticalCenter
-            x: Config.padding
+            x: Config.padding + clockLeftPadExtra
             width: clockIconSize
             height: clockIconSize
             fillMode: Image.PreserveAspectFit
@@ -653,11 +656,12 @@ Item {
         Text {
             id: clockLabel
             anchors.verticalCenter: parent.verticalCenter
-            x: Config.padding + clockIconSize + clockIconTextGap
+            x: Config.padding + clockLeftPadExtra + clockIconSize
+                + clockIconTextGap
             text: Qt.formatTime(new Date(), "hh:mm")
             color: Config.windowTileTextColor
             font.family: Theme.fontFamily
-            font.pixelSize: 20
+            font.pixelSize: 24                        // was 20; +4 user request
         }
         // Hour → icon mapping (user spec): [6,16) noon, [16,20) evening,
         // otherwise night. refreshWatch() feeds both the label and the icon
