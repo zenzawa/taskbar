@@ -27,11 +27,11 @@ PanelWindow {
     signal dismissed()
 
     readonly property int gap: 4
-    // Empirical upward shift on the bottom edge so the menu clears the bar —
-    // same root cause as the preview popup's 45px and the context menu's 50px
-    // nudge (REPORT.md Open 1). Tunable: set to 0 if the menu floats too high,
-    // raise it if it still overlaps the bar.
-    readonly property int verticalNudge: 45
+    // Upward shift on the bottom edge so the menu clears the bar (same root
+    // cause as the preview popup's nudge and the context menu's, REPORT.md
+    // Open 1). User request 2026-12-26: translate the menus down by 45px →
+    // back to 0 (natural gap above the bar). Tunable: >0 lifts, <0 drops.
+    readonly property int verticalNudge: 0
 
     // Geometry — proportioned to the reference (near-square menu, chunky rows).
     readonly property int menuWidth: 264

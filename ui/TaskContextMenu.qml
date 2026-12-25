@@ -43,9 +43,11 @@ PanelWindow {
     // 2026-12-23), so hover highlights and separators never touch the border.
     readonly property int menuPad: 6
     readonly property int iconSize: 16
-    // Empirical upward shift on the bottom edge so the menu clears the bar
-    // (user: "translate it up by around 50px").
-    readonly property int verticalNudge: 50
+    // Upward shift on the bottom edge so the menu clears the bar (user:
+    // "translate it up by around 50px"). User request 2026-12-26: translate
+    // the menus down → 0, matching the start menu (natural gap above the
+    // bar). Tunable: >0 lifts, <0 drops.
+    readonly property int verticalNudge: 0
     readonly property int menuRadius: 8
     readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
     // Row hover colour: a brighter version of the menu background (user

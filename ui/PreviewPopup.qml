@@ -23,9 +23,10 @@ PanelWindow {
     readonly property int contentPad: 6
     // Temporary empirical offset (user request 2026-12-23 ~12:15, vertical
     // position bug parked — see REPORT.md Open 1): extra logical px the
-    // popup sits above the bar on bottom edges. Set to 0 / remove once the
-    // root cause is fixed.
-    readonly property int verticalNudge: 45
+    // popup sits above the bar on bottom edges. User request 2026-12-26:
+    // set to 0 — all three popup surfaces now sit at their natural gap above
+    // the bar. Tunable: >0 lifts, <0 drops.
+    readonly property int verticalNudge: 0
     readonly property bool horizontal: Config.edge === "top" || Config.edge === "bottom"
 
     screen: controller.screen
