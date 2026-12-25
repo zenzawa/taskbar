@@ -41,15 +41,13 @@ PanelWindow {
     // re-add the separator Rectangle in the row delegate.
     readonly property int separatorHeight: 0
     // Padding (user requests 2026-12-25): tiles ran edge-to-edge, then right
-    // padding was added. History: vertical frame 6 → 0; right pad 4 → 0 → 2 →
-    // 4 — the first "2" was eaten by the border's own lane (tiles ended exactly
-    // where the border began, so no gap showed and the same-colour border merged
-    // with the tiles' dark right bevels into one band). With 4, the outer 2px
-    // hosts the #4c23c9 menu border and the next 2px show canvas between tile
-    // and border. Rows still start exactly at the strip's right edge.
+    // padding came and went. History: vertical frame 6 → 0; right pad
+    // 4 → 0 → 2 → 4 → 0 — final state per user: no padding, tiles edge-to-
+    // edge, and the (now 3px) border overlays the tiles' right edge. Rows still
+    // start exactly at the strip's right edge.
     readonly property int edgePad: 0       // background frame above/below rows
     readonly property int stripRight: stripZoneWidth   // rows touch the strip
-    readonly property int rightPad: 4      // 2px border lane + 2px canvas gap
+    readonly property int rightPad: 0      // tiles edge-to-edge (user request)
     readonly property int itemFontPixelSize: 20   // matches the START caption
     readonly property var items: ["New Game", "Load Game", "My Pictures",
                                   "Control Panel", "Restart", "Shut Down"]
@@ -87,7 +85,7 @@ PanelWindow {
     // Menu-level right border (user request 2026-12-25): a continuous 2px line
     // along the menu's right edge, drawn over the tiles' right bevels so the
     // frame reads as one clean line instead of per-tile segments.
-    readonly property int menuRightBorderWidth: 2
+    readonly property int menuRightBorderWidth: 3   // user request 2026-12-25
     readonly property color menuRightBorderColor: "#4c23c9"
 
     anchors { top: true; bottom: true; left: true; right: true }

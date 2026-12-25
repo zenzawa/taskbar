@@ -4,9 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~20:37 (border visible as its own line — rightPad 4)
+## Update — 2026-12-25 ~20:44 (3px right border, padding removed)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for a 3px right border and no right padding →
+  `menuRightBorderWidth` 2 → **3** and `rightPad` 4 → **0** (history this
+  evening: 4 → 0 → 2 → 4 → 0). Tiles are edge-to-edge again (span x 20..264) and
+  the continuous 3px `#4c23c9` border overlays their right edge (x 261..264),
+  merging visually with the tiles' 3px dark right bevels into one uniform band.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **48366** (detached via setsid), log
+  `/tmp/qs-startbtn32.log`. Stop with `kill 48366`.
+
+## Update — 2026-12-25 ~20:37 (border visible as its own line — rightPad 4)
+
+> Supersedes the sections below where they conflict.
 
 - **Question:** user asked why the start menu itself has no 2px right border.
   Diagnosis: the border **was** rendering — but invisibly as a distinct frame,
