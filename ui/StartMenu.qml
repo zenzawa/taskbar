@@ -81,6 +81,11 @@ PanelWindow {
     readonly property int tileBevelWidth: 3
     readonly property color tileBevelLightColor: "#ffeeff"
     readonly property color tileBevelDarkColor: "#4c23c9"
+    // Menu-level right border (user request 2026-12-25): a continuous 2px line
+    // along the menu's right edge, drawn over the tiles' right bevels so the
+    // frame reads as one clean line instead of per-tile segments.
+    readonly property int menuRightBorderWidth: 2
+    readonly property color menuRightBorderColor: "#4c23c9"
 
     anchors { top: true; bottom: true; left: true; right: true }
     exclusiveZone: -1
@@ -224,6 +229,15 @@ PanelWindow {
                     }
                 }
             }
+        }
+
+        // Continuous border on the menu's right edge (over the tile bevels).
+        Rectangle {
+            x: parent.width - menuWin.menuRightBorderWidth
+            y: 0
+            width: menuWin.menuRightBorderWidth
+            height: parent.height
+            color: menuWin.menuRightBorderColor
         }
 
         // Vertical sidebar label, centred on the strip column (the rotated Text
