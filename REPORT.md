@@ -4,9 +4,71 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~22:10 (pinned-tile packing decoupled from separator)
+## Update — 2026-12-25 ~23:35 (Meta/Super opens the start menu)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user asked that pressing the Windows/Super key open the start
+  menu.
+- **Code:** `services/IpcService.qml` gained `startMenu()`, which toggles
+  `startMenuOpen` on the first registered bar (same null-guard + log style as
+  the other fns). Verified end-to-end: `qs -p <dir> ipc call taskbar startMenu`
+  logs `startMenu -> open=true` / `open=false` and the menu renders aligned to
+  the START button on the centered bar (screenshot crop checked).
+- **Binding (user config, outside the repo):**
+  - `~/.local/share/applications/taskbar-start-menu.desktop` — command
+    shortcut: `Type=Application`,
+    `Exec=/run/current-system/sw/bin/qs -p <dir> ipc call taskbar startMenu`,
+    `NoDisplay=true`, `X-KDE-GlobalAccel-CommandShortcut=true`.
+  - `~/.config/kglobalshortcutsrc` (written with `kwriteconfig6`):
+    `[services][taskbar-start-menu.desktop] openStartMenu=Meta,,…` — bare Meta
+    is a valid accelerator here (plasmashell already shipped one).
+  - plasmashell's `activate application launcher` unbound from Meta so Super
+    has exactly one owner; Alt+F1 kept for KRunner.
+- **Activation caveat:** Plasma 6 runs kglobalaccel inside KWin and registers
+  command-shortcut components only at compositor start — verified live: after
+  `kbuildsycoca6` + `org.kde.KWin.reconfigure` the new component is absent
+  from `busctl --user tree org.kde.kglobalaccel` while all other `.desktop`
+  components are present. User chose (~23:35) to wait for the next login
+  instead of restarting KWin (which would close open windows). Until then
+  Super is inert by design. Post-login check: press Super → menu toggles; if
+  silent, look for `/component/taskbar-start-menu.desktop` in the kglobalaccel
+  tree.
+- **Runtime:** quickshell PID **25523** (detached via setsid), log
+  `/tmp/qs-startbtn51.log`. Stop with `kill 25523`.
+
+## Update — 2026-12-25 ~23:18 (centered bar at 71.875% screen width)
+
+> Supersedes the sections below where they conflict.
+
+- **Request:** user asked for the taskbar to span 71.875% of the total screen
+  width and be centered on it (initial message said "0.71875%", corrected to
+  71.875% before implementation).
+- **Design:** the visible `Rectangle` in shell.qml narrows to
+  `Config.barWidthFraction` (0.71875) of screen width and centers on it;
+  the layer surface itself stays full-span, so the exclusive zone keeps
+  covering the whole edge (window avoidance unchanged) — only the painted
+  strip narrows. Vertical bars stay full-span. Shared helpers in Config.qml:
+  `barContentWidth(screenWidth)` / `barContentX(screenWidth)`.
+- **Coordinate fallout fixed:** `PreviewController.tileCenter` and
+  `MenuController.tileSceneX/Y` previously subtracted the anchor item's scene
+  origin; with a centered inner Rectangle that subtraction would make preview
+  popups and context menus land 288px left of their tiles. Scene coords of the
+  full-span surface already equal screen coords, so the subtraction is gone.
+  `StartMenu.menuX` alignment shifts by `Config.barContentX` on horizontal
+  edges only (vertical bars keep the full-span surface).
+- **Verified:** exact row scan — bar strip device x 360..2199 = logical
+  288.0..1760.0, width 1472.00px = exactly 71.875% of 2048, insets 288.0 /
+  288.0 (dead center). Screenshot on Desktop 3: START + launchers + window
+  tiles + clock all render inside the narrowed bar; wallpaper visible at both
+  sides. Switched back to the user's Desktop 4 afterwards. Clean boot, no
+  errors. Commit `d8b4db1`.
+- **Runtime:** quickshell PID **22199** (detached via setsid), log
+  `/tmp/qs-startbtn50.log`. Stop with `kill 22199`.
+
+## Update — 2026-12-25 ~22:10 (pinned-tile packing decoupled from separator)
+
+> Supersedes the sections below where they conflict.
 
 - **Report:** user saw that on a desktop with no windows the launcher↔window
   separator disappears *and* the pinned-tile spacing grows. Their config has
