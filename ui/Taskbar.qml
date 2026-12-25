@@ -94,12 +94,30 @@ Item {
     // the pinned launchers. Visual only for now — no click behaviour, no drag/
     // menu involvement (it is not a delegate, so every delegate scan skips it).
     // Horizontal bars only; startReserve keeps the ListView / grid / fill maths
-    // starting after it. Glyph: assets/start_button.png (native 108×80).
+    // starting after it. Glyph: assets/start_button.png (native 108×80); caption
+    // "START" beside it in the window-tile caption style (same font/colour and
+    // padding rhythm as TaskTile's label).
     readonly property real startIconAspect: 108 / 80
     readonly property int startIconWidth: Math.round(Config.windowIconSize * startIconAspect)
-    readonly property real startButtonWidth: startIconWidth + 2 * Config.padding
-    readonly property real startReserve: (Config.showStartButton && !bar.vertical)
-        ? bar.startButtonWidth + Config.spacing : 0
+    // padding + icon + padding + caption + padding — TaskTile's caption rhythm.
+    readonly property real startButtonWidth:
+        3 * Config.padding + startIconWidth + startLabel.implicitWidth
+    // Separator glyph ink width at band scale (same formula as the overlay and
+    // refreshFill's inkW).
+    readonly property real sepGlyphWidth: bar.tileCrossHeightView * 29.12 / 180
+    // Head separator (user request 2026-12-25): same glyph/clearance as the
+    // group separator, between the start button and the pinned launchers.
+    // Visible only when there are pinned tiles to separate from. Its gap region
+    // keeps separatorGap clear of the button's right edge AND of the first
+    // launcher icon glyph — whose left edge sits pinnedTilePad − spacing/2
+    // inside its delegate box — so region = 2·gap + inkW − (pad − spacing/2).
+    readonly property bool startSeparatorVisible: Config.showStartButton && !bar.gridMode
+        && !bar.vertical && bar.launcherRowCount > 0
+    readonly property real startSepRegionWidth: 2 * Config.separatorGap + sepGlyphWidth
+        - Config.pinnedTilePad + Config.spacing / 2
+    readonly property real startReserve: (!Config.showStartButton || bar.vertical) ? 0
+        : bar.startButtonWidth + (bar.startSeparatorVisible
+            ? bar.startSepRegionWidth : Config.spacing)
 
     // Tile cross-axis size: horizontal bars render tiles at tileHeightPercent
     // of the thickness (user request 2026-12-24); vertical bars keep full
@@ -449,32 +467,69 @@ Item {
             anchors.fill: parent
             color: Config.windowTileColor
         }
-        Item {                                        // idle bevel — same strips as TaskTile
+        // Bevel inverted to the ACTIVE window-tile style (user request
+        // 2026-12-25): top/left 3px #ffeeff, bottom/right 3px #4c23c9.
+        Item {
             anchors.fill: parent
-            Rectangle {   // top: 1.5px #4c23c9
-                y: 0; width: parent.width; height: 1.5
-                color: "#4c23c9"
+            Rectangle {   // top: 3px #ffeeff
+                y: 0; width: parent.width; height: 3
+                color: "#ffeeff"
             }
-            Rectangle {   // bottom: 3px #ffeeff
+            Rectangle {   // bottom: 3px #4c23c9
                 y: parent.height - 3; width: parent.width; height: 3
-                color: "#ffeeff"
-            }
-            Rectangle {   // left: 3px #4c23c9 (drawn last, owns the corners)
-                x: 0; y: 0; width: 3; height: parent.height
                 color: "#4c23c9"
             }
-            Rectangle {   // right: 3px #ffeeff
-                x: parent.width - 3; y: 0; width: 3; height: parent.height
+            Rectangle {   // left: 3px #ffeeff (drawn last, owns the corners)
+                x: 0; y: 0; width: 3; height: parent.height
                 color: "#ffeeff"
+            }
+            Rectangle {   // right: 3px #4c23c9
+                x: parent.width - 3; y: 0; width: 3; height: parent.height
+                color: "#4c23c9"
             }
         }
         Image {                                       // glyph, left-aligned like window tiles
-            x: Config.padding                         // equal margins: width = icon + 2×padding
             anchors.verticalCenter: parent.verticalCenter
+            x: Config.padding
             width: bar.startIconWidth
             height: Config.windowIconSize
             fillMode: Image.PreserveAspectFit
             source: Qt.resolvedUrl("../assets/start_button.png")
+        }
+        Text {                                        // caption, window-tile style
+            id: startLabel
+            anchors.verticalCenter: parent.verticalCenter
+            x: Config.padding + bar.startIconWidth + Config.padding
+            text: "START"
+            color: Config.windowTileTextColor
+            font.family: Theme.fontFamily
+            font.pointSize: Math.max(8, Theme.fontPointSize)
+        }
+    }
+
+    // Head separator between the start button and the pinned launchers (user
+    // request 2026-12-25): same glyph, band height and clearance as the group
+    // separator. Its gap region is folded into startReserve, so the tile row
+    // starts exactly one separatorGap past the glyph. Overlay-only: no drag,
+    // menu or layout involvement beyond the reserve.
+    Item {
+        id: startSeparatorBox
+        visible: bar.startSeparatorVisible
+        width: bar.sepGlyphWidth
+        height: bar.tileCrossHeightView                // ink bbox height = band
+        x: Config.rtl
+            ? parent.width - Config.barPadding - bar.startButtonWidth
+              - Config.separatorGap - bar.sepGlyphWidth
+            : Config.barPadding + bar.startButtonWidth + Config.separatorGap
+        y: Math.round((parent.height - height) / 2)
+        clip: true
+        Image {
+            x: -bar.tileCrossHeightView * 26.88 / 180   // ink bbox origin, scaled
+            y: -bar.tileCrossHeightView * 18 / 180
+            width: bar.tileCrossHeightView * 91 / 180   // full canvas, scaled
+            height: bar.tileCrossHeightView * 214 / 180
+            source: Qt.resolvedUrl("../assets/group_separator.svg")
+            cache: false
         }
     }
 

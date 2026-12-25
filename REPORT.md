@@ -4,6 +4,41 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:25 (start button: START label, inverted bevel, head separator)
+
+> Newest section; supersedes the sections below where they conflict.
+
+Three follow-up requests on the start button, all implemented in
+`ui/Taskbar.qml` (still visual only, no click behaviour):
+
+- **"START" caption** beside the glyph, in the exact window-tile caption style:
+  `Theme.fontFamily`, `max(8, Theme.fontPointSize)`, `windowTileTextColor`,
+  TaskTile's padding rhythm (icon at `padding`, caption one `padding` past the
+  icon, right margin `padding`). Button width is now
+  `3·padding + startIconWidth + startLabel.implicitWidth` (~95px at defaults).
+- **Bevel inverted to the ACTIVE window-tile style** (user request): top/left
+  3px #ffeeff, bottom/right 3px #4c23c9 — top grew 1.5px → 3px; strips still
+  drawn top→bottom→left→right so left/right own the corners.
+- **Head separator** after the button, same glyph/band/clearance as the group
+  separator: new `startSeparatorBox` overlay + `startSeparatorVisible` gate
+  (`showStartButton && !gridMode && !vertical && launcherRowCount > 0` — i.e. it
+  appears once pinned tiles exist). Its gap region is folded into `startReserve`
+  instead of touching delegate insets: region width =
+  `2·separatorGap + sepGlyphWidth − pinnedTilePad + spacing/2`, derived so the
+  glyph keeps `separatorGap` clear of BOTH the button's right edge and the first
+  launcher icon glyph (whose left edge sits `pinnedTilePad − spacing/2` inside
+  its delegate box). Without the separator the reserve falls back to
+  `buttonWidth + spacing`. Glyph x = `barPadding + startButtonWidth +
+  separatorGap` (RTL mirrored, including the button width term).
+- **Binding-loop check:** `startReserve ← startSeparatorVisible ←
+  launcherRowCount` chain verified safe — refreshFill writes launcherRowCount
+  before reading contentOffsetX, and nothing in that dependency chain feeds back
+  into refreshFill's inputs (baseWidth stays fill-extra-free). New shared
+  `sepGlyphWidth` property mirrors refreshFill's inkW formula.
+- **Runtime:** bar restarted, clean boot (IPC ready 1s, 0 errors / 0 binding
+  loops / 0 warnings), quickshell PID **15231**, managed job
+  `bash-1ffa71c4aa214a1b` — LEFT RUNNING. Stop with `kill 15231`.
+
 ## Update — 2026-12-25 ~18:18 (start button — visual only)
 
 > Newest section; supersedes the sections below where they conflict.
