@@ -77,14 +77,29 @@ Item {
     // length too — LayoutEngine's stripe/fill maths works on the inner span.
     readonly property real listLength: Math.max(0,
         (bar.vertical ? parent.height : parent.width)
-        - bar.pagerReserve - 2 * Config.barPadding)
+        - bar.pagerReserve - 2 * Config.barPadding - bar.startReserve)
 
     // Leading-edge offset of the tile row: symmetric end padding on horizontal
-    // bars, mirrored under RTL (§7.20); vertical bars inset from the top.
+    // bars, mirrored under RTL (§7.20); vertical bars inset from the top. The
+    // start button reserves its width + one spacing at the leading edge
+    // (startReserve), so the row begins after it; in RTL the button sits at the
+    // right edge and the row keeps the left padding (+ pager reserve).
     readonly property real contentOffsetX: bar.vertical ? 0 : (Config.rtl
-        ? Math.max(0, parent.width - Config.barPadding - bar.listLength)
-        : Config.barPadding)
+        ? Config.barPadding + bar.pagerReserve
+        : Config.barPadding + bar.startReserve)
     readonly property real contentOffsetY: bar.vertical ? Config.barPadding : 0
+
+    // --- start button geometry (user request 2026-12-25) ---
+    // A window-tile-styled button pinned to the bar's leading edge, ahead of
+    // the pinned launchers. Visual only for now — no click behaviour, no drag/
+    // menu involvement (it is not a delegate, so every delegate scan skips it).
+    // Horizontal bars only; startReserve keeps the ListView / grid / fill maths
+    // starting after it. Glyph: assets/start_button.png (native 108×80).
+    readonly property real startIconAspect: 108 / 80
+    readonly property int startIconWidth: Math.round(Config.windowIconSize * startIconAspect)
+    readonly property real startButtonWidth: startIconWidth + 2 * Config.padding
+    readonly property real startReserve: (Config.showStartButton && !bar.vertical)
+        ? bar.startButtonWidth + Config.spacing : 0
 
     // Tile cross-axis size: horizontal bars render tiles at tileHeightPercent
     // of the thickness (user request 2026-12-24); vertical bars keep full
@@ -415,6 +430,51 @@ Item {
             height: bar.tileCrossHeightView * 214 / 180
             source: Qt.resolvedUrl("../assets/group_separator.svg")
             cache: false
+        }
+    }
+
+    // Start button tile (user request 2026-12-25): renders like a window tile —
+    // same band height, background and idle border bevel — carrying the bundled
+    // pixel-art glyph. Fixed at the leading edge (LTR: left, RTL: right), ahead
+    // of the pinned launchers; startReserve keeps the tile row clear of it.
+    Item {
+        id: startButtonBox
+        visible: Config.showStartButton && !bar.vertical
+        width: bar.startButtonWidth
+        height: bar.tileCrossHeightView              // same band as window tiles
+        x: Config.rtl ? parent.width - width - Config.barPadding
+                      : Config.barPadding
+        y: Math.round((parent.height - height) / 2)  // centred like the ListView
+        Rectangle {                                   // tile background
+            anchors.fill: parent
+            color: Config.windowTileColor
+        }
+        Item {                                        // idle bevel — same strips as TaskTile
+            anchors.fill: parent
+            Rectangle {   // top: 1.5px #4c23c9
+                y: 0; width: parent.width; height: 1.5
+                color: "#4c23c9"
+            }
+            Rectangle {   // bottom: 3px #ffeeff
+                y: parent.height - 3; width: parent.width; height: 3
+                color: "#ffeeff"
+            }
+            Rectangle {   // left: 3px #4c23c9 (drawn last, owns the corners)
+                x: 0; y: 0; width: 3; height: parent.height
+                color: "#4c23c9"
+            }
+            Rectangle {   // right: 3px #ffeeff
+                x: parent.width - 3; y: 0; width: 3; height: parent.height
+                color: "#ffeeff"
+            }
+        }
+        Image {                                       // glyph, left-aligned like window tiles
+            x: Config.padding                         // equal margins: width = icon + 2×padding
+            anchors.verticalCenter: parent.verticalCenter
+            width: bar.startIconWidth
+            height: Config.windowIconSize
+            fillMode: Image.PreserveAspectFit
+            source: Qt.resolvedUrl("../assets/start_button.png")
         }
     }
 

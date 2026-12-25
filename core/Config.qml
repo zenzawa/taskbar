@@ -63,6 +63,11 @@ Singleton {
             property bool ungroupWhenFull: false
             property bool separateLaunchers: true
 
+            // Start button (user request 2026-12-25): window-tile-styled button
+            // fixed at the bar's leading edge, ahead of the pinned launchers.
+            // Visual only for now; turning it off removes its reserved space too.
+            property bool showStartButton: true
+
             property bool showOnlyCurrentDesktop: false
             property bool showOnlyCurrentActivity: false
             property bool showOnlyCurrentScreen: false
@@ -169,6 +174,7 @@ Singleton {
     property bool groupApplications: cfg.groupApplications
     property bool ungroupWhenFull: cfg.ungroupWhenFull
     property bool separateLaunchers: cfg.separateLaunchers
+    property bool showStartButton: cfg.showStartButton
 
     property bool showOnlyCurrentDesktop: cfg.showOnlyCurrentDesktop
     property bool showOnlyCurrentActivity: cfg.showOnlyCurrentActivity

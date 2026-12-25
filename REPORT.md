@@ -4,6 +4,36 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~18:18 (start button — visual only)
+
+> Newest section; supersedes the sections below where they conflict.
+
+User added a **start button** at the very front of the bar, ahead of the pinned
+launchers, styled as a window tile and carrying their pixel-art glyph
+(`assets/start_button.png`, native 108×80). **Visual only — no click behaviour**
+(user: "dont care about functionality now"). It is not a delegate, so every
+delegate scan (refreshFill, tileAt, tileForActiveWindow) skips it.
+
+- **Look:** same band height (`tileCrossHeightView` = 38), `windowTileColor`
+  (#f6e1fa) background, idle bevel strips copied from TaskTile (top 1.5px /
+  left 3px #4c23c9, bottom / right 3px #ffeeff, sharp corners). Glyph
+  left-aligned at `Config.padding`, height `windowIconSize` (26), aspect-fit →
+  ~35×26. Tile width = icon width + 2×padding = **47px**.
+- **Geometry:** independent overlay Item at the leading edge (LTR: x =
+  barPadding; RTL: right edge). New `startReserve` = button width + one spacing
+  (= 52) is subtracted from `listLength` and added to the LTR `contentOffsetX`,
+  so ListView / gridHost / fillExtra / evaluateUngroup / sepCenterX all follow
+  automatically (all consumers are bindings in Taskbar.qml). The RTL row offset
+  was rewritten as `barPadding + pagerReserve` — bit-identical to the old
+  formula when the reserve is 0. Vertical bars: button hidden, zero reserve.
+- **Config:** new key `showStartButton` (default true), also added to
+  config.json; turning it off removes the reserved space too.
+- **Caveat:** the icon aspect is hardcoded as `startIconAspect = 108/80` in
+  Taskbar.qml — update that constant if the glyph image is ever swapped.
+- **Runtime:** fresh boot clean (IPC ready in 1s, 0 errors / 0 binding loops /
+  0 warnings), quickshell PID **13601**, managed job `bash-188ff2ed7a1948fa`
+  — LEFT RUNNING so the user can see the button. Stop with `kill 13601`.
+
 ## Update — 2026-12-25 ~00:45 (session wrap-up — paused for shutdown)
 
 > Newest section; supersedes the sections below where they conflict. User is
