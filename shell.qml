@@ -135,8 +135,8 @@ ShellRoot {
             }
             // Start menu (user request 2026-12-25): pixel-art surface opened by
             // the start button's click — state lives on the Taskbar; item clicks
-            // and dismissals close it here. Items are visual-only for now
-            // (itemClicked carries the label for future actions).
+            // and dismissals close it here. Item actions fire inside StartMenu
+            // (trigger()); this handler only closes the surface.
             StartMenu {
                 screen: modelData
                 open: taskbarRoot.startMenuOpen

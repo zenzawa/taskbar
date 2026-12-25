@@ -4,9 +4,36 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-25 ~20:53 (start button pressed-bevel while menu open)
+## Update — 2026-12-25 ~20:58 (start menu action tiles wired)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user redefined the six start-menu tiles (bottom-to-top: Shut Down,
+  Restart, Log Out, Sleep, Lock, Apps) and asked each to fire a real action.
+  `items` is now `["Apps", "Lock", "Sleep", "Log Out", "Restart", "Shut Down"]`
+  (top-to-bottom). New `trigger(label)` in StartMenu.qml dispatches via
+  `Quickshell.execDetached` (verified present on QuickshellGlobal in the 0.3.0
+  qmltypes before use), all detached:
+  - **Apps** → `rofi -show drun` (rofi 2.0.0 installed; application-launcher mode)
+  - **Lock** → `qdbus org.freedesktop.ScreenSaver /org/freedesktop/ScreenSaver
+    org.freedesktop.ScreenSaver.Lock` (KWin implements Lock — introspected)
+  - **Sleep** → `qdbus org.freedesktop.PowerManagement
+    /org/freedesktop/PowerManagement org.freedesktop.PowerManagement.Suspend`
+    (kded6/powerd exposes Suspend — introspected)
+  - **Log Out / Restart / Shut Down** → `org.kde.Shutdown.logout`,
+    `.logoutAndReboot`, `.logoutAndShutdown` on `/Shutdown` (the same verbs the
+    Plasma shutdown dialog uses — all three introspected present)
+  Row click now calls `trigger(modelData)` then `itemClicked(modelData)` (shell
+  closes the surface as before). Actions were NOT fired live during testing to
+  avoid actually locking/suspending/shutting the machine; every DBus target was
+  verified read-only via busctl introspection first.
+- **Runtime:** bar restarted, clean boot (IPC ready ~2s, 0 errors / 0 binding
+  loops), quickshell PID **53179** (detached via setsid), log
+  `/tmp/qs-startbtn35.log`. Stop with `kill 53179`.
+
+## Update — 2026-12-25 ~20:53 (start button pressed-bevel while menu open)
+
+> Supersedes the sections below where they conflict.
 
 - **Change:** user asked for the start button's borders to change while the
   start menu is open: bottom/right 3px `#ffeeff`, top/left 3px `#4c23c9` (the

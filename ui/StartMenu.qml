@@ -16,9 +16,9 @@ import qs.core
 // separators), each with a permanent 3px raised-pixel bevel (light top/left,
 // dark bottom/right); the hovered row inverts to the deep-violet highlight with
 // white text. Palette sampled from the reference image (lossy webp —
-// exact to roughly ±3 per channel). Items are visual-only for now: clicking one
-// closes the menu and reports itemClicked(label) so real actions can be wired
-// later (Restart / Shut Down etc.).
+// exact to roughly ±3 per channel). Clicking a tile fires its action via
+// trigger() (user request 2026-12-25) and closes the menu through
+// itemClicked(label).
 PanelWindow {
     id: menuWin
 
@@ -49,8 +49,48 @@ PanelWindow {
     readonly property int stripRight: stripZoneWidth   // rows touch the strip
     readonly property int rightPad: 0      // tiles edge-to-edge (user request)
     readonly property int itemFontPixelSize: 20   // matches the START caption
-    readonly property var items: ["New Game", "Load Game", "My Pictures",
-                                  "Control Panel", "Restart", "Shut Down"]
+    // Action tiles (user request 2026-12-25), listed top-to-bottom; the user
+    // specified them bottom-to-top as Shut Down, Restart, Log Out, Sleep, Lock,
+    // Apps. Each click fires trigger(label) then closes the menu via
+    // itemClicked — see shell.qml.
+    readonly property var items: ["Apps", "Lock", "Sleep", "Log Out",
+                                  "Restart", "Shut Down"]
+
+    // Fires a tile's action (user request 2026-12-25), all detached so the menu
+    // never waits: Apps opens rofi in application-launcher mode (drun); Lock and
+    // Sleep go through KDE's session-bus services KWin implements
+    // (org.freedesktop.ScreenSaver.Lock) and powerd exposes
+    // (org.freedesktop.PowerManagement.Suspend); Log Out / Restart / Shut Down
+    // use org.kde.Shutdown's logout / logoutAndReboot / logoutAndShutdown, the
+    // same verbs the Plasma shutdown dialog uses. Verified present on this
+    // system by busctl introspection before wiring.
+    function trigger(label) {
+        switch (label) {
+        case "Apps":
+            Quickshell.execDetached(["rofi", "-show", "drun"]);
+            break;
+        case "Lock":
+            Quickshell.execDetached(["qdbus", "org.freedesktop.ScreenSaver",
+                "/org/freedesktop/ScreenSaver", "org.freedesktop.ScreenSaver.Lock"]);
+            break;
+        case "Sleep":
+            Quickshell.execDetached(["qdbus", "org.freedesktop.PowerManagement",
+                "/org/freedesktop/PowerManagement", "org.freedesktop.PowerManagement.Suspend"]);
+            break;
+        case "Log Out":
+            Quickshell.execDetached(["qdbus", "org.kde.Shutdown", "/Shutdown",
+                "org.kde.Shutdown.logout"]);
+            break;
+        case "Restart":
+            Quickshell.execDetached(["qdbus", "org.kde.Shutdown", "/Shutdown",
+                "org.kde.Shutdown.logoutAndReboot"]);
+            break;
+        case "Shut Down":
+            Quickshell.execDetached(["qdbus", "org.kde.Shutdown", "/Shutdown",
+                "org.kde.Shutdown.logoutAndShutdown"]);
+            break;
+        }
+    }
     readonly property int menuHeight: edgePad * 2 + items.length * rowHeight
         + (items.length - 1) * separatorHeight
 
@@ -225,7 +265,10 @@ PanelWindow {
                             id: rowHover
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: menuWin.itemClicked(modelData)
+                            onClicked: {
+                                menuWin.trigger(modelData)
+                                menuWin.itemClicked(modelData)
+                            }
                         }
                     }
                 }
