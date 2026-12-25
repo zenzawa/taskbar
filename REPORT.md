@@ -4,6 +4,22 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-25 ~19:02 (start glyph→caption gap widened to 40px)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Change:** user asked for +20px between the START caption and the glyph —
+  gap 20 → **40px**. Replaced both hardcoded 20s with one named property
+  `startGlyphCaptionGap` (Taskbar.qml), used by `startButtonWidth` and the
+  caption's x, so they can't drift apart again.
+- **Knock-on effects:** button width grows ~20px (~116 → ~136), which flows
+  through `startReserve` into the row shift and head-separator position via the
+  existing bindings — no manual adjustments needed. Glyph, bevels, hover wash,
+  caption styling untouched; still visual-only (clicks pass through).
+- **Runtime:** bar restarted, clean boot (IPC ready ~1 poll, 0 errors / 0
+  binding loops / 0 warnings), quickshell PID **14399**, managed job
+  `bash-c19100059e754b5a` — LEFT RUNNING. Stop with `kill 14399`.
+
 ## Update — 2026-12-25 ~19:00 (start button glyph replaced — transparent cutout)
 
 > Newest section; supersedes the sections below where they conflict.

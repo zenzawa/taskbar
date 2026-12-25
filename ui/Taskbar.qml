@@ -109,11 +109,13 @@ Item {
     readonly property real startContentHeight:
         bar.tileCrossHeightView - 2 * (3 + startVerticalPad)
     readonly property int startIconWidth: Math.round(startContentHeight * startIconAspect)
-    // padding + icon + 20px gap + caption + padding (user request 2026-12-25:
-    // 20px between glyph and caption, up from the shared padding). Margins stay
+    // Gap between glyph and caption. User request 2026-12-25: widen by 20px,
+    // from 20 to 40 (it started as the shared Config.padding). Margins stay
     // symmetric: left = right = Config.padding.
+    readonly property int startGlyphCaptionGap: 40
     readonly property real startButtonWidth:
-        2 * Config.padding + startIconWidth + 20 + startLabel.implicitWidth
+        2 * Config.padding + startIconWidth + startGlyphCaptionGap
+        + startLabel.implicitWidth
     // Separator glyph ink width at band scale (same formula as the overlay and
     // refreshFill's inkW).
     readonly property real sepGlyphWidth: bar.tileCrossHeightView * 29.12 / 180
@@ -519,7 +521,7 @@ Item {
         Text {                                        // caption (user-tuned size/colour)
             id: startLabel
             anchors.verticalCenter: parent.verticalCenter
-            x: Config.padding + bar.startIconWidth + 20   // 20px glyph→caption gap
+            x: Config.padding + bar.startIconWidth + bar.startGlyphCaptionGap
             text: "START"
             // User request 2026-12-25: near-black caption at a fixed pixel size
             // (32 → 24 → 20 the same evening) — larger than the window-tile captions.
