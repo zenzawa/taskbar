@@ -4,6 +4,18 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-28 (start menu type-ahead seeds rofi again)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user reported that typing in the start menu opens rofi without
+  the typed text; the earlier behaviour was the wanted one.
+- **Cause:** `33171a4` dropped `-filter` from the type-ahead launch. The menu
+  consumes the first key press, so rofi never received it.
+- **Fix:** `ui/StartMenu.qml` launches `rofi -show drun -filter <char>` again;
+  README updated. Meta+F stays unseeded.
+- **Verify:** not run yet; needs a physical keyboard check after rebuild.
+
 ## Update — 2026-12-28 ~01:15 (pinned tiles stay visible while their window is open)
 
 > Newest section; supersedes the sections below where they conflict.

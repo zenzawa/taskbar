@@ -91,8 +91,8 @@ NDJSON into Quickshell. A **solo Meta tap** — Meta down with no other modifier
 held, then up with no other key pressed in between — toggles the start menu;
 any other key down in between cancels the tap (Meta+Tab &c. stay with the
 desktop). With the menu open, typing any printable character closes it and
-opens `rofi -show drun` (empty search); a Meta+F chord opens the same
-rofi from anywhere. Esc closes the menu. The daemon is
+opens `rofi -show drun -filter <char>`, so that character is already in the
+search box; a Meta+F chord opens rofi drun (empty search) from anywhere. Esc closes the menu. The daemon is
 strictly passive — it never grabs or blocks input.
 
 Requirements (no sudo at runtime):
