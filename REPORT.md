@@ -4,6 +4,15 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
+## Update — 2026-12-28 ~01:15 (pinned tiles stay visible while their window is open)
+
+> Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user reported a pinned tile disappears from the pinned block as soon as its window opens; pins should persist regardless of running state.
+- **Root cause:** `TasksModel.hideActivatedLaunchers` was `true` (stock icons-only default, spec §7.1). libtaskmanager's `acceptsRow` ([tasksmodel.cpp:2051](https://github.com/KDE/plasma-workspace/blob/Plasma/6.6/libtaskmanager/tasksmodel.cpp#L2051), Plasma/6.6) filters a launcher row out whenever a matching window/startup task is visible (`appsMatch`) — so opening the app hid its pin, closing it brought the pin back. PinStore/state.json were never touched; this was display filtering only.
+- **Fix:** `hideActivatedLaunchers: false` on both the shared model and the per-screen component in `services/TaskService.qml` (comments explain why). No config key added; behavior is now unconditional. Phase 3's drag-reorder readback (`launcherCount()` counts visible rows) is unaffected — with the flag off, all pins are visible rows, which only makes the zone barrier more consistent.
+- **Verify:** smoke boot clean (no QML errors); physical check after user push + flake update + rebuild: open a pinned app → its tile stays in the pinned block; close it → unchanged.
+
 ## Update — 2026-12-27 ~23:28 (Meta+char rofi chord narrowed to Meta+F)
 
 > Newest section; supersedes the sections below where they conflict.

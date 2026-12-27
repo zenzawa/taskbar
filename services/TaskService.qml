@@ -33,7 +33,12 @@ Singleton {
         groupInline: false
         sortMode: root.sortModeEnum(Config.sortMode)
         separateLaunchers: Config.separateLaunchers
-        hideActivatedLaunchers: true          // stock icons-only default
+        // User request 2026-12-28: pinned launchers must stay visible while
+        // their app runs. The stock icons-only default (true) filters a
+        // launcher row out whenever a matching window/startup task exists
+        // (tasksmodel.cpp acceptsRow, hideActivatedLaunchers) — that made
+        // pins vanish the moment their window opened. Off = pins persist.
+        hideActivatedLaunchers: false
         // §7.12 showOnlyMinimized: stock filterNotMinimized keeps ONLY
         // minimized rows (verified 2026-12-23 against plasma-workspace
         // taskfilterproxymodel.cpp acceptsRow). Side effect: launcher/startup
@@ -85,7 +90,7 @@ Singleton {
             groupInline: false
             sortMode: root.sortModeEnum(Config.sortMode)
             separateLaunchers: Config.separateLaunchers
-            hideActivatedLaunchers: true
+            hideActivatedLaunchers: false     // pins stay visible while running (shared model, above)
             filterNotMinimized: Config.showOnlyMinimized
             filterByVirtualDesktop: Config.showOnlyCurrentDesktop
             filterByActivity: Config.showOnlyCurrentActivity
