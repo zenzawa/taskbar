@@ -77,6 +77,31 @@ ShellRoot {
                 // Solo only if no other modifier is held at Meta-down time.
                 root.metaSolo = !mods.ctrl && !mods.shift && !mods.alt;
             } else if (!isMeta && state === "down") {
+                // Meta+printable chord -> open rofi drun (user request
+                // 2026-12-27). Non-printable chords (Meta+Tab &c.) fall
+                // through to the cancel below and stay with the desktop.
+                const printable = ["KEY_A", "KEY_B", "KEY_C", "KEY_D", "KEY_E",
+                                   "KEY_F", "KEY_G", "KEY_H", "KEY_I", "KEY_J",
+                                   "KEY_K", "KEY_L", "KEY_M", "KEY_N", "KEY_O",
+                                   "KEY_P", "KEY_Q", "KEY_R", "KEY_S", "KEY_T",
+                                   "KEY_U", "KEY_V", "KEY_W", "KEY_X", "KEY_Y",
+                                   "KEY_Z", "KEY_0", "KEY_1", "KEY_2", "KEY_3",
+                                   "KEY_4", "KEY_5", "KEY_6", "KEY_7", "KEY_8",
+                                   "KEY_9", "KEY_MINUS", "KEY_EQUAL", "KEY_LEFTBRACE",
+                                   "KEY_RIGHTBRACE", "KEY_SEMICOLON", "KEY_APOSTROPHE",
+                                   "KEY_GRAVE", "KEY_BACKSLASH", "KEY_COMMA", "KEY_DOT",
+                                   "KEY_SLASH"];
+                if (root.metaSolo && printable.includes(key)) {
+                    const bar = IpcService.firstBar();
+                    if (bar !== null) {
+                        if (bar.startMenuOpen)
+                            bar.startMenuOpen = false;
+                        console.log("[taskbar:keys] Meta+" + key + " -> rofi drun");
+                        Quickshell.execDetached(["rofi", "-show", "drun"]);
+                    } else {
+                        console.warn("[taskbar:keys] Meta chord, no bar registered yet");
+                    }
+                }
                 // Another key pressed between the Metas -> cancel the tap.
                 root.metaSolo = false;
             } else if (isMeta && state === "up") {

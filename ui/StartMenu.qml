@@ -177,7 +177,8 @@ PanelWindow {
             const t = event.text;
             if (!t || t.length !== 1 || t < " ")
                 return;                     // Enter/Tab/arrows/control chars
-            Quickshell.execDetached(["rofi", "-show", "drun", "-filter", t]);
+            // Empty search — user request 2026-12-27 (no -filter seed).
+            Quickshell.execDetached(["rofi", "-show", "drun"]);
             menuWin.dismissed();
             event.accepted = true;
         }

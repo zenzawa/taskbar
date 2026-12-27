@@ -4,9 +4,23 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-27 ~23:02 (evdev-only key pipeline: solo-Meta toggle + type-to-rofi; IPC Meta binding discarded)
+## Update — 2026-12-27 ~23:17 (rofi gestures: unseeded drun + Meta+char chord)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user flagged that type-ahead put the typed char into rofi's
+  search box ("i dont want that") and asked Meta+<char> to open rofi too.
+- **Code:** `ui/StartMenu.qml` type-ahead now launches `rofi -show drun` with
+  no `-filter`; `shell.qml` gains a printable evdev-key set (A–Z, 0–9, common
+  punctuation) and fires the chord on the char's down while Meta is held —
+  dismissing an open menu first so rofi gets keyboard focus — then cancels the
+  solo tap. Meta+Tab &c. still cancel silently and stay with the desktop.
+- **Test:** dev-bar smoke run, no QML errors; physical confirm pending after
+  push + flake update on the user side.
+
+## Update — 2026-12-27 ~23:02 (evdev-only key pipeline: solo-Meta toggle + type-to-rofi; IPC Meta binding discarded)
+
+> Supersedes the sections below where they conflict.
 
 - **Request:** user supplied a full keyboard-pipeline spec — passive python
   evdev daemon streaming NDJSON into Quickshell, solo-Meta tap toggling the
