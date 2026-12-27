@@ -82,36 +82,28 @@ Acceptable for a personal setup; optional hardening is a dedicated copy of the
 binary used only by this config (refresh it on package updates) and authorising
 that copy instead.
 
-## Meta / start-menu shortcut (optional)
+## Meta / start-menu key handling (evdev)
 
-The bar exposes `qs -p <dir> ipc call taskbar startMenu` over IPC. To bind the
-Super key to open/close the start menu:
+Bare Meta is owned by the bar itself, not by a KDE global shortcut:
+`services/key_listener.py` (spawned headlessly by `services/KeyListener.qml`)
+passively reads every keyboard-capable `/dev/input/event*` node and streams
+NDJSON into Quickshell. A **solo Meta tap** — Meta down with no other modifier
+held, then up with no other key pressed in between — toggles the start menu;
+any other key down in between cancels the tap (Meta+Tab &c. stay with the
+desktop). With the menu open, typing any printable character closes it and
+seeds `rofi -show drun -filter <char>`; Esc closes the menu. The daemon is
+strictly passive — it never grabs or blocks input.
 
-1. Write `~/.local/share/applications/taskbar-start-menu.desktop`:
+Requirements (no sudo at runtime):
+- the user in the `input` group (`/dev/input/event*` is `root:input 0660`);
+- a system `python3` bundling evdev — `python3.withPackages (ps: [ ps.evdev ])`
+  in system packages.
 
-```ini
-[Desktop Entry]
-Type=Application
-Name=Taskbar Start Menu
-Comment=Open or close the taskbar start menu (Meta key)
-Exec=/run/current-system/sw/bin/qs -p /home/zenzawa/Documents/clankers/workspaces/taskbar ipc call taskbar startMenu
-NoDisplay=true
-X-KDE-GlobalAccel-CommandShortcut=true
-```
-
-2. Bind it, either way:
-   - **System Settings → Keyboard → Shortcut Keys** → add a command shortcut →
-     "Taskbar Start Menu" → press Meta. Live, no logout (the KCM calls
-     `setForeignShortcutKeys`). Recommended.
-   - Or via config: `kwriteconfig6 --file kglobalshortcutsrc --group services
-     --group taskbar-start-menu.desktop --key _launch "Meta,,Open or close the
-     taskbar start menu"`. Two gotchas, both verified live: the action key must
-     be **`_launch`** (any other name is silently ignored), and kglobalaccel
-     components register only at KWin startup — log out/in once after adding.
-3. Make sure bare Meta is free first (unbind plasmashell's/KRunner's Meta
-   accelerator in System Settings) so Super has exactly one owner.
-4. Verify: press Meta → the menu toggles. If silent, check
-   `busctl --user tree org.kde.KWin | grep taskbar` for the component.
+The old KDE command-shortcut route (`qs … ipc call taskbar startMenu`,
+`taskbar-start-menu.desktop`) was discarded 2026-12-27: the IPC function is
+gone from `IpcService`, the kglobalshortcutsrc accelerator is cleared, and the
+.desktop file is deleted. A stale KWin component may still fire bare Meta
+until the next login; its call is then a harmless no-op (unknown function).
 
 ## Autostart
 
@@ -186,8 +178,7 @@ qs -p <this dir> ipc call taskbar <method> [args...]
 - **Tasks/preview:** `activate(n)`, `cycle(dir)`, `togglePreview()`
 - **Focus mode (§7.18):** `focus()`, `unfocus()` — enter/exit keyboard
   navigation (←/→ move, Enter activate, Menu context menu, Esc/Tab exit)
-- **Start menu:** `startMenu()` (toggle), `openMenu(n)`, `closeMenu()`,
-  `probeMenu(n, kind)`
+- **Start menu:** `openMenu(n)`, `closeMenu()`, `probeMenu(n, kind)`
 - **Status queries:** `badgeStatus()`, `audioStatus()`, `mediaStatus()`,
   `audioState(appId, appName)`, `iconResolve(name)`
 - **Audio/media control:** `audioMute(appId)`, `mediaFor(appId, appName)`,

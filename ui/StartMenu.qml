@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.core
 
 // Start-menu surface (user request 2026-12-25): opens when the start button is
@@ -135,6 +136,12 @@ PanelWindow {
     // Only take keyboard focus while open so Esc works without stealing focus
     // from apps when closed (TaskContextMenu parity).
     focusable: open
+    // Exclusive keyboard capture while open (user request 2026-12-27, evdev
+    // spec deliverable D): every keystroke lands here — Esc closes, a
+    // printable character seeds rofi — so nothing behind the menu can
+    // intercept typing. Released (None) when closed. API verified in
+    // quickshell 0.3.0 qmltypes: WlrKeyboardFocus None/Exclusive/OnDemand.
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
     // Permanently mapped so opening doesn't wait on Wayland surface mapping
     // (TaskContextMenu diagnosis, 2026-12-23); input is gated by the mask.
@@ -154,12 +161,26 @@ PanelWindow {
     }
 
     // Keyboard: Esc closes (keyCatcher takes focus so key events reach it,
-    // TaskContextMenu parity).
+    // TaskContextMenu parity). Type-to-launch (user request 2026-12-27, evdev
+    // spec): any printable character with no Ctrl/Alt/Meta modifier closes the
+    // menu and seeds rofi's drun filter with that char — later typing lands in
+    // rofi since the menu is gone. Esc carries empty event.text, so the two
+    // handlers never fight; accepted=true stops passthrough for typed chars.
     Item {
         id: keyCatcher
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: menuWin.dismissed()
+        Keys.onPressed: (event) => {
+            if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                return;                     // Meta+Tab &c: leave to the desktop
+            const t = event.text;
+            if (!t || t.length !== 1 || t < " ")
+                return;                     // Enter/Tab/arrows/control chars
+            Quickshell.execDetached(["rofi", "-show", "drun", "-filter", t]);
+            menuWin.dismissed();
+            event.accepted = true;
+        }
     }
 
     // Full-screen input shield: clicks that miss the menu close it. While open

@@ -4,9 +4,76 @@
 **Project workspace:** `/home/zenzawa/Documents/clankers/workspaces/taskbar/`  
 **Original specification:** [Quickshell KDE-Style Taskbar Spec & Implementation Plan.md](/home/zenzawa/.dsh/attachments/v1/files/32/32ef148ccb856ad9b2d4c56897121697befeef54069cd748d6ce6bb9a0582a18/Quickshell%20KDE-Style%20Taskbar%20Spec%20%26%20Implementation%20Plan.md) (v1.1, 521 lines)
 
-## Update — 2026-12-26 ~03:45 (Phase 9: packaging and docs)
+## Update — 2026-12-27 ~23:02 (evdev-only key pipeline: solo-Meta toggle + type-to-rofi; IPC Meta binding discarded)
 
 > Newest section; supersedes the sections below where they conflict.
+
+- **Request:** user supplied a full keyboard-pipeline spec — passive python
+  evdev daemon streaming NDJSON into Quickshell, solo-Meta tap toggling the
+  start menu, printable char while open closing it and seeding
+  `rofi -show drun -filter <char>` — then added: discard IPC, key capture is
+  Python/evdev only.
+- **Code:**
+  - `services/key_listener.py` — spec deliverable B verbatim plus an orphan
+    guard (polls the parent pid; a SIGKILLed bar can't leave it behind).
+    Discovers every keyboard-capable `/dev/input/event*`, one NDJSON line per
+    key event, strictly passive (never grabs).
+  - `services/KeyListener.qml` — deliverable C: `Process` spawns the daemon as
+    `["python3", shellDir + "/services/key_listener.py"]`, SplitParser +
+    try/catch parse, `keyEvent(key, state, mods, device)` signal, 3 s restart
+    timer. Lives in services/ so the flake srcRegexes and the launcher's
+    data-dir symlink ship it with no packaging change.
+  - `shell.qml` — solo-Meta state machine: Meta down without ctrl/shift/alt
+    sets `metaSolo`; any other key down cancels; Meta up toggles the first
+    registered bar's `startMenuOpen` directly (`[taskbar:keys]` log line). No
+    IPC involved — user request 2026-12-27.
+  - `ui/StartMenu.qml` — `WlrLayershell.keyboardFocus` Exclusive while open /
+    None closed (enum verified in quickshell 0.3.0 qmltypes); keyCatcher
+    `Keys.onPressed`: printable char without Ctrl/Alt/Meta →
+    `rofi -show drun -filter <char>` via execDetached + dismiss; Esc path
+    untouched (its event.text is empty, so the handlers never fight).
+- **IPC Meta route discarded:** `IpcService.startMenu()` removed;
+  kglobalshortcutsrc `[services][taskbar-start-menu.desktop] _launch` cleared;
+  binding .desktop deleted; verified dead —
+  `quickshell-kde-taskbar ipc call taskbar startMenu` → "No running instances",
+  rc 255. README rewritten to match. A stale KWin component may still fire
+  bare Meta until the next login; its call is then a harmless no-op.
+- **Config (spec deliverable A) already in place — untouched:** user in the
+  `input` group; event nodes `root:input 0660`; system python3 bundles evdev
+  via `python3.withPackages` (flake home/packages.nix). No sudo at runtime.
+- **Test:** NDJSON verified line-for-line (key/state/device/mods/ts; three
+  keyboards discovered: event0, event17, event19). Synthetic injection by
+  writing to the event nodes proved unreliable mid-session — writes succeed but
+  delivery stopped, and earlier apparent hits were the user's real typing
+  leaking into the capture ("abca" seen in the DSH composer) — so final
+  verification used the user's physical keyboard (~22:58 JST): solo Meta
+  open/close, Meta+B cancel (no toggle), type `f` → menu closed + rofi drun
+  with seeded filter, Esc closes; all confirmed by the user and log lines.
+- **Runtime:** dev bar PID **18270** from the working tree, log
+  `/tmp/qs-evdev2.log`; temporary per-event diagnostic line removed before
+  commit. Autostart unit restarted afterwards on the installed (old) payload —
+  the new code reaches the system only after pushing to github:zenzawa/taskbar
+  and updating the taskbar input in the user's system flake (their hands), then
+  rebuild + bar restart/relogin.
+
+## Update — 2026-12-26 ~05:12 (vertical nudge tunable) — added retroactively
+
+> Supersedes the sections below where they conflict.
+
+- **Request:** user asked to shift the menus vertically; landed as a tunable
+  `verticalNudge` on the three menu surfaces, ultimately set back to 0 (the
+  natural gap above the bar). Commit `87a56d3` shipped without this section at
+  the time — added now for the record.
+- **Code:** `ui/StartMenu.qml`, `ui/TaskContextMenu.qml`, `ui/PreviewPopup.qml`
+  gained `readonly property int verticalNudge: 0`, subtracted from the menu's Y
+  on bottom edges (>0 lifts, <0 drops). History: flush → 5 → 8 → 45 → 0.
+- **Runtime:** dev bar PID **15023** then; superseded by the autostart service
+  (PID 3254), whose payload the user rebuilt to `a9g1pm2…` — the nudge build is
+  what the installed system ran until today's evdev work.
+
+## Update — 2026-12-26 ~03:45 (Phase 9: packaging and docs)
+
+> Supersedes the sections below where they conflict.
 
 - **Request:** user asked to proceed with phase 9 (spec §10: `install.sh`,
   `doctor.sh`, README, `TESTING.md`).

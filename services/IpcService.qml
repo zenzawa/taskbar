@@ -131,21 +131,6 @@ Singleton {
             FocusService.enter(bar)
         }
 
-        // User request 2026-12-25: Meta/Super opens (or closes, toggle) the
-        // start menu on the first registered bar. Intended binding: a KDE
-        // command shortcut on the bare Meta key — .desktop file in
-        // ~/.local/share/applications with X-KDE-GlobalAccel-CommandShortcut
-        // + kglobalshortcutsrc entry (see REPORT.md ~23:30).
-        function startMenu() {
-            const bar = root.firstBar()
-            if (bar === null) {
-                Log.warn("ipc", "startMenu: no bar registered yet")
-                return
-            }
-            Log.log("ipc", "startMenu -> open=" + !bar.startMenuOpen)
-            bar.startMenuOpen = !bar.startMenuOpen
-        }
-
         // Verification aid (§7.18): leave keyboard focus mode — the same
         // path Esc/Tab take, exercisable without a keyboard grab.
         function unfocus() {

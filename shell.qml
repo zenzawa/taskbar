@@ -53,6 +53,48 @@ ShellRoot {
                     "| desktop:", DesktopService.currentDesktop);
     }
 
+    // Global keystroke pipeline (user request 2026-12-27, evdev spec): the
+    // Python daemon (services/key_listener.py) observes /dev/input/event*
+    // passively and streams NDJSON; KeyListener reparses it. The state
+    // machine below toggles the start menu on a SOLO Meta tap — Meta down
+    // with no other modifier held, then up with no other key pressed in
+    // between. Any other key down (Meta+Tab, Meta+Space, …) cancels the tap.
+    // The daemon never grabs or blocks input (spec §6).
+    //
+    // User request 2026-12-27: this evdev path is the ONLY Meta route — the
+    // KDE command-shortcut → IPC binding is discarded (IpcService.startMenu()
+    // removed, kglobalshortcutsrc accelerator cleared, binding .desktop file
+    // deleted). The toggle flips the first registered bar's startMenuOpen
+    // directly; IpcService.firstBar() here is just the in-process bar
+    // registry — no IPC involved.
+    property bool metaSolo: false
+
+    KeyListener {
+        id: keys
+        onKeyEvent: (key, state, mods, device) => {
+            const isMeta = (key === "KEY_LEFTMETA" || key === "KEY_RIGHTMETA");
+            if (isMeta && state === "down") {
+                // Solo only if no other modifier is held at Meta-down time.
+                root.metaSolo = !mods.ctrl && !mods.shift && !mods.alt;
+            } else if (!isMeta && state === "down") {
+                // Another key pressed between the Metas -> cancel the tap.
+                root.metaSolo = false;
+            } else if (isMeta && state === "up") {
+                if (root.metaSolo) {
+                    const bar = IpcService.firstBar();
+                    if (bar !== null) {
+                        console.log("[taskbar:keys] solo Meta -> startMenu open="
+                                    + !bar.startMenuOpen);
+                        bar.startMenuOpen = !bar.startMenuOpen;
+                    } else {
+                        console.warn("[taskbar:keys] solo Meta, no bar registered yet");
+                    }
+                }
+                root.metaSolo = false;
+            }
+        }
+    }
+
     // One panel per screen; hot-plug creates/destroys panels automatically
     // (FR-8, spec §7.8).
     Variants {
